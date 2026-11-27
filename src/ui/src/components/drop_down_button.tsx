@@ -24,6 +24,8 @@ type DropdownProps = {
     actions: DropdownButtonAction[];
     // Visible button text. Without it the button shows three dots named "More actions".
     label?: string;
+    // Accessible name for the button, e.g. "Actions for Apple". Needed when several are on screen.
+    ariaLabel?: string;
     // Shown before the label; decorative, the label names the button.
     icon?: ComponentChildren;
     // Classes for the wrapper; replaces its default h-fit w-fit.
@@ -45,6 +47,7 @@ type MenuPlacement = {
 export function DropdownButton({
     actions,
     label = undefined,
+    ariaLabel = undefined,
     icon = undefined,
     className,
     buttonClassName = 'w-8 h-8 p-0 m-0 border-none bg-transparent hover:bg-c-surface-container-2',
@@ -207,7 +210,7 @@ export function DropdownButton({
                 ref={triggerRef}
                 type="button"
                 className={`std-focus ${buttonClassName}`}
-                aria-label={label === undefined ? 'More actions' : undefined}
+                aria-label={ariaLabel ?? (label === undefined ? 'More actions' : undefined)}
                 aria-haspopup="menu"
                 aria-expanded={open}
                 aria-controls={open ? menuId : undefined}

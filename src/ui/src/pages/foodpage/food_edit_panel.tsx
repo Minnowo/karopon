@@ -109,6 +109,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                 <div className="w-full flex flex-row">
                     <h2 className="w-full">{food.name}</h2>
                     <DropdownButton
+                        ariaLabel={`Actions for ${food.name}`}
                         actions={[
                             {
                                 label: 'Copy',

@@ -1,0 +1,118 @@
+package cc.headpats.karopon.model
+
+// Stats dashboards, ported from the web (src/ui/src/pages/statspage/common.ts). A dashboard's
+// cards are a JSON blob the server stores as is.
+
+/** What a card charts. Serialized lowercase. */
+enum class ChartType(val json: String) {
+    MACROS("macros"),
+    EVENTLOGS("eventlogs"),
+    BODYLOG("bodylog"),
+    TIME("time"),
+    ;
+
+    companion object {
+        fun from(json: String) = entries.firstOrNull { it.json == json }
+    }
+}
+
+enum class GraphStyle(val json: String, val label: String) {
+    LINE("line", "Line"),
+    BAR("bar", "Bar"),
+    TABLE("table", "Table"),
+    PIE("pie", "Pie"),
+    ;
+
+    companion object {
+        fun from(json: String) = entries.firstOrNull { it.json == json }
+    }
+}
+
+/** How a time card shows durations. The builders work in hours. */
+enum class TimeUnit(val json: String, val abbr: String, val scale: Double, val precision: Int) {
+    HOURS("hours", "h", 1.0, 2),
+    MINUTES("minutes", "min", 60.0, 0),
+    DAYS("days", "d", 1 / 24.0, 2),
+    // Shown as a duration ("1h 05m") rather than a number.
+    MIXED("mixed", "", 1.0, 2),
+    ;
+
+    companion object {
+        fun from(json: String) = entries.firstOrNull { it.json == json } ?: HOURS
+    }
+}
+
+/** A named range of relative time expressions, like "7 days" = now-7d to now+1d by day. */
+data class TimeRange(
+    val name: String,
+    val rangeStart: String,
+    val rangeEnd: String,
+    val groupBy: StatsGroupBy,
+    val aggregation: Aggregation,
+)
+
+/** The web's CommonRanges, used when a card has none. */
+val CommonRanges = listOf(
+    TimeRange("24 hours", "now-24h", "now+24h", StatsGroupBy.MINUTE, Aggregation.SUM),
+    TimeRange("7 days", "now-7d", "now+1d", StatsGroupBy.DAY, Aggregation.SUM),
+    TimeRange("28 days", "now-28d", "now+1d", StatsGroupBy.DAY, Aggregation.SUM),
+)
+
+/**
+ * One chart on a dashboard. Series are keyed as the web stores them: macro and event log keys
+ * like "net_carbs", "namespace:name" tags, and body metric names. [type] is null for a type
+ * this build doesn't know.
+ */
+data class DashboardCard(
+    val id: Int,
+    val type: ChartType?,
+    val title: String,
+    val visibleMacros: List<String>,
+    val visibleEventLogs: List<String>,
+    val selectedTags: List<String>,
+    val selectedMetrics: List<String>,
+    val graphStyle: GraphStyle,
+    val hiddenLabels: List<String>,
+    val timeRanges: List<TimeRange>,
+    val curTimeRange: Int,
+    val useNetwork: Boolean,
+    val hideZeroValues: Boolean,
+    val hideValueLabels: Boolean,
+    val showYAxis: Boolean,
+    val timeUnit: TimeUnit,
+) {
+    /** The card's ranges, or the common ones when it has none. */
+    val ranges get() = timeRanges.ifEmpty { CommonRanges }
+}
+
+/** Server: TblUserDashboard, with its cards parsed. [parseError] is set when they couldn't be. */
+data class Dashboard(val id: Long, val name: String, val cards: List<DashboardCard>, val parseError: String?)
+
+/** One bucket of a chart: the time and a value per series. */
+data class DataRow(val x: Long, val y: DoubleArray)
+
+/** A chart's series and rows. labels[i], colors[i] and units[i] describe row.y[i]. Colors are web theme roles like "pink". */
+data class ChartData(
+    val labels: List<String>,
+    val colors: List<String>,
+    val units: List<String>,
+    val rows: List<DataRow>,
+) {
+    companion object {
+        val Empty = ChartData(emptyList(), emptyList(), emptyList(), emptyList())
+    }
+}
+
+/** Display names for the web's series keys; tags and metric names show as they are. */
+fun seriesName(key: String): String = when (key) {
+    "fat" -> "Fat"
+    "carbs" -> "Carbs"
+    "net_carbs" -> "Net carbs"
+    "fibre" -> "Fibre"
+    "protein" -> "Protein"
+    "calorie" -> "Calories"
+    "blood_glucose" -> "Blood glucose"
+    "recommended_insulin_amount" -> "Recommended insulin"
+    "actual_insulin_taken" -> "Insulin taken"
+    else -> key
+}

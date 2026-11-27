@@ -1,13 +1,24 @@
-
 TAILWIND = tailwind
 
+# only run npm inside a docker image if we're not inside a container already.
+ifneq ($(wildcard /.dockerenv),)
+NPM = npm
+else
+NODE_IMAGE = node:26-alpine
+NPM = docker run --rm -t \
+	--user "$(shell id -u):$(shell id -g)" \
+	-p "5174:5173" \
+	-e HOME=/tmp \
+	-v "$(CURDIR):/ui" \
+	-w /ui \
+	$(NODE_IMAGE) npm
+endif
+
 install:
-	npm install
+	$(NPM) install
 
 generate:
-	npm run build
-	# $(TAILWIND) -i ./src/styles.css -o ./dist/styles.css --config ./tailwind.config.js
+	$(NPM) run build
 
 format:
-	npm run format
-
+	$(NPM) run format

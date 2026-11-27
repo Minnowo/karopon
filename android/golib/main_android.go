@@ -58,8 +58,8 @@ func jstringToString(env *C.JNIEnv, s C.jstring) string {
 	return C.GoString(chars)
 }
 
-//export Java_cc_headpats_karopon_GoServer_nativeStart
-func Java_cc_headpats_karopon_GoServer_nativeStart(
+//export Java_cc_headpats_karopon_server_GoServer_nativeStart
+func Java_cc_headpats_karopon_server_GoServer_nativeStart(
 	env *C.JNIEnv,
 	clazz C.jclass,
 	jDataDir C.jstring,
@@ -137,8 +137,8 @@ func Java_cc_headpats_karopon_GoServer_nativeStart(
 	return statusOK
 }
 
-//export Java_cc_headpats_karopon_GoServer_nativeWaitStopped
-func Java_cc_headpats_karopon_GoServer_nativeWaitStopped(env *C.JNIEnv, clazz C.jclass) {
+//export Java_cc_headpats_karopon_server_GoServer_nativeWaitStopped
+func Java_cc_headpats_karopon_server_GoServer_nativeWaitStopped(env *C.JNIEnv, clazz C.jclass) {
 
 	mu.Lock()
 	ch := stopped
@@ -151,8 +151,8 @@ func Java_cc_headpats_karopon_GoServer_nativeWaitStopped(env *C.JNIEnv, clazz C.
 	<-ch
 }
 
-//export Java_cc_headpats_karopon_GoServer_nativeStop
-func Java_cc_headpats_karopon_GoServer_nativeStop(env *C.JNIEnv, clazz C.jclass) {
+//export Java_cc_headpats_karopon_server_GoServer_nativeStop
+func Java_cc_headpats_karopon_server_GoServer_nativeStop(env *C.JNIEnv, clazz C.jclass) {
 
 	mu.Lock()
 	defer mu.Unlock()
@@ -171,8 +171,8 @@ func Java_cc_headpats_karopon_GoServer_nativeStop(env *C.JNIEnv, clazz C.jclass)
 	shutdown = nil
 }
 
-//export Java_cc_headpats_karopon_GoServer_nativeIsRunning
-func Java_cc_headpats_karopon_GoServer_nativeIsRunning(env *C.JNIEnv, clazz C.jclass) C.jboolean {
+//export Java_cc_headpats_karopon_server_GoServer_nativeIsRunning
+func Java_cc_headpats_karopon_server_GoServer_nativeIsRunning(env *C.JNIEnv, clazz C.jclass) C.jboolean {
 
 	mu.Lock()
 	defer mu.Unlock()

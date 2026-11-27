@@ -95,6 +95,10 @@ func runDbTests(t *testing.T, newTestDB NewTestDB) {
 	t.Run("LoadUserEventFoodLogs", func(t *testing.T) { testLoadUserEventFoodLogs(t, newTestDB, &lock) })
 	t.Run("LoadUserEventFoodLogsN", func(t *testing.T) { testLoadUserEventFoodLogsN(t, newTestDB, &lock) })
 	t.Run("UpdateUserEventFoodLog", func(t *testing.T) { testUpdateUserEventFoodLog(t, newTestDB, &lock) })
+	t.Run(
+		"UpdateUserEventFoodLogNetCarbs",
+		func(t *testing.T) { testUpdateUserEventFoodLogNetCarbs(t, newTestDB, &lock) },
+	)
 	t.Run("bodylog_crud", func(t *testing.T) { testBodylogCRUD(t, newTestDB, &lock) })
 	t.Run("UpdateUserBodyLog", func(t *testing.T) { testUpdateUserBodyLog(t, newTestDB, &lock) })
 	t.Run("DeleteUserBodyMetric", func(t *testing.T) { testDeleteUserBodyMetric(t, newTestDB, &lock) })

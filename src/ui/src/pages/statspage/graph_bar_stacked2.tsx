@@ -12,6 +12,7 @@ import {
 import {GraphStyleKeys, NoInformationMessage} from './common';
 import {useDebouncedCallback} from '../../hooks/useDebounce';
 import {GroupBy} from '../../api/types_stats';
+import {GraphSrTable} from './graph_sr_table';
 
 const CHART_HEIGHT = 300;
 const PAD = 40;
@@ -210,8 +211,10 @@ export function StackedBarGraph2({
                 <div className="p-4 text-center text-c-primary">{NoInformationMessage}</div>
             ) : (
                 <>
+                    <GraphSrTable caption="Chart data" data={data} cols={visibleCols} groupBy={groupBy} fmt={fmt} />
                     <div className="relative">
                         <svg
+                            aria-hidden="true"
                             width={width}
                             height={CHART_HEIGHT + (tiltLabels ? chartFontSize : 0)}
                             viewBox={`0 0 ${width + PAD} ${CHART_HEIGHT}`}

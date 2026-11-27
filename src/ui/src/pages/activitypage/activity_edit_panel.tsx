@@ -37,6 +37,7 @@ export function ActivityEditPanel({
                     </small>
                 </div>
                 <DropdownButton
+                    ariaLabel={`Actions for ${activity.name}`}
                     actions={[
                         {label: 'Edit', onClick: () => setShowEdit(true)},
                         {label: 'Delete', dangerous: true, onClick: () => deleteActivity(activityWithTag)},

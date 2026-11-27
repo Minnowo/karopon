@@ -11,6 +11,7 @@ import {
 import {NoInformationMessage, GraphStyleKeys} from './common';
 import {useDebouncedCallback} from '../../hooks/useDebounce';
 import {GroupBy} from '../../api/types_stats';
+import {GraphSrTable} from './graph_sr_table';
 
 type GraphPoint = {x: number; y: number; value: number; date: number};
 
@@ -209,7 +210,9 @@ export function MultiLineGraph2({
                 <div className="p-4 text-center text-c-primary">{NoInformationMessage}</div>
             ) : (
                 <>
+                    <GraphSrTable caption="Chart data" data={data} cols={visibleCols} groupBy={groupBy} fmt={fmt} />
                     <svg
+                        aria-hidden="true"
                         width={width}
                         height={height + chartFontSize}
                         viewBox={`0 0 ${width + pad} ${height + chartFontSize}`}

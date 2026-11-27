@@ -25,7 +25,7 @@ declare global {
     }
 }
 
-// The --color-c-* roles the native UI maps onto its own theme.
+// The --color-c-* roles the native UI uses: mapped onto its own theme, or for tag colors.
 const THEME_ROLES = [
     'primary',
     'on-primary',
@@ -57,6 +57,8 @@ const THEME_ROLES = [
     'inverse-surface',
     'inverse-on-surface',
     'inverse-primary',
+    // The palette tag colors can use (--color-c-pink and so on), so native tag chips match.
+    ...['pink', 'red', 'yellow', 'green', 'blue'].flatMap((c) => [c, `l-${c}`, `d-${c}`]),
 ];
 
 // Sends the page's current theme colors to the Android app, if running in it.

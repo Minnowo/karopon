@@ -52,6 +52,7 @@ export function AddReminderPanel({
     onCreate,
     onCancel,
 }: AddReminderPanelProps) {
+    const soundId = useId();
     const [enabled, setEnabled] = useState<boolean>(initial?.enabled ?? true);
     const [intervalMinutes, setIntervalMinutes] = useState<number>(initial?.intervalMinutes ?? 45);
     const [activityIDs, setActivityIDs] = useState<number[]>(initial?.activityIDs ?? []);
@@ -216,11 +217,12 @@ export function AddReminderPanel({
                         <p>No windows added yet.</p>
                     ) : (
                         <div className="flex flex-col gap-2">
-                            {windows.map((w) => (
+                            {windows.map((w, windowIdx) => (
                                 <div key={w.key} className="flex flex-col sm:flex-row sm:items-center gap-2 surface-3">
                                     <div className="flex items-center gap-2">
                                         <select
                                             className="flex-1 sm:flex-none"
+                                            aria-label={`Window ${windowIdx + 1} day`}
                                             value={w.dayOfWeek}
                                             onChange={(e) =>
                                                 updateWindow(w.key, {dayOfWeek: parseInt(e.currentTarget.value, 10)})
@@ -232,7 +234,11 @@ export function AddReminderPanel({
                                                 </option>
                                             ))}
                                         </select>
-                                        <button className="btn-outlined-error sm:hidden" onClick={() => removeWindow(w.key)}>
+                                        <button
+                                            className="btn-outlined-error sm:hidden"
+                                            aria-label={`Remove window ${windowIdx + 1}`}
+                                            onClick={() => removeWindow(w.key)}
+                                        >
                                             Remove
                                         </button>
                                     </div>
@@ -254,6 +260,7 @@ export function AddReminderPanel({
                                         />
                                         <button
                                             className="btn-outlined-error hidden sm:inline-block"
+                                            aria-label={`Remove window ${windowIdx + 1}`}
                                             onClick={() => removeWindow(w.key)}
                                         >
                                             Remove
@@ -313,16 +320,18 @@ export function AddReminderPanel({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                    <label>Sound</label>
+                    <label htmlFor={soundId}>Sound</label>
                     <div className="flex flex-row gap-1">
-                        <select value={sound} onChange={(e) => setSound(e.currentTarget.value)}>
+                        <select id={soundId} value={sound} onChange={(e) => setSound(e.currentTarget.value)}>
                             {SOUND_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
                                     {opt.label}
                                 </option>
                             ))}
                         </select>
-                        <button onClick={() => PlayReminderSound(sound)}> Play</button>
+                        <button aria-label="Play sound" onClick={() => PlayReminderSound(sound)}>
+                            Play
+                        </button>
                     </div>
                 </div>
             </div>

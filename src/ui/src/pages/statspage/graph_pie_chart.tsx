@@ -105,7 +105,8 @@ export const PieChart = ({
             ) : (
                 <>
                     <div className="surface-2 p-0 flex flex-col items-center">
-                        <svg width={size} height={size}>
+                        {/* The legend below lists every slice with its value, so the drawing is hidden from screen readers. */}
+                        <svg aria-hidden="true" width={size} height={size}>
                             {slices.map((slice, i) => {
                                 const [start, end] = makeArc(slice.value);
                                 const path = DescribeArc(center, center, radius, start, end);

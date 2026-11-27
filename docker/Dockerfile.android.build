@@ -1,7 +1,5 @@
 FROM eclipse-temurin:17-jdk-jammy
 
-ENV GO_VERSION=1.25.0
-ENV GRADLE_VERSION=8.9
 
 # Can be found scrolling down on this page:
 # https://developer.android.com/studio/index.html#command-tools
@@ -11,8 +9,17 @@ WORKDIR /opt
 # The '--reinstall' combined with 'build-essential' is necessary for cgo
 # compilation of go std libs (and, here, sqlite3's C amalgamation) to work.
 RUN apt-get update && \
-    apt-get install --reinstall --no-install-recommends -y build-essential gcc unzip git curl nodejs npm
+    apt-get install --reinstall --no-install-recommends -y build-essential gcc unzip git curl
 
+ENV NODE_VERSION=22.20.0
+# Install Node (the apt package on jammy is Node 12, too old for Vite)
+RUN curl -fsSL -o node.tar.gz https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.gz && \
+    tar -zxf node.tar.gz && \
+    mv node-v${NODE_VERSION}-linux-x64 /opt/node && \
+    rm node.tar.gz
+ENV PATH=/opt/node/bin:${PATH}
+
+ENV GO_VERSION=1.25.0
 # Install Go
 RUN curl -fsSL -o go.tar.gz https://dl.google.com/go/go${GO_VERSION}.linux-amd64.tar.gz && \
     tar -zxf go.tar.gz && \
@@ -22,10 +29,8 @@ ENV GOROOT=/opt/go
 ENV GOPATH=/opt/gopath
 ENV PATH=${GOROOT}/bin:${GOPATH}/bin:${PATH}
 
-# Install Gradle directly (rather than relying on the project's gradlew
-# wrapper, which needs network access on first run anyway). Run
-# `gradle wrapper` inside the container if you want a portable ./gradlew
-# for building outside Docker later.
+ENV GRADLE_VERSION=8.9
+# Install Gradle
 RUN curl -fsSL -o gradle.zip https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip && \
     unzip -q gradle.zip -d /opt && \
     rm gradle.zip && \
@@ -55,5 +60,8 @@ ENV ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}
 RUN yes | $SDKMANAGER --licenses
 
 RUN git config --global --add safe.directory /workspace
+
+# The container runs as the host user, so GOPATH must be writable by any uid.
+RUN mkdir -p ${GOPATH}/bin ${GOPATH}/pkg && chmod -R 1777 ${GOPATH}
 
 WORKDIR /workspace

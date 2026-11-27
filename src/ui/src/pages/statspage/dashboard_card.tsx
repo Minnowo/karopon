@@ -519,6 +519,7 @@ export function DashboardCardComponent({
                 <h2 className="wsnw overflow-hidden text-ellipsis">{card.title}</h2>
                 {/* Kept while editing, so focus can return to it when the editor dialog closes. */}
                 <DropdownButton
+                    ariaLabel={`Actions for ${card.title}`}
                     actions={[
                         {label: 'Edit', onClick: onStartEdit},
                         {label: 'Duplicate', onClick: onDuplicate},

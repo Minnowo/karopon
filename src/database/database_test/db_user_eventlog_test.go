@@ -291,3 +291,41 @@ func testUpdateUserEventFoodLog(t *testing.T, newTestDB NewTestDB, lock *sync.Mu
 	require.Len(t, eflog.Foodlogs, 1)
 	assert.Equal(t, "Milk", eflog.Foodlogs[0].Name)
 }
+
+func testUpdateUserEventFoodLogNetCarbs(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
+
+	lock.Lock()
+	t.Cleanup(lock.Unlock)
+
+	ctx := t.Context()
+	db := newTestDB(t)
+
+	userID := getTestUser(t, db)
+	addTestFood(t, db, userID, "Rice", "g")
+	addTestFood(t, db, userID, "Banana", "medium")
+	addTestFood(t, db, userID, "Oats", "g")
+
+	eventID, err := db.AddUserEvent(ctx, &database.TblUserEvent{UserID: userID, Name: "Lunch"})
+	require.NoError(t, err)
+
+	eventlog := &database.TblUserEventLog{UserID: userID, EventID: eventID, Event: "Lunch"}
+	logID, err := db.AddUserEventLogWith(ctx, eventlog, []database.TblUserFoodLog{
+		{UserID: userID, Name: "Rice", Unit: "g", Portion: 100, Carb: 30, Fibre: 2},
+	})
+	require.NoError(t, err)
+
+	// Net carbs must be the total of every food, not just the last one.
+	eventlog.ID = logID
+	require.NoError(t, db.UpdateUserEventFoodLog(ctx, &database.UpdateUserEventLog{
+		Eventlog: *eventlog,
+		Foodlogs: []database.TblUserFoodLog{
+			{UserID: userID, Name: "Banana", Unit: "medium", Portion: 1, Carb: 27, Fibre: 3},
+			{UserID: userID, Name: "Oats", Unit: "g", Portion: 50, Carb: 34, Fibre: 5},
+		},
+	}))
+
+	var eflog database.UserEventFoodLog
+	require.NoError(t, db.LoadUserEventFoodLog(ctx, userID, logID, &eflog))
+	require.Len(t, eflog.Foodlogs, 2)
+	assert.InDelta(t, (27-3)+(34-5), eflog.Eventlog.NetCarbs, 0.0001)
+}

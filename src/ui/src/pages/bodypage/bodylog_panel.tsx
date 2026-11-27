@@ -36,6 +36,7 @@ export function BodyLogPanel({bodyLog, bodyMetrics, onCopy, onEdit, onDelete}: B
                 <span />
                 <h4 className="text-center">{FormatSmartTimestamp(bodyLog.bodylog.user_time)}</h4>
                 <DropdownButton
+                    ariaLabel={`Actions for body log ${FormatSmartTimestamp(bodyLog.bodylog.user_time)}`}
                     actions={[
                         {
                             label: 'Copy',

@@ -190,9 +190,10 @@ type SegmentProps = {
     inputRef: RefObject<HTMLInputElement>;
     onAutoAdvance?: () => void;
     tabIndex?: number;
+    ariaLabel: string;
 };
 
-const Segment = ({value, min, max, onChange, inputRef, onAutoAdvance, digits = 2, tabIndex}: SegmentProps) => {
+const Segment = ({value, min, max, onChange, inputRef, onAutoAdvance, digits = 2, tabIndex, ariaLabel}: SegmentProps) => {
     useEffect(() => {
         if (inputRef.current) {
             inputRef.current.value = pad2(value);
@@ -215,6 +216,7 @@ const Segment = ({value, min, max, onChange, inputRef, onAutoAdvance, digits = 2
             style={{width: `${digits}ch`}}
             type="text"
             inputMode="numeric"
+            aria-label={ariaLabel}
             tabIndex={tabIndex}
             value={inputRef.current?.value || pad2(value)}
             onFocusIn={(e) => {
@@ -249,6 +251,8 @@ const Segment = ({value, min, max, onChange, inputRef, onAutoAdvance, digits = 2
 type TimeInputProps = {
     className?: string;
     label?: string;
+    // Accessible name for the field group when there's no visible label.
+    ariaLabel?: string;
     value: Date;
     onChange: (value: Date) => void;
     showSeconds?: boolean;
@@ -261,6 +265,7 @@ export const TimeInput = ({
     value,
     onChange,
     label,
+    ariaLabel,
     showDate = false,
     showSeconds = false,
     hour12 = false,
@@ -377,6 +382,7 @@ export const TimeInput = ({
                 ref={containerRef}
                 role="group"
                 aria-labelledby={label ? labelId : undefined}
+                aria-label={label ? undefined : ariaLabel}
                 className={`flex flex-row items-center input-like pl-2 ${className}`}
                 onClick={focusFirst}
                 onFocusIn={() => setHasFocus(true)}
@@ -394,6 +400,7 @@ export const TimeInput = ({
                 {showDate && (
                     <Segment
                         inputRef={yearRef}
+                        ariaLabel="Year"
                         value={value.getFullYear()}
                         digits={4}
                         min={THIS_YEAR - YEARS_TO_ALLOW}
@@ -407,6 +414,7 @@ export const TimeInput = ({
                 {showDate && (
                     <Segment
                         inputRef={monthRef}
+                        ariaLabel="Month"
                         value={value.getMonth() + 1}
                         min={1}
                         max={12}
@@ -419,6 +427,7 @@ export const TimeInput = ({
                 {showDate && (
                     <Segment
                         inputRef={dayRef}
+                        ariaLabel="Day"
                         value={value.getDate()}
                         min={1}
                         max={31}
@@ -432,6 +441,7 @@ export const TimeInput = ({
 
                 <Segment
                     inputRef={hourRef}
+                    ariaLabel="Hour"
                     value={hour12 ? to12(h24) : h24}
                     min={hour12 ? 1 : 0}
                     max={hour12 ? 12 : 23}
@@ -442,6 +452,7 @@ export const TimeInput = ({
                 {timeSep}
                 <Segment
                     inputRef={minuteRef}
+                    ariaLabel="Minute"
                     value={value.getMinutes()}
                     min={0}
                     max={59}
@@ -453,6 +464,7 @@ export const TimeInput = ({
                 {showSeconds && (
                     <Segment
                         inputRef={secondRef}
+                        ariaLabel="Second"
                         value={value.getSeconds()}
                         min={0}
                         max={59}
@@ -467,6 +479,7 @@ export const TimeInput = ({
                             ref={ampmRef}
                             className="w-10 border-none focus:outline-none text-center text-xs"
                             type="text"
+                            aria-label="AM or PM"
                             tabIndex={childTabIndex}
                             value={isPm ? 'PM' : 'AM'}
                             onFocusIn={(e) => e.currentTarget.select()}

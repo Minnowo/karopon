@@ -18,7 +18,7 @@ export const EventPanel = ({user, foodGroup, actions}: EventPanelState) => {
             <div className="flex flex-wrap justify-between items-center gap-2">
                 <h2>{foodGroup.eventlog.event}</h2>
                 <small>{FormatSmartTimestamp(foodGroup.eventlog.user_time)}</small>
-                <DropdownButton actions={actions} />
+                <DropdownButton ariaLabel={`Actions for ${foodGroup.eventlog.event}`} actions={actions} />
             </div>
 
             {user.show_diabetes && (
@@ -35,7 +35,9 @@ export const EventPanel = ({user, foodGroup, actions}: EventPanelState) => {
                     <table className="w-full text-sm border-collapse">
                         <thead>
                             <tr className="text-xs text-right">
-                                <th className="text-left py-1"> </th>
+                                <th className="text-left py-1">
+                                    <span className="sr-only">Food</span>
+                                </th>
                                 <th className="py-1 pr-2" title="Amount">
                                     Amt
                                 </th>

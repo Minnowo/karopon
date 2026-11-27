@@ -114,8 +114,8 @@ export function AddActivityPanel({
                 <FieldError id={`${baseId}-name-error`} message={fieldErrors.get('#/name')} />
 
                 <div className="flex flex-col gap-1">
-                    <label>Tag</label>
                     <TagInput
+                        label="Tag"
                         namespaces={namespaces}
                         setNamespaces={setNamespaces}
                         thisTags={tag ? [tag] : []}

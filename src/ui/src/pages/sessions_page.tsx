@@ -97,6 +97,7 @@ function SessionRow({
                         <small>Expires: {FormatSmartTimestamp(session.expires)}</small>
                     </div>
                     <DropdownButton
+                        ariaLabel={`Actions for session ${label}`}
                         actions={[
                             {label: 'Rename', onClick: startEdit},
                             {

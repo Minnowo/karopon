@@ -11,6 +11,7 @@ import {
     TiltedLabelTransform,
 } from './graph';
 import {GroupBy} from '../../api/types_stats';
+import {GraphSrTable} from './graph_sr_table';
 
 export function LineSingleGraph2({
     data,
@@ -153,61 +154,76 @@ export function LineSingleGraph2({
             {data.rows.length === 0 ? (
                 <div className="p-4 text-center text-c-primary">{NoInformationMessage}</div>
             ) : (
-                <svg
-                    width={width}
-                    height={height + chartFontSize}
-                    viewBox={`0 0 ${width + pad} ${height + chartFontSize}`}
-                    preserveAspectRatio="xMinYMin meet"
-                    className="surface-2 p-0 text-c-on-surface-variant"
-                >
-                    {showYAxis && (
-                        <g>
-                            <line x1={pad} y1={pad} x2={pad} y2={height - pad} stroke="currentColor" strokeOpacity="0.4" />
-                            {unit && (
-                                <text x={pad} y={pad - 10} fill="currentColor" className="text-chart-sm" text-anchor="middle">
-                                    {unit}
-                                </text>
-                            )}
-                            {yAxisTicks.map((t) => (
-                                <g key={t.label + t.y}>
-                                    <line x1={pad - 4} y1={t.y} x2={pad} y2={t.y} stroke="currentColor" strokeOpacity="0.4" />
-                                    <text x={pad - 6} y={t.y + 3} fill="currentColor" className="text-chart-sm" text-anchor="end">
-                                        {t.label}
+                <>
+                    <svg
+                        aria-hidden="true"
+                        width={width}
+                        height={height + chartFontSize}
+                        viewBox={`0 0 ${width + pad} ${height + chartFontSize}`}
+                        preserveAspectRatio="xMinYMin meet"
+                        className="surface-2 p-0 text-c-on-surface-variant"
+                    >
+                        {showYAxis && (
+                            <g>
+                                <line x1={pad} y1={pad} x2={pad} y2={height - pad} stroke="currentColor" strokeOpacity="0.4" />
+                                {unit && (
+                                    <text x={pad} y={pad - 10} fill="currentColor" className="text-chart-sm" text-anchor="middle">
+                                        {unit}
                                     </text>
-                                </g>
-                            ))}
-                        </g>
-                    )}
-                    <polyline fill="none" stroke={color} strokeWidth="2" points={points.map((p) => `${p.x},${p.y}`).join(' ')} />
-                    {points.map((p) => (
-                        <g key={p.date}>
-                            <circle cx={p.x} cy={p.y} r="5" fill={color} />
-                            {!hideValueLabels && !(hideZeroValues && p.value === 0) && (
-                                <text x={p.x + 5} y={p.y - 10} fill={color} className="text-chart-sm" text-anchor="start">
-                                    {fmt(p.value)}
+                                )}
+                                {yAxisTicks.map((t) => (
+                                    <g key={t.label + t.y}>
+                                        <line x1={pad - 4} y1={t.y} x2={pad} y2={t.y} stroke="currentColor" strokeOpacity="0.4" />
+                                        <text
+                                            x={pad - 6}
+                                            y={t.y + 3}
+                                            fill="currentColor"
+                                            className="text-chart-sm"
+                                            text-anchor="end"
+                                        >
+                                            {t.label}
+                                        </text>
+                                    </g>
+                                ))}
+                            </g>
+                        )}
+                        <polyline
+                            fill="none"
+                            stroke={color}
+                            strokeWidth="2"
+                            points={points.map((p) => `${p.x},${p.y}`).join(' ')}
+                        />
+                        {points.map((p) => (
+                            <g key={p.date}>
+                                <circle cx={p.x} cy={p.y} r="5" fill={color} />
+                                {!hideValueLabels && !(hideZeroValues && p.value === 0) && (
+                                    <text x={p.x + 5} y={p.y - 10} fill={color} className="text-chart-sm" text-anchor="start">
+                                        {fmt(p.value)}
+                                    </text>
+                                )}
+                            </g>
+                        ))}
+                        {points.map((p) => {
+                            const label = FormatXLabel(p.date, groupBy);
+                            return (
+                                <text
+                                    key={`${p.date}-x`}
+                                    fill="currentColor"
+                                    className="text-chart"
+                                    text-anchor={tiltLabels ? 'end' : 'start'}
+                                    transform={
+                                        tiltLabels ? TiltedLabelTransform(p.x + chartFontSize, height - chartFontSize) : undefined
+                                    }
+                                    x={tiltLabels ? p.x + chartFontSize : p.x - chartFontSize / 2}
+                                    y={tiltLabels ? height - chartFontSize : height + 5}
+                                >
+                                    {label}
                                 </text>
-                            )}
-                        </g>
-                    ))}
-                    {points.map((p) => {
-                        const label = FormatXLabel(p.date, groupBy);
-                        return (
-                            <text
-                                key={`${p.date}-x`}
-                                fill="currentColor"
-                                className="text-chart"
-                                text-anchor={tiltLabels ? 'end' : 'start'}
-                                transform={
-                                    tiltLabels ? TiltedLabelTransform(p.x + chartFontSize, height - chartFontSize) : undefined
-                                }
-                                x={tiltLabels ? p.x + chartFontSize : p.x - chartFontSize / 2}
-                                y={tiltLabels ? height - chartFontSize : height + 5}
-                            >
-                                {label}
-                            </text>
-                        );
-                    })}
-                </svg>
+                            );
+                        })}
+                    </svg>
+                    <GraphSrTable caption="Chart data" data={data} cols={[0]} groupBy={groupBy} fmt={fmt} />
+                </>
             )}
         </div>
     );

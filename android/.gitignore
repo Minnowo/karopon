@@ -10,3 +10,8 @@ app/src/main/jniLibs/*/*.h
 
 # Output of scripts/lint.sh and scripts/build.sh
 logs/
+
+# Gradle wrapper, if you want it you need to generate it, see the dockerfile for the gradle version
+gradlew
+gradlew.bat
+gradle/wrapper/

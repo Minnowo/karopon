@@ -44,6 +44,7 @@ export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
                     Start
                 </button>
                 <DropdownButton
+                    ariaLabel={`Actions for ${workout.name}`}
                     actions={[
                         {label: 'Edit', onClick: () => setShowEdit(true)},
                         {label: 'Copy', onClick: () => setShowCopy(true)},

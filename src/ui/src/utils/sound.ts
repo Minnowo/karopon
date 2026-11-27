@@ -44,6 +44,23 @@ const playTone = (ctx: AudioContext, startTime: number, freq: number, duration: 
     osc.stop(startTime + duration);
 };
 
+const playSound = (ctx: AudioContext, sound: string): void => {
+    const now = ctx.currentTime;
+
+    switch (sound) {
+        case 'chime':
+            playTone(ctx, now, 660, 0.25);
+            playTone(ctx, now + 0.15, 990, 0.3);
+            break;
+        case 'beep':
+            playTone(ctx, now, 880, 0.15);
+            break;
+        case 'ding':
+            playTone(ctx, now, 1320, 0.5);
+            break;
+    }
+};
+
 export const PlayReminderSound = (sound: string): void => {
     if (sound === 'none' || sound === '') {
         return;
@@ -56,21 +73,20 @@ export const PlayReminderSound = (sound: string): void => {
             return;
         }
 
-        const now = ctx.currentTime;
+        if (ctx.state === 'running') {
+            playSound(ctx, sound);
+            return;
+        }
 
-        switch (sound) {
-            case 'chime':
-                playTone(ctx, now, 660, 0.25);
-                playTone(ctx, now + 0.15, 990, 0.3);
-                break;
-            case 'beep':
-                playTone(ctx, now, 880, 0.15);
-                break;
-            case 'ding':
-                playTone(ctx, now, 1320, 0.5);
-                break;
-            default:
-                return;
+        // Audio stays locked until the user interacts with the page. Tones queued on a locked
+        // context all play late, on the first tap, so they're dropped unless this call is part of
+        // that tap (like the preview button or starting a workout), which can unlock it now.
+        if (navigator.userActivation?.isActive) {
+            ctx.resume()
+                .then(() => playSound(ctx, sound))
+                .catch(() => {
+                    // ignore - still locked
+                });
         }
     } catch {
         // ignore

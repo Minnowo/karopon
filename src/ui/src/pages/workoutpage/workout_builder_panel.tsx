@@ -82,6 +82,7 @@ const CUE_OPTIONS: Array<{key: BoolCue; label: string}> = [
 export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
     const [name, setName] = useState<string>(p.initial?.workout.name ?? '');
     const [note, setNote] = useState<string>(p.initial?.workout.note ?? '');
+    const soundsId = useId();
     const [tags, setTags] = useState<TblUserTag[]>(p.initial?.tags ?? []);
     const [structure, setStructure] = useState<WorkoutStructure>(() =>
         p.initial ? ParseStructure(p.initial.workout.structure) : {...EmptyStructure(), sets: [NewWorkoutSet()]}
@@ -307,18 +308,17 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 </label>
             </div>
 
-            <div className="flex flex-col gap-1">
-                <label>Set Tags</label>
-                <TagInput
-                    namespaces={p.namespaces}
-                    setNamespaces={p.setNamespaces}
-                    thisTags={b.tags}
-                    onChange={(t) => updateSet(setIdx, (x) => ({...x, tags: t}))}
-                    tagColors={p.tagColors}
-                    placeholder="Set tags (optional)"
-                    skipTab
-                />
-            </div>
+            <TagInput
+                label="Set Tags"
+                ariaLabel={`Set Tags (set ${setIdx + 1})`}
+                namespaces={p.namespaces}
+                setNamespaces={p.setNamespaces}
+                thisTags={b.tags}
+                onChange={(t) => updateSet(setIdx, (x) => ({...x, tags: t}))}
+                tagColors={p.tagColors}
+                placeholder="Set tags (optional)"
+                skipTab
+            />
 
             {b.steps.length > 0 && (
                 <div className="flex flex-col gap-2">
@@ -326,26 +326,25 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 </div>
             )}
 
-            <div className="flex flex-col gap-1">
-                <label>Add Exercise</label>
-                <FuzzySearch<ExerciseWithTags>
-                    query={queries[setIdx] ?? ''}
-                    onQueryChange={(q) => setQuery(setIdx, q)}
-                    data={p.exercises}
-                    dataDisplayStr={(e) => e.exercise.name}
-                    dataSearchStr={(e) => e.exercise.name}
-                    className="w-full"
-                    placeholder="Search exercises"
-                    noResultsText="No matching exercise"
-                    onSelect={(e) => {
-                        if (!e) {
-                            return;
-                        }
-                        updateSet(setIdx, (x) => ({...x, steps: [...x.steps, NewWorkoutStep(e.exercise.id)]}));
-                        setQuery(setIdx, '');
-                    }}
-                />
-            </div>
+            <FuzzySearch<ExerciseWithTags>
+                label="Add Exercise"
+                ariaLabel={`Add Exercise (set ${setIdx + 1})`}
+                query={queries[setIdx] ?? ''}
+                onQueryChange={(q) => setQuery(setIdx, q)}
+                data={p.exercises}
+                dataDisplayStr={(e) => e.exercise.name}
+                dataSearchStr={(e) => e.exercise.name}
+                className="w-full"
+                placeholder="Search exercises"
+                noResultsText="No matching exercise"
+                onSelect={(e) => {
+                    if (!e) {
+                        return;
+                    }
+                    updateSet(setIdx, (x) => ({...x, steps: [...x.steps, NewWorkoutStep(e.exercise.id)]}));
+                    setQuery(setIdx, '');
+                }}
+            />
 
             <div className="flex justify-end gap-2">
                 <button
@@ -438,18 +437,16 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 />
                 <FieldError id={`${nameId}-error`} message={nameError} />
 
-                <div className="flex flex-col gap-1">
-                    <label>Workout Tags</label>
-                    <TagInput
-                        namespaces={p.namespaces}
-                        setNamespaces={p.setNamespaces}
-                        thisTags={tags}
-                        onChange={setTags}
-                        tagColors={p.tagColors}
-                        placeholder="Workout tags (optional)"
-                        skipTab
-                    />
-                </div>
+                <TagInput
+                    label="Workout Tags"
+                    namespaces={p.namespaces}
+                    setNamespaces={p.setNamespaces}
+                    thisTags={tags}
+                    onChange={setTags}
+                    tagColors={p.tagColors}
+                    placeholder="Workout tags (optional)"
+                    skipTab
+                />
 
                 <label className="flex flex-col gap-1">
                     Note
@@ -461,8 +458,11 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                     />
                 </label>
 
-                <div className="flex flex-col gap-1">
-                    <label>Sounds</label>
+                <div role="group" aria-labelledby={soundsId} className="flex flex-col gap-1">
+                    {/* Not a <label>: it captions a group of checkboxes, not one field. Styled to match. */}
+                    <span id={soundsId} className="text-sm text-c-on-surface-variant">
+                        Sounds
+                    </span>
                     {CUE_OPTIONS.map((o) => (
                         <label key={o.key} className="flex items-center gap-2 cursor-pointer">
                             <input

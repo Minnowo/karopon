@@ -89,17 +89,15 @@ export function AddExercisePanel({
                 />
                 <FieldError id={`${nameId}-error`} message={nameError} />
 
-                <div className="flex flex-col gap-1">
-                    <label>Tags</label>
-                    <TagInput
-                        namespaces={namespaces}
-                        setNamespaces={setNamespaces}
-                        thisTags={tags}
-                        onChange={setTags}
-                        tagColors={tagColors}
-                        placeholder="Tags (optional)"
-                    />
-                </div>
+                <TagInput
+                    label="Tags"
+                    namespaces={namespaces}
+                    setNamespaces={setNamespaces}
+                    thisTags={tags}
+                    onChange={setTags}
+                    tagColors={tagColors}
+                    placeholder="Tags (optional)"
+                />
 
                 <label className="flex flex-col gap-1">
                     Note
@@ -146,6 +144,7 @@ export function ExerciseEditPanel({
                     {exercise.exercise.note && <small>{exercise.exercise.note}</small>}
                 </div>
                 <DropdownButton
+                    ariaLabel={`Actions for ${exercise.exercise.name}`}
                     actions={[
                         {label: 'Edit', onClick: () => setShowEdit(true)},
                         {label: 'Copy as Text', onClick: () => void navigator.clipboard.writeText(ExerciseText(exercise))},

@@ -1,4 +1,4 @@
-import {Dispatch, StateUpdater, useState} from 'preact/hooks';
+import {Dispatch, StateUpdater, useId, useState} from 'preact/hooks';
 import {CommonRanges, DashboardCard, TimeRange, TimeUnit} from './common';
 import {TblUserBodyMetric} from '../../api/types';
 import {AggregationFunc, GroupBy} from '../../api/types_stats';
@@ -45,6 +45,8 @@ function TimeRangePanel({
     onDuplicate,
 }: TimeRangePanelProps) {
     const now = new Date();
+    const startId = useId();
+    const endId = useId();
 
     return (
         <div className="flex flex-col gap-2 py-2">
@@ -59,6 +61,7 @@ function TimeRangePanel({
                 </button>
                 <h5 className="flex-1 wsnw overflow-hidden text-ellipsis">{range.name}</h5>
                 <DropdownButton
+                    ariaLabel={`Actions for ${range.name}`}
                     actions={[
                         {label: expanded ? 'Close' : 'Edit', onClick: onToggleExpand},
                         {label: 'Move Up', disabled: isFirst, onClick: onMoveUp},
@@ -71,38 +74,47 @@ function TimeRangePanel({
 
             {expanded && (
                 <div className="surface-2 flex flex-col gap-2">
-                    <div className="flex flex-col gap-1">
-                        <label>Name</label>
+                    <label className="flex flex-col gap-1">
+                        Name
                         <input
                             className="w-full"
                             type="text"
                             value={range.name}
                             onInput={(e) => onChange({...range, name: (e.target as HTMLInputElement).value})}
                         />
-                    </div>
+                    </label>
                     <div className="flex flex-col gap-1">
-                        <label>Start Time</label>
+                        <label htmlFor={startId}>Start Time</label>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1">
-                            <TimeRangeInput range={range.rangeStart} onChange={(v) => onChange({...range, rangeStart: v})} />
+                            <TimeRangeInput
+                                id={startId}
+                                label="Start time"
+                                range={range.rangeStart}
+                                onChange={(v) => onChange({...range, rangeStart: v})}
+                            />
                             <span className="flex w-full justify-center text-center sm:text-left">
                                 {FormatSmartTimestamp2(ParseRelativeTimeExpr(range.rangeStart, now, dayOffsetSeconds / 1000))}
                             </span>
                         </div>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <label>End Time</label>
+                        <label htmlFor={endId}>End Time</label>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1">
-                            <TimeRangeInput range={range.rangeEnd} onChange={(v) => onChange({...range, rangeEnd: v})} />
+                            <TimeRangeInput
+                                id={endId}
+                                label="End time"
+                                range={range.rangeEnd}
+                                onChange={(v) => onChange({...range, rangeEnd: v})}
+                            />
                             <span className="flex w-full justify-center text-center sm:text-left">
                                 {FormatSmartTimestamp2(ParseRelativeTimeExpr(range.rangeEnd, now, dayOffsetSeconds / 1000))}
                             </span>
                         </div>
                     </div>
-                    <div className="flex flex-col gap-1">
-                        <label>Group By</label>
+                    <label className="flex flex-col gap-1">
+                        Group By
                         <select
                             value={range.groupBy}
-                            aria-label="Group by"
                             onInput={(e) => onChange({...range, groupBy: (e.target as HTMLSelectElement).value as GroupBy})}
                         >
                             {Object.values(GroupBy).map((value) => (
@@ -111,12 +123,11 @@ function TimeRangePanel({
                                 </option>
                             ))}
                         </select>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <label>Aggregation</label>
+                    </label>
+                    <label className="flex flex-col gap-1">
+                        Aggregation
                         <select
                             value={range.aggregationFunc}
-                            aria-label="Aggregation function"
                             onInput={(e) =>
                                 onChange({...range, aggregationFunc: (e.target as HTMLSelectElement).value as AggregationFunc})
                             }
@@ -127,7 +138,7 @@ function TimeRangePanel({
                                 </option>
                             ))}
                         </select>
-                    </div>
+                    </label>
                 </div>
             )}
         </div>
@@ -229,15 +240,14 @@ export function DashboardCardEditor({
         <div className="flex flex-col gap-4">
             <ErrorDiv errorMsg={saveError} />
 
-            <div className="flex flex-col gap-1">
-                <label>Title</label>
+            <label className="flex flex-col gap-1">
+                Title
                 <input
                     className="w-full"
                     value={draft.title}
-                    aria-label="Card title"
                     onInput={(e) => onDraftChange({...draft, title: (e.target as HTMLInputElement).value})}
                 />
-            </div>
+            </label>
 
             {draft.type === 'time' && (
                 <div className="flex flex-col gap-2">
@@ -249,11 +259,10 @@ export function DashboardCardEditor({
                         onChange={(tags) => onDraftChange({...draft, selectedTags: tags.map(TagToString)})}
                         tagColors={tagColors}
                     />
-                    <div className="flex flex-col gap-1">
-                        <label>Time Unit</label>
+                    <label className="flex flex-col gap-1">
+                        Time Unit
                         <select
                             value={draft.timeUnit ?? 'hours'}
-                            aria-label="Time unit"
                             onInput={(e) =>
                                 onDraftChange({...draft, timeUnit: (e.target as HTMLSelectElement).value as TimeUnit})
                             }
@@ -263,7 +272,7 @@ export function DashboardCardEditor({
                             <option value="days">Days</option>
                             <option value="mixed">Mixed (1d 3h 23m)</option>
                         </select>
-                    </div>
+                    </label>
                 </div>
             )}
 

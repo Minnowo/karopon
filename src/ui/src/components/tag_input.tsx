@@ -12,6 +12,11 @@ type TagInputProps = {
     thisTags: TblUserTag[];
     onChange: (tags: TblUserTag[]) => void;
     placeholder?: string;
+    // Visible label shown above the input.
+    label?: string;
+    // Accessible name for the input when there's no visible label, or the visible one isn't descriptive.
+    // Defaults to the label, then the placeholder.
+    ariaLabel?: string;
     disabled?: boolean;
     onSearchError?: (err: unknown) => void;
     className?: string;
@@ -30,6 +35,8 @@ export function TagInput({
     thisTags,
     onChange,
     placeholder = 'Add tag',
+    label = undefined,
+    ariaLabel = undefined,
     disabled = false,
     onSearchError = undefined,
     className = '',
@@ -51,6 +58,7 @@ export function TagInput({
     const baseId = useId();
     const listboxId = `${baseId}-listbox`;
     const optionId = (i: number) => `${baseId}-option-${i}`;
+    const inputId = id ?? `${baseId}-input`;
 
     const [hasNamespace, showCreateButton] = useMemo((): [boolean, boolean] => {
         const a = HasNamespace(input);
@@ -247,7 +255,7 @@ export function TagInput({
         }
     };
 
-    return (
+    const field = (
         <div
             ref={containerRef}
             onFocusOut={onFocusOut}
@@ -266,13 +274,13 @@ export function TagInput({
             <div className="relative w-full">
                 <input
                     ref={inputRef}
-                    id={id}
+                    id={inputId}
                     tabIndex={skipTab ? -1 : undefined}
                     className="flex-1 w-full min-w-[6ch]"
                     value={input}
                     disabled={disabled}
                     placeholder={placeholder}
-                    aria-label={placeholder}
+                    aria-label={ariaLabel ?? (label ? undefined : placeholder)}
                     role="combobox"
                     aria-expanded={listOpen}
                     aria-controls={listboxId}
@@ -341,6 +349,17 @@ export function TagInput({
                     </ul>
                 )}
             </div>
+        </div>
+    );
+
+    if (!label) {
+        return field;
+    }
+
+    return (
+        <div className="flex flex-col gap-1">
+            <label htmlFor={inputId}>{label}</label>
+            {field}
         </div>
     );
 }

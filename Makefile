@@ -166,17 +166,22 @@ dev-ui: $(UI)/node_modules
 	$(DOCKER_RUN) --init --network host --name karopon-dev-ui -w /work/src/ui \
 		$(NODE_IMAGE) npm exec -- vite --host 127.0.0.1 --port 5173 --strictPort
 
-run: format generate
+run: generate
 	LOG_LEVEL=debug SESSION_SECRET=secret go run $(SITE_SRC) run
 
 docker-pg:
 	docker run -d --name postgres-karopon -p 5432:5432 -e POSTGRES_PASSWORD=postgres -d postgres
 
 docker-mount-android:
+	mkdir -p .gradle .go-mod-cache .docker-home
 	docker run -it --rm \
+		--user "$$(id -u):$$(id -g)" \
+		-e HOME=/workspace/.docker-home \
+		-e GRADLE_USER_HOME=/workspace/.gradle \
 		-v "$(PWD):/workspace" \
-		-v "$(PWD)/.gradle:/root/.gradle" \
 		-v "$(PWD)/.go-mod-cache:/opt/gopath/pkg/mod" \
+		-p "5173:5173" \
+		-p "9070:9070" \
 		karopon-android-build bash
 
 .PHONY: release

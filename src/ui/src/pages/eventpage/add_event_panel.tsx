@@ -342,6 +342,7 @@ export function AddEventsPanel(p: AddEventsPanelState) {
                     </div>
 
                     <TimeInput
+                        ariaLabel="Event time"
                         skipTabIndex={true}
                         value={new Date(eventTime)}
                         onChange={setEventTime}

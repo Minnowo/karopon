@@ -187,6 +187,7 @@ export const TimerPanel = ({
                 </EditorDialog>
             )}
             <DropdownButton
+                ariaLabel={`Actions for timer started ${FormatTimerTimestamp(timer.timespan.start_time)}`}
                 actions={[
                     {
                         label: 'Continue',

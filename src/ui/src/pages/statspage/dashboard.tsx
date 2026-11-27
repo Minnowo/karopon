@@ -236,6 +236,7 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
                 </div>
 
                 <DropdownButton
+                    ariaLabel="Dashboard actions"
                     actions={[
                         {
                             label: 'Rename View',

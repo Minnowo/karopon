@@ -89,6 +89,7 @@ export function ReminderEditPanel({
                     </div>
                 </div>
                 <DropdownButton
+                    ariaLabel={`Actions for ${reminder.name ? reminder.name : `reminder every ${reminder.interval_minutes} min`}`}
                     actions={[
                         {label: 'Edit', onClick: () => setShowEdit(true)},
                         {label: 'Delete', dangerous: true, onClick: () => deleteReminder(reminderWithActivities)},

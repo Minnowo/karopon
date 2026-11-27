@@ -15,6 +15,16 @@ export const useSyncNativeAlarms = (reminders: ReminderWithActivities[]) => {
         const now = Date.now();
         const scheduled = scheduledRef.current;
 
+        // Reminders that are gone (deleted, or only in the cached list shown before the server
+        // answered) would otherwise keep their alarm and still go off.
+        const current = new Set(reminders.map(({reminder}) => reminder.id));
+        for (const id of [...scheduled.keys()]) {
+            if (!current.has(id)) {
+                scheduled.delete(id);
+                bridge.cancel(id);
+            }
+        }
+
         for (const {reminder} of reminders) {
             if (!reminder.enabled) {
                 if (scheduled.delete(reminder.id)) {

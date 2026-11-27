@@ -92,7 +92,9 @@ export function TableGraph2({
                         <table className="border-collapse">
                             <thead>
                                 <tr>
-                                    <th className="sticky left-0 bg-c-surface-container-1 px-3 py-1 text-left border-b border-c-outline-variant" />
+                                    <th className="sticky left-0 bg-c-surface-container-1 px-3 py-1 text-left border-b border-c-outline-variant">
+                                        <span className="sr-only">Series</span>
+                                    </th>
                                     {data.rows.map((row) => (
                                         <th
                                             key={row.x}

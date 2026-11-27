@@ -75,7 +75,10 @@ export const BodyMetricsPage = (state: BaseState) => {
                                 {m.name}
                                 {m.unit && <small> ({m.unit})</small>}
                             </span>
-                            <DropdownButton actions={[{label: 'Delete', dangerous: true, onClick: () => deleteMetric(m)}]} />
+                            <DropdownButton
+                                ariaLabel={`Actions for ${m.name}`}
+                                actions={[{label: 'Delete', dangerous: true, onClick: () => deleteMetric(m)}]}
+                            />
                         </div>
                     ))
                 )}

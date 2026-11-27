@@ -54,6 +54,7 @@ export const GoalPanel = ({goal, dayOffsetSeconds, editGoal, deleteGoal}: GoalPa
             <div className="flex flex-row justify-between">
                 <h2>{goal.name}</h2>
                 <DropdownButton
+                    ariaLabel={`Actions for ${goal.name}`}
                     actions={[
                         {
                             label: 'Edit',

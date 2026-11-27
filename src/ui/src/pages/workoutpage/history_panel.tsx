@@ -103,6 +103,7 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                 </div>
             </details>
             <DropdownButton
+                ariaLabel={`Actions for ${workoutlog.name}`}
                 actions={[
                     {label: 'Edit', onClick: () => setDraft(structuredClone(log))},
                     {label: 'Delete', dangerous: true, onClick: () => deleteLog(log)},

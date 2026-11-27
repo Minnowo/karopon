@@ -10,6 +10,11 @@ type FuzzySearchProps<T> = {
     onSelect: (item: T | null) => void;
     onQueryChange?: (query: string) => void;
     placeholder?: string;
+    // Visible label shown above the input.
+    label?: string;
+    // Accessible name for the input when there's no visible label, or the visible one isn't descriptive.
+    // Defaults to the label, then the placeholder.
+    ariaLabel?: string;
     className?: string;
     noResultsText?: string;
     autofocus?: boolean;
@@ -27,6 +32,8 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
         onQueryChange,
         query,
         placeholder = '',
+        label,
+        ariaLabel,
         noResultsText = 'No Results',
         className,
         autofocus,
@@ -39,6 +46,7 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
     const baseId = useId();
     const listboxId = `${baseId}-listbox`;
     const optionId = (i: number) => `${baseId}-option-${i}`;
+    const inputId = `${baseId}-input`;
 
     const [open, setOpen] = useState<boolean>(false);
     const listStyle = usePlacedList(open, inputRef);
@@ -170,14 +178,15 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
         }
     };
 
-    return (
+    const field = (
         <div ref={containerRef} class={className} onFocusOut={onFocusOut}>
             <input
+                id={inputId}
                 class="w-full"
                 ref={inputRef}
                 type="text"
                 placeholder={placeholder}
-                aria-label={placeholder}
+                aria-label={ariaLabel ?? (label ? undefined : placeholder)}
                 value={query}
                 role="combobox"
                 aria-expanded={open}
@@ -228,6 +237,17 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
                     )}
                 </ul>
             )}
+        </div>
+    );
+
+    if (!label) {
+        return field;
+    }
+
+    return (
+        <div className="flex flex-col gap-1">
+            <label htmlFor={inputId}>{label}</label>
+            {field}
         </div>
     );
 }

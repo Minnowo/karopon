@@ -3,6 +3,10 @@ import {RelTimeRe} from '../utils/timerange';
 import {NumberInput} from './number_input';
 
 type Props = {
+    // Accessible name of the range, e.g. "Start time"; the visible text is just "Now +".
+    label: string;
+    // id of the amount input, so a visible <label htmlFor> outside can point at it.
+    id?: string;
     range: string;
     onChange: (range: string) => void;
 };
@@ -15,7 +19,7 @@ enum RangeType {
     YEAR = 'YEAR',
 }
 
-export const TimeRangeInput = ({range, onChange}: Props) => {
+export const TimeRangeInput = ({label, id, range, onChange}: Props) => {
     const [startRangeType, setStartRangeType] = useState(RangeType.DAY);
     const [startAddAmt, setStartAddAmt] = useState(0);
 
@@ -77,7 +81,9 @@ export const TimeRangeInput = ({range, onChange}: Props) => {
     return (
         <div className="flex flex-row input-like w-fit">
             <NumberInput
+                id={id}
                 label={`Now +`}
+                ariaLabel={`${label}, amount relative to now`}
                 value={startAddAmt}
                 onValueChange={onNumberChange}
                 min={-10000}
@@ -87,6 +93,7 @@ export const TimeRangeInput = ({range, onChange}: Props) => {
             />
             <select
                 className="mx-2 border-none"
+                aria-label={`${label}, unit`}
                 value={startRangeType}
                 onInput={(e) => onSelectChange((e.target as HTMLSelectElement).value)}
             >

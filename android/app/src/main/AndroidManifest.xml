@@ -25,12 +25,16 @@
         android:label="Karopon"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:allowBackup="true">
+        android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true">
 
         <!-- The WebView talks to the embedded Go server over plain
              http://127.0.0.1, and Android blocks cleartext traffic by
              default from API 28 onward. network_security_config.xml permits
              it for 127.0.0.1 only, rather than app-wide. -->
+
+        <!-- enableOnBackInvokedCallback opts in to predictive back (the system's
+             back-to-home preview). Back is handled through Compose's BackHandler. -->
 
         <activity
             android:name="cc.headpats.karopon.MainActivity"
@@ -44,13 +48,13 @@
         </activity>
 
         <activity
-            android:name="cc.headpats.karopon.AlarmRingActivity"
+            android:name="cc.headpats.karopon.alarm.AlarmRingActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
         <receiver
-            android:name="cc.headpats.karopon.AlarmReceiver"
+            android:name="cc.headpats.karopon.alarm.AlarmReceiver"
             android:exported="false" />
     </application>
 </manifest>

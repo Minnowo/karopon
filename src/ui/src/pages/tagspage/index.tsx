@@ -231,6 +231,7 @@ export const TagsPage = (state: BaseState) => {
                             <div key={tagStr} className="surface-1 flex items-center gap-2">
                                 <span className="flex-1">{tagStr}</span>
                                 <DropdownButton
+                                    ariaLabel={`Actions for ${tagStr}`}
                                     actions={[
                                         {label: 'Edit', onClick: () => setEditingTag(t)},
                                         {label: 'Delete', dangerous: true, onClick: () => deleteTag(t)},
