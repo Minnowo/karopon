@@ -110,8 +110,12 @@ linters:
           - "-ST1003"
           - "-ST1023"
 
+  # Third-party code we don't own. npm packages can ship Go sources
+  # (e.g. flatted), and src/ui/node_modules sits inside the module.
+  exclusions:
+    paths:
+      - node_modules
 
-            
 formatters:
   # Enable specific formatter.
   # Default: [] (uses standard Go formatting)
