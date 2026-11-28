@@ -1,6 +1,7 @@
 package cc.headpats.karopon.web
 
 import android.annotation.SuppressLint
+import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -88,7 +89,10 @@ fun ServerWebView(
                 webChromeClient = KaroponWebChromeClient { jsDialog = it }
             }
             history.webView = webView
-            swipeRefresh.addView(webView)
+            swipeRefresh.addView(
+                webView,
+                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+            )
             swipeRefresh.setOnRefreshListener { webView.reload() }
             swipeRefresh
         },
