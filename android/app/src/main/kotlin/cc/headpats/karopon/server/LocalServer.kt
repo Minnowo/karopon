@@ -5,6 +5,9 @@ import java.util.concurrent.Executors
 
 private const val TAG = "LocalServer"
 
+const val LOCAL_SERVER_PORT = 9070
+const val LOCAL_SERVER_URL = "http://127.0.0.1:$LOCAL_SERVER_PORT/"
+
 /**
  * Runs the embedded Go server on a background thread, restarting it if it dies.
  * start() and stop() return immediately and are applied in call order.

@@ -14,6 +14,7 @@ import cc.headpats.karopon.model.Food
 import cc.headpats.karopon.model.Goal
 import cc.headpats.karopon.model.MacroPoint
 import cc.headpats.karopon.model.NewWorkoutStepLog
+import cc.headpats.karopon.model.ReminderRow
 import cc.headpats.karopon.model.StatsQuery
 import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.model.TagColor
@@ -247,6 +248,14 @@ class ApiClient(baseUrl: String) {
 
     suspend fun deleteWorkoutLog(id: Long) {
         post("/api/workoutlog/delete", JSONObject().put("id", id))
+    }
+
+    // Reminders
+
+    suspend fun getReminders(): List<ReminderRow> = JSONArray(get("/api/reminders")).objects().map(::parseReminderRow)
+
+    suspend fun updateReminder(r: ReminderRow) {
+        post("/api/reminder/update", reminderJson(r))
     }
 
     private suspend fun get(path: String) = request("GET", path, null)

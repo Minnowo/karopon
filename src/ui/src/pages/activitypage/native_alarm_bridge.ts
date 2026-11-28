@@ -44,6 +44,10 @@ export const useSyncNativeAlarms = (reminders: ReminderWithActivities[]) => {
                 continue;
             }
 
+            if (nextFireAt <= now) {
+                continue;
+            }
+
             if (scheduled.get(reminder.id) === nextFireAt) {
                 continue;
             }

@@ -2,9 +2,11 @@ package cc.headpats.karopon.ui.alarm
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -15,6 +17,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,9 +26,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** Full-screen ringing alarm: what it's for, and one large target to stop it. */
+/**
+ * Full-screen ringing alarm: what it's for, Snooze and Skip (both ring again later), and one
+ * large target to stop it.
+ */
 @Composable
-fun RingScreen(title: String, body: String, onDismiss: () -> Unit) {
+fun RingScreen(
+    title: String,
+    body: String,
+    snoozeMinutes: Int,
+    onSnooze: () -> Unit,
+    onSkip: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -61,6 +74,33 @@ fun RingScreen(title: String, body: String, onDismiss: () -> Unit) {
             }
 
             Spacer(modifier = Modifier.heightIn(min = 24.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 480.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onSnooze,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp),
+                ) {
+                    Text("Snooze ${snoozeMinutes}m", style = MaterialTheme.typography.titleMedium)
+                }
+                // Restarts the reminder's interval, as Skip in the app's reminder prompt does.
+                OutlinedButton(
+                    onClick = onSkip,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp),
+                ) {
+                    Text("Skip", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Large and at the bottom, where it's easy to hit when just woken up.
             Button(

@@ -8,11 +8,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import cc.headpats.karopon.alarm.AlarmPermissions
 import cc.headpats.karopon.alarm.AlarmScheduler
+import cc.headpats.karopon.alarm.ReminderNotifications
 import cc.headpats.karopon.data.AppSettings
 import cc.headpats.karopon.data.ServerMode
 import cc.headpats.karopon.data.loadThemeColorsJson
 import cc.headpats.karopon.data.saveThemeColorsJson
 import cc.headpats.karopon.data.sessionSecret
+import cc.headpats.karopon.server.LOCAL_SERVER_PORT
+import cc.headpats.karopon.server.LOCAL_SERVER_URL
 import cc.headpats.karopon.server.LocalServer
 import cc.headpats.karopon.ui.KaroponApp
 import cc.headpats.karopon.ui.theme.KaroponTheme
@@ -21,9 +24,6 @@ import cc.headpats.karopon.web.bridge.AlarmJsBridge
 import cc.headpats.karopon.web.bridge.ThemeJsBridge
 import cc.headpats.karopon.web.bridge.TtsJsBridge
 import java.util.concurrent.atomic.AtomicInteger
-
-private const val SERVER_PORT = 9070
-private const val LOCAL_URL = "http://127.0.0.1:$SERVER_PORT/"
 
 class MainActivity : ComponentActivity() {
 
@@ -76,6 +76,14 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Back from granting "Alarms & reminders" in Settings, reminders can be made exact.
         alarmScheduler.upgradeToExact()
+        // The web UI shows due reminders while the app is open; drop the copies in the shade.
+        ReminderNotifications.appVisible = true
+        ReminderNotifications.clear(this)
+    }
+
+    override fun onPause() {
+        ReminderNotifications.appVisible = false
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -96,10 +104,10 @@ class MainActivity : ComponentActivity() {
     private fun applyServerMode() {
         val settings = settingsState.value
         when (settings.serverMode) {
-            ServerMode.LOCAL -> LocalServer.start(filesDir.absolutePath, SERVER_PORT, sessionSecret(this)) {
+            ServerMode.LOCAL -> LocalServer.start(filesDir.absolutePath, LOCAL_SERVER_PORT, sessionSecret(this)) {
                 runOnUiThread {
                     if (settingsState.value.serverMode == ServerMode.LOCAL) {
-                        urlState.value = LOCAL_URL
+                        urlState.value = LOCAL_SERVER_URL
                     }
                 }
             }

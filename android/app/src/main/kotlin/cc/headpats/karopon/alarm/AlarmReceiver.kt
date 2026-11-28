@@ -9,9 +9,6 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import cc.headpats.karopon.MainActivity
 
-private const val CHANNEL_REMINDERS = "reminders"
-private const val CHANNEL_ALARMS = "alarms"
-
 class AlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -19,12 +16,18 @@ class AlarmReceiver : BroadcastReceiver() {
         val title = intent.getStringExtra(EXTRA_TITLE) ?: ""
         val body = intent.getStringExtra(EXTRA_BODY) ?: ""
         val isAlarm = intent.getBooleanExtra(EXTRA_IS_ALARM, false)
+        val sound = intent.getStringExtra(EXTRA_SOUND) ?: ""
+
+        // The app is open, so its reminder prompt already shows this one.
+        if (ReminderNotifications.appVisible) {
+            return
+        }
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         ensureChannels(notificationManager)
 
         val notification = if (isAlarm) {
-            buildAlarmNotification(context, id, title, body)
+            buildAlarmNotification(context, id, title, body, sound)
         } else {
             buildReminderNotification(context, title, body)
         }
@@ -52,11 +55,12 @@ class AlarmReceiver : BroadcastReceiver() {
 
     // Locked device -> the system launches AlarmRingActivity full-screen; unlocked ->
     // it's shown as a heads-up notification instead, per Android's fullScreenIntent rules.
-    private fun buildAlarmNotification(context: Context, id: Int, title: String, body: String): android.app.Notification {
+    private fun buildAlarmNotification(context: Context, id: Int, title: String, body: String, sound: String): android.app.Notification {
         val ringIntent = Intent(context, AlarmRingActivity::class.java).apply {
             putExtra(EXTRA_REMINDER_ID, id)
             putExtra(EXTRA_TITLE, title)
             putExtra(EXTRA_BODY, body)
+            putExtra(EXTRA_SOUND, sound)
         }
         val ringPendingIntent = PendingIntent.getActivity(
             context,

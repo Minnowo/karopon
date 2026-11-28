@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import cc.headpats.karopon.MainActivity
@@ -20,11 +21,18 @@ import cc.headpats.karopon.ui.alarm.RingScreen
 import cc.headpats.karopon.ui.theme.KaroponTheme
 import cc.headpats.karopon.ui.theme.parseWebThemeColors
 
+// Matches SNOOZE_MINUTES in the web's reminder_prompt_panel.tsx.
+private const val SNOOZE_MINUTES = 5
+private const val TAG = "AlarmRingActivity"
+
 class AlarmRingActivity : ComponentActivity() {
 
     private var mediaPlayer: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var reminderID: Int = 0
+    private var title: String = ""
+    private var body: String = ""
+    private var sound: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,8 +41,9 @@ class AlarmRingActivity : ComponentActivity() {
         setTurnScreenOn(true)
 
         reminderID = intent.getIntExtra(EXTRA_REMINDER_ID, 0)
-        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Alarm"
-        val body = intent.getStringExtra(EXTRA_BODY) ?: ""
+        title = intent.getStringExtra(EXTRA_TITLE) ?: "Alarm"
+        body = intent.getStringExtra(EXTRA_BODY) ?: ""
+        sound = intent.getStringExtra(EXTRA_SOUND) ?: ""
 
         startRinging()
 
@@ -42,7 +51,7 @@ class AlarmRingActivity : ComponentActivity() {
         val webColors = parseWebThemeColors(loadThemeColorsJson(this))
         setContent {
             KaroponTheme(this, webColors) {
-                RingScreen(title, body, onDismiss = ::dismiss)
+                RingScreen(title, body, SNOOZE_MINUTES, onSnooze = ::snooze, onSkip = ::skip, onDismiss = ::dismiss)
             }
         }
     }
@@ -88,6 +97,29 @@ class AlarmRingActivity : ComponentActivity() {
         )
     }
 
+    // Rings again later; stays out of the way (no app launch) like a clock app's snooze.
+    // The server's reminder is untouched, so the app still shows it as due until it's handled there.
+    private fun snooze() {
+        stopRinging()
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(reminderID)
+        scheduleSnooze(applicationContext, reminderID, title, body, sound)
+        finish()
+    }
+
+    // Like the app prompt's Skip: the reminder starts a new interval and rings again after it.
+    // Falls back to a snooze if the server can't be reached, so the reminder isn't lost.
+    private fun skip() {
+        stopRinging()
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(reminderID)
+        val app = applicationContext
+        val id = reminderID
+        val title = title
+        val body = body
+        val sound = sound
+        ReminderSkip.skip(app, id) { scheduleSnooze(app, id, title, body, sound) }
+        finish()
+    }
+
     private fun launchMainActivity() {
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
         finish()
@@ -104,5 +136,14 @@ class AlarmRingActivity : ComponentActivity() {
     override fun onDestroy() {
         stopRinging()
         super.onDestroy()
+    }
+}
+
+private fun scheduleSnooze(context: Context, reminderID: Int, title: String, body: String, sound: String) {
+    val whenMillis = System.currentTimeMillis() + SNOOZE_MINUTES * 60_000L
+    try {
+        AlarmScheduler(context).schedule(reminderID, whenMillis, title, body, true, sound)
+    } catch (e: Exception) {
+        Log.e(TAG, "couldn't snooze reminder $reminderID", e)
     }
 }

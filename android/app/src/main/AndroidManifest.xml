@@ -47,10 +47,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Own task, so closing it (Snooze) returns to what was on screen, not to the app. -->
         <activity
             android:name="cc.headpats.karopon.alarm.AlarmRingActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
         <receiver

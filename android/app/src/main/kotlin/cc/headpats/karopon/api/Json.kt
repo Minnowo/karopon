@@ -16,6 +16,7 @@ import cc.headpats.karopon.model.GoalComparison
 import cc.headpats.karopon.model.GoalTargetColumn
 import cc.headpats.karopon.model.GoalTimeExpr
 import cc.headpats.karopon.model.MacroPoint
+import cc.headpats.karopon.model.ReminderRow
 import cc.headpats.karopon.model.StatsQuery
 import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.model.TagColor
@@ -259,3 +260,35 @@ internal fun parseBodyMetricPoint(o: JSONObject) =
 
 internal fun parseTagDurationPoint(o: JSONObject) =
     TagDurationPoint(o.optString("tag"), o.optLong("bucket"), o.optLong("duration_milli"))
+
+// Reminders
+
+/** Server: ReminderWithActivities; only the reminder is used. */
+internal fun parseReminderRow(o: JSONObject): ReminderRow {
+    val r = o.getJSONObject("reminder")
+    return ReminderRow(
+        id = r.getLong("id"),
+        name = r.optString("name"),
+        enabled = r.optBoolean("enabled"),
+        intervalMinutes = r.optInt("interval_minutes"),
+        lastActivityAt = r.optLong("last_activity_at"),
+        cron = r.optString("cron"),
+        activityMode = r.optString("activity_mode"),
+        sound = r.optString("sound"),
+        alarmMode = r.optString("alarm_mode"),
+        activeTimers = r.optString("active_timers"),
+    )
+}
+
+/** Server: TblUserReminder. */
+internal fun reminderJson(r: ReminderRow): JSONObject = JSONObject()
+    .put("id", r.id)
+    .put("name", r.name)
+    .put("enabled", r.enabled)
+    .put("interval_minutes", r.intervalMinutes)
+    .put("last_activity_at", r.lastActivityAt)
+    .put("cron", r.cron)
+    .put("activity_mode", r.activityMode)
+    .put("sound", r.sound)
+    .put("alarm_mode", r.alarmMode)
+    .put("active_timers", r.activeTimers)
