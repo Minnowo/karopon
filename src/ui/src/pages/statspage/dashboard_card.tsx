@@ -1,23 +1,39 @@
 import {Dispatch, StateUpdater, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
-import {TaggedTimespan, TblUserBodyMetric, UserBodyLog, UserEventFoodLog} from '../../api/types';
-import {ChartData, CommonRanges, DashboardCard, EventLogType, GraphStyle, MacroType, TimeUnit} from './common';
+import {TaggedTimespan, TblUserBodyMetric, TblUserExercise, UserBodyLog, UserEventFoodLog} from '../../api/types';
+import {
+    CardTimeUnit,
+    ChartData,
+    CommonRanges,
+    DashboardCard,
+    EventLogType,
+    GraphStyle,
+    MacroType,
+    ShowsTime,
+    TimeUnit,
+} from './common';
 import {PieChart} from './graph_pie_chart';
 import {MultiLineGraph2} from './graph_line_multi2';
 import {StackedBarGraph2} from './graph_bar_stacked2';
 import {LineSingleGraph2} from './graph_line_single2';
 import {TableGraph2} from './graph_table';
 import {AggregationFunc, GroupBy} from '../../api/types_stats';
+import {ExerciseMeasure} from '../../api/types_stats_exercises';
 import {BuildTimeChartData, BuildTimeChartDataNetwork} from './data_build_time';
 import {BuildBodyLogChartData, BuildBodyLogChartDataNetwork} from './data_build_other';
 import {BuildMacroChartData, BuildMacroChartDataNetwork} from './data_build_macros';
 import {BuildEventLogChartData, BuildEventLogChartDataNetwork} from './data_build_eventlogs';
+import {BuildExerciseChartDataNetwork} from './data_build_exercise';
 import {ParseRelativeTimeExpr} from '../../utils/timerange';
 import {DropdownButton} from '../../components/drop_down_button';
 import {DashboardCardEditor} from './dashboard_card_editor';
 import {FormatDuration} from '../../utils/time';
 
 const EMPTY_CHART_DATA: ChartData = {labels: [], rows: [], colors: []};
+
+// Weight and volume are left without a unit, as steps can be logged in any unit.
+// Time is left out: it follows the card's time unit like tag time charts.
+const EXERCISE_UNITS: Record<Exclude<ExerciseMeasure, 'TIME'>, string> = {REPS: 'reps', WEIGHT: '', VOLUME: ''};
 
 // All 3 tiers (pale/default, light, dark/vivid) of all 5 wheel hues, grouped
 // by tier rather than by hue - the 5 base hues are the most mutually
@@ -79,7 +95,7 @@ const EVENTLOG_UNITS: Record<EventLogType, string> = {
     actual_insulin_taken: 'u',
 };
 
-const MULTI_SERIES_TYPES: Array<DashboardCard['type']> = ['macros', 'eventlogs', 'bodylog', 'time'];
+const MULTI_SERIES_TYPES: Array<DashboardCard['type']> = ['macros', 'eventlogs', 'bodylog', 'time', 'exercise'];
 
 // Only these require rebuilding (and possibly refetching) the chart data, so only
 // these can leave the drawn chart out of date. Everything else - graph style, the
@@ -90,6 +106,8 @@ const DATA_KEYS = [
     'timeRanges',
     'selectedTags',
     'selectedMetrics',
+    'selectedExercises',
+    'exerciseMeasure',
     'visibleMacros',
     'visibleEventLogs',
 ] as const;
@@ -101,6 +119,8 @@ type DashboardCardProps = {
     eventlogs: UserEventFoodLog[];
     bodylogs: UserBodyLog[];
     bodyMetrics: TblUserBodyMetric[];
+    // Null while still loading.
+    exercises: TblUserExercise[] | null;
     timespans: TaggedTimespan[];
     dayOffsetSeconds: number;
     caloricCalcMethod: string;
@@ -126,6 +146,7 @@ export function DashboardCardComponent({
     eventlogs,
     bodylogs,
     bodyMetrics,
+    exercises,
     timespans,
     dayOffsetSeconds,
     caloricCalcMethod,
@@ -340,12 +361,38 @@ export function DashboardCardComponent({
 
                 break;
             }
+            case 'exercise': {
+                const selectedExercises = preview.selectedExercises ?? [];
+                if (selectedExercises.length === 0 || exercises === null) {
+                    setChartData(EMPTY_CHART_DATA);
+                    return;
+                }
+
+                const colors = selectedExercises.map((_, i) => TAG_COLOR_PALETTE[i % TAG_COLOR_PALETTE.length]);
+                const names = new Map(exercises.map((e) => [e.id, e.name]));
+
+                BuildExerciseChartDataNetwork(
+                    rangeStartStr,
+                    rangeEndStr,
+                    groupBy,
+                    aggregationFunc,
+                    preview.exerciseMeasure ?? 'TIME',
+                    selectedExercises,
+                    names,
+                    colors
+                ).then(setChartData);
+
+                break;
+            }
         }
     }, [
         preview.type,
         preview.useNetwork,
         preview.selectedTags,
         preview.selectedMetrics,
+        preview.selectedExercises,
+        preview.exerciseMeasure,
+        exercises,
         preview.visibleMacros,
         preview.visibleEventLogs,
         aggregationFunc,
@@ -362,10 +409,20 @@ export function DashboardCardComponent({
         timespans,
     ]);
 
-    const timeUnit = TIME_UNITS[live.timeUnit ?? 'hours'];
+    const timeUnit = TIME_UNITS[CardTimeUnit(live)];
+    // Measure and type come from the snapshot the data was built from.
+    const showsTime = ShowsTime(preview);
 
     // Units and time scaling are render-only, so they apply without a refresh.
     const displayData = useMemo((): ChartData => {
+        if (showsTime) {
+            const rows =
+                timeUnit.scale === 1
+                    ? chartData.rows
+                    : chartData.rows.map((r) => ({x: r.x, y: r.y.map((v) => v * timeUnit.scale)}));
+            return {...chartData, rows, units: chartData.labels.map(() => timeUnit.abbr)};
+        }
+
         switch (preview.type) {
             case 'macros':
                 return {...chartData, units: chartData.labels.map((l) => MACRO_UNITS[l as MacroType] ?? '')};
@@ -375,24 +432,16 @@ export function DashboardCardComponent({
                 const unitByName = new Map(bodyMetrics.map((m) => [m.name, m.unit]));
                 return {...chartData, units: chartData.labels.map((l) => unitByName.get(l) ?? '')};
             }
-            case 'time': {
-                const rows =
-                    timeUnit.scale === 1
-                        ? chartData.rows
-                        : chartData.rows.map((r) => ({x: r.x, y: r.y.map((v) => v * timeUnit.scale)}));
-                return {...chartData, rows, units: chartData.labels.map(() => timeUnit.abbr)};
+            case 'exercise': {
+                const measure = preview.exerciseMeasure ?? 'TIME';
+                const unit = measure === 'TIME' ? '' : EXERCISE_UNITS[measure];
+                return {...chartData, units: chartData.labels.map(() => unit)};
             }
             default:
                 // Saved cards can hold a type this build doesn't know.
                 return chartData;
         }
-    }, [chartData, preview.type, bodyMetrics, timeUnit]);
-
-    useLayoutEffect(() => {
-        // used so that charts update their size when css editing styles change it.
-        const resizeEvent = new Event('resize');
-        window.dispatchEvent(resizeEvent);
-    }, [editing]);
+    }, [chartData, preview.type, preview.exerciseMeasure, showsTime, bodyMetrics, timeUnit]);
 
     const scrollToSelf = () => {
         requestAnimationFrame(() => {
@@ -485,8 +534,8 @@ export function DashboardCardComponent({
     };
 
     const renderChart = () => {
-        const precision = preview.type === 'time' ? timeUnit.precision : undefined;
-        const formatValue = preview.type === 'time' ? timeUnit.format : undefined;
+        const precision = showsTime ? timeUnit.precision : undefined;
+        const formatValue = showsTime ? timeUnit.format : undefined;
 
         if (MULTI_SERIES_TYPES.includes(preview.type) || graphStyle !== 'line') {
             return (
@@ -546,6 +595,7 @@ export function DashboardCardComponent({
                         onDraftChange={setDraft}
                         dayOffsetSeconds={dayOffsetSeconds}
                         bodyMetrics={bodyMetrics}
+                        exercises={exercises ?? []}
                         namespaces={namespaces}
                         setNamespaces={setNamespaces}
                         tagColors={tagColors}

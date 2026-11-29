@@ -10,6 +10,8 @@ import cc.headpats.karopon.model.Event
 import cc.headpats.karopon.model.EventLog
 import cc.headpats.karopon.model.EventLogPoint
 import cc.headpats.karopon.model.Exercise
+import cc.headpats.karopon.model.ExerciseMeasure
+import cc.headpats.karopon.model.ExercisePoint
 import cc.headpats.karopon.model.Food
 import cc.headpats.karopon.model.Goal
 import cc.headpats.karopon.model.MacroPoint
@@ -200,6 +202,12 @@ class ApiClient(baseUrl: String) {
     suspend fun getBodyLogStats(q: StatsQuery, metrics: List<String>): List<BodyMetricPoint> =
         JSONArray(post("/api/stats/bodylog", statsQueryJson(q).put("metrics", JSONArray(metrics)))).objects()
             .map(::parseBodyMetricPoint)
+
+    /** [exercises] are exercise IDs, one series each. */
+    suspend fun getExerciseStats(q: StatsQuery, exercises: List<Long>, measure: ExerciseMeasure): List<ExercisePoint> {
+        val body = statsQueryJson(q).put("exercises", JSONArray(exercises)).put("measure", measure.json)
+        return JSONArray(post("/api/stats/exercises", body)).objects().map(::parseExercisePoint)
+    }
 
     /** [tags] are "namespace:name" strings. */
     suspend fun getTimeStats(q: StatsQuery, tags: List<String>): List<TagDurationPoint> {

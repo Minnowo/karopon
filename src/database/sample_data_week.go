@@ -129,7 +129,8 @@ func createSampleLogs(
 		return errors.Wrap(err, "failed to add sample body logs")
 	}
 
-	if err := createSampleWorkouts(ctx, db, user.ID, rng, days, today, now); err != nil {
+	exerciseIDs, err := createSampleWorkouts(ctx, db, user.ID, rng, days, today, now)
+	if err != nil {
 		return errors.Wrap(err, "failed to add sample workouts")
 	}
 
@@ -141,7 +142,7 @@ func createSampleLogs(
 		return errors.Wrap(err, "failed to add sample goals")
 	}
 
-	if err := createSampleDashboards(ctx, db, user.ID); err != nil {
+	if err := createSampleDashboards(ctx, db, user.ID, exerciseIDs); err != nil {
 		return errors.Wrap(err, "failed to add sample dashboards")
 	}
 
@@ -505,6 +506,8 @@ type sampleWorkoutStructure struct {
 	Cues map[string]any     `json:"cues"`
 }
 
+// createSampleWorkouts adds the sample exercises and workouts, and runs of them, and returns
+// the exercise IDs by name.
 func createSampleWorkouts(
 	ctx context.Context,
 	db DB,
@@ -513,7 +516,7 @@ func createSampleWorkouts(
 	days int,
 	today time.Time,
 	now time.Time,
-) error {
+) (map[string]int, error) {
 
 	type sampleExercise struct {
 		Name string
@@ -535,7 +538,7 @@ func createSampleWorkouts(
 		ex := TblUserExercise{UserID: userID, Name: e.Name, Note: e.Note}
 		id, err := db.AddUserExercise(ctx, &ex)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		ids[e.Name] = id
 	}
@@ -611,13 +614,13 @@ func createSampleWorkouts(
 
 		structure, err := json.Marshal(w.Structure)
 		if err != nil {
-			return err
+			return nil, err
 		}
 
 		workout := TblUserWorkout{UserID: userID, Name: w.Name, Note: w.Note, Structure: string(structure)}
 		workoutID, err := db.AddUserWorkout(ctx, &workout)
 		if err != nil {
-			return err
+			return nil, err
 		}
 
 		for day := days - 1; day >= 0; day-- {
@@ -647,12 +650,21 @@ func createSampleWorkouts(
 			}
 
 			if _, err := db.AddUserWorkoutLog(ctx, &workoutlog); err != nil {
-				return err
+				return nil, err
 			}
 		}
 	}
 
-	return nil
+	return ids, nil
+}
+
+// actualWeight is the step's target weight give or take up to 5, for weighted steps, else 0.
+func actualWeight(s sampleWorkoutStep, rng *rand.Rand) float64 {
+	if s.Kind != StepKindWeighted {
+		return s.Weight
+	}
+
+	return s.Weight - 5 + 2.5*float64(rng.IntN(5))
 }
 
 // sampleWorkoutRun plays the workout from start, every step back to back, and
@@ -697,7 +709,8 @@ func sampleWorkoutRun(
 						TargetWeight:   s.Weight,
 						TargetDistance: s.Distance,
 						ActualReps:     s.Reps - rng.IntN(2),
-						ActualWeight:   s.Weight,
+						// Varies by a few kg from set to set, so weight charts have something to show.
+						ActualWeight:   actualWeight(s, rng),
 						ActualDistance: s.Distance,
 						Unit:           s.Unit,
 						ActualSeconds:  seconds,
@@ -898,23 +911,26 @@ type sampleTimeRange struct {
 
 // sampleDashboardCard matches DashboardCard in ui/src/pages/statspage/common.ts.
 type sampleDashboardCard struct {
-	ID               int               `json:"id"`
-	Type             string            `json:"type"`
-	Title            string            `json:"title"`
-	VisibleMacros    []string          `json:"visibleMacros"`
-	VisibleEventLogs []string          `json:"visibleEventLogs"`
-	SelectedTags     []string          `json:"selectedTags"`
-	SelectedMetrics  []string          `json:"selectedMetrics"`
-	GraphStyle       string            `json:"graphStyle,omitempty"`
-	HiddenLabels     []string          `json:"hiddenLabels"`
-	TimeRanges       []sampleTimeRange `json:"timeRanges"`
-	CurTimeRange     int               `json:"curTimeRange"`
-	UseNetwork       bool              `json:"useNetwork"`
+	ID               int      `json:"id"`
+	Type             string   `json:"type"`
+	Title            string   `json:"title"`
+	VisibleMacros    []string `json:"visibleMacros"`
+	VisibleEventLogs []string `json:"visibleEventLogs"`
+	SelectedTags     []string `json:"selectedTags"`
+	SelectedMetrics  []string `json:"selectedMetrics"`
+	// Exercise cards only.
+	SelectedExercises []int             `json:"selectedExercises,omitempty"`
+	ExerciseMeasure   string            `json:"exerciseMeasure,omitempty"`
+	GraphStyle        string            `json:"graphStyle,omitempty"`
+	HiddenLabels      []string          `json:"hiddenLabels"`
+	TimeRanges        []sampleTimeRange `json:"timeRanges"`
+	CurTimeRange      int               `json:"curTimeRange"`
+	UseNetwork        bool              `json:"useNetwork"`
 }
 
 // createSampleDashboards adds three stats dashboards over the sample week:
 // food and body, time by tag, and the debug tags.
-func createSampleDashboards(ctx context.Context, db DB, userID int) error {
+func createSampleDashboards(ctx context.Context, db DB, userID int, exerciseIDs map[string]int) error {
 
 	jpTags := []string{
 		"jp:anime", "jp:reading", "jp:video", "jp:anki", "jp:game", "jp:conversation",
@@ -956,6 +972,19 @@ func createSampleDashboards(ctx context.Context, db DB, userID int) error {
 				{
 					Type: "bodylog", Title: "Body Metrics", GraphStyle: "table",
 					SelectedMetrics: []string{"weight", "body fat", "waist", "resting heart rate"},
+				},
+				{
+					Type: "exercise", Title: "Deadlift Weight", GraphStyle: "line",
+					SelectedExercises: []int{exerciseIDs["deadlift"]},
+					ExerciseMeasure:   string(ExerciseMeasureWeight),
+				},
+				{
+					Type: "exercise", Title: "Time per Exercise", GraphStyle: "bar",
+					SelectedExercises: []int{
+						exerciseIDs["jumping jack"], exerciseIDs["push-up"], exerciseIDs["squat"],
+						exerciseIDs["plank"], exerciseIDs["deadlift"], exerciseIDs["run"],
+					},
+					ExerciseMeasure: string(ExerciseMeasureTime),
 				},
 			},
 		},
@@ -1006,6 +1035,17 @@ func createSampleDashboards(ctx context.Context, db DB, userID int) error {
 	return nil
 }
 
+// withAggregation returns a copy of ranges with every aggregation set to agg.
+func withAggregation(ranges []sampleTimeRange, agg string) []sampleTimeRange {
+	out := make([]sampleTimeRange, len(ranges))
+	for i, r := range ranges {
+		r.AggregationFunc = agg
+		out[i] = r
+	}
+
+	return out
+}
+
 // sampleFillCards numbers the cards and fills the fields every card has the same way.
 // Empty lists are set to [] rather than left null, as the UI expects.
 func sampleFillCards(cards []sampleDashboardCard) []sampleDashboardCard {
@@ -1025,6 +1065,10 @@ func sampleFillCards(cards []sampleDashboardCard) []sampleDashboardCard {
 	for i := range cards {
 		cards[i].ID = i
 		cards[i].TimeRanges = ranges
+		// The heaviest set is what a weight chart is for; a sum of weights means nothing.
+		if cards[i].ExerciseMeasure == string(ExerciseMeasureWeight) {
+			cards[i].TimeRanges = withAggregation(ranges, "MAX")
+		}
 		cards[i].CurTimeRange = week
 		cards[i].HiddenLabels = []string{}
 		// Ask the server for the data: without this the charts only use the most recent

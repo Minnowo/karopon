@@ -9,10 +9,26 @@ enum class ChartType(val json: String) {
     EVENTLOGS("eventlogs"),
     BODYLOG("bodylog"),
     TIME("time"),
+    EXERCISE("exercise"),
     ;
 
     companion object {
         fun from(json: String) = entries.firstOrNull { it.json == json }
+    }
+}
+
+/** What an exercise card shows for each step of a saved workout run. Server: ExerciseMeasure. */
+enum class ExerciseMeasure(val json: String, val unit: String) {
+    // Sent as seconds; shown in the card's time unit, so it has no unit of its own.
+    TIME("TIME", ""),
+    REPS("REPS", "reps"),
+    // Steps can be logged in any unit, so weight and volume have none.
+    WEIGHT("WEIGHT", ""),
+    VOLUME("VOLUME", ""),
+    ;
+
+    companion object {
+        fun from(json: String) = entries.firstOrNull { it.json == json } ?: TIME
     }
 }
 
@@ -71,6 +87,9 @@ data class DashboardCard(
     val visibleEventLogs: List<String>,
     val selectedTags: List<String>,
     val selectedMetrics: List<String>,
+    // Exercise cards: exercise IDs, one series each, and what to show for them.
+    val selectedExercises: List<Long>,
+    val exerciseMeasure: ExerciseMeasure,
     val graphStyle: GraphStyle,
     val hiddenLabels: List<String>,
     val timeRanges: List<TimeRange>,
@@ -81,6 +100,9 @@ data class DashboardCard(
     val showYAxis: Boolean,
     val timeUnit: TimeUnit,
 ) {
+    /** True when the values are durations, which [timeUnit] scales and formats. */
+    val showsTime get() = type == ChartType.TIME || (type == ChartType.EXERCISE && exerciseMeasure == ExerciseMeasure.TIME)
+
     /** The card's ranges, or the common ones when it has none. */
     val ranges get() = timeRanges.ifEmpty { CommonRanges }
 }

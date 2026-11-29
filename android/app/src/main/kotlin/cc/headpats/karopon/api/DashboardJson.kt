@@ -2,6 +2,7 @@ package cc.headpats.karopon.api
 
 import cc.headpats.karopon.model.Aggregation
 import cc.headpats.karopon.model.ChartType
+import cc.headpats.karopon.model.ExerciseMeasure
 import cc.headpats.karopon.model.Dashboard
 import cc.headpats.karopon.model.DashboardCard
 import cc.headpats.karopon.model.GraphStyle
@@ -16,6 +17,8 @@ import org.json.JSONObject
 // (src/ui/src/pages/statspage/common.ts).
 
 private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 until length()).map { optString(it) }
+
+private fun JSONArray?.longs(): List<Long> = if (this == null) emptyList() else (0 until length()).map { optLong(it) }
 
 private fun parseRange(o: JSONObject) = TimeRange(
     name = o.optString("name"),
@@ -33,6 +36,8 @@ private fun parseCard(o: JSONObject, index: Int) = DashboardCard(
     visibleEventLogs = o.optJSONArray("visibleEventLogs").strings(),
     selectedTags = o.optJSONArray("selectedTags").strings(),
     selectedMetrics = o.optJSONArray("selectedMetrics").strings(),
+    selectedExercises = o.optJSONArray("selectedExercises").longs(),
+    exerciseMeasure = ExerciseMeasure.from(o.optString("exerciseMeasure")),
     graphStyle = GraphStyle.from(o.optString("graphStyle")) ?: GraphStyle.LINE,
     hiddenLabels = o.optJSONArray("hiddenLabels").strings(),
     timeRanges = o.optJSONArray("timeRanges").objects().map(::parseRange),
@@ -41,7 +46,14 @@ private fun parseCard(o: JSONObject, index: Int) = DashboardCard(
     hideZeroValues = o.optBoolean("hideZeroValues"),
     hideValueLabels = o.optBoolean("hideValueLabels"),
     showYAxis = o.optBoolean("showYAxis"),
-    timeUnit = TimeUnit.from(o.optString("timeUnit")),
+    // Like the web's CardTimeUnit: exercise cards without a unit show minutes, the rest hours.
+    timeUnit = if (o.has("timeUnit")) {
+        TimeUnit.from(o.optString("timeUnit"))
+    } else if (o.optString("type") == ChartType.EXERCISE.json) {
+        TimeUnit.MINUTES
+    } else {
+        TimeUnit.HOURS
+    },
 )
 
 /** Parses a TblUserDashboard. Cards that can't be read leave the dashboard empty with [Dashboard.parseError] set, like the web. */

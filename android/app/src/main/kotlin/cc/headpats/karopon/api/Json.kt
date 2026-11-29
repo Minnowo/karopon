@@ -9,6 +9,7 @@ import cc.headpats.karopon.model.DataSource
 import cc.headpats.karopon.model.Event
 import cc.headpats.karopon.model.EventLog
 import cc.headpats.karopon.model.EventLogPoint
+import cc.headpats.karopon.model.ExercisePoint
 import cc.headpats.karopon.model.Food
 import cc.headpats.karopon.model.FoodLog
 import cc.headpats.karopon.model.Goal
@@ -257,6 +258,9 @@ internal fun parseEventLogPoint(o: JSONObject) = EventLogPoint(
 
 internal fun parseBodyMetricPoint(o: JSONObject) =
     BodyMetricPoint(o.optString("metric"), o.optLong("bucket"), o.optDouble("value", 0.0))
+
+internal fun parseExercisePoint(o: JSONObject) =
+    ExercisePoint(o.optLong("exercise_id"), o.optLong("bucket"), o.optDouble("value", 0.0))
 
 internal fun parseTagDurationPoint(o: JSONObject) =
     TagDurationPoint(o.optString("tag"), o.optLong("bucket"), o.optLong("duration_milli"))

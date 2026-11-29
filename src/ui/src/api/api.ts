@@ -37,6 +37,7 @@ import {
 } from './types';
 import {StatsTimeRequest, TimespanTagDurationPoint} from './types_stats_time';
 import {BodyLogStatsTimeRequest, BodyLogMetricPoint} from './types_stats_bodylog';
+import {ExerciseStatsRequest, ExercisePoint} from './types_stats_exercises';
 import {MacronutrientPoint, MacroStatsRequest} from './types_stats_macros';
 import {EventLogPoint, EventLogStatsRequest} from './types_stats_eventlogs';
 import {Problem, ProblemContentType, ProblemTypeAlreadyExists, ProblemTypeValidation} from './types_problem';
@@ -615,6 +616,15 @@ export const ApiGetStatsTime = (query: StatsTimeRequest): Promise<TimespanTagDur
 
 export const ApiGetBodyLogStatsTime = (query: BodyLogStatsTimeRequest): Promise<BodyLogMetricPoint[]> => {
     return fetchJson(`${ApiBase}/api/stats/bodylog`, {
+        headers: {
+            'content-type': 'application/json',
+        },
+        method: 'POST',
+        body: JSON.stringify(query),
+    });
+};
+export const ApiGetExerciseStats = (query: ExerciseStatsRequest): Promise<ExercisePoint[]> => {
+    return fetchJson(`${ApiBase}/api/stats/exercises`, {
         headers: {
             'content-type': 'application/json',
         },

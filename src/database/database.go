@@ -487,6 +487,25 @@ type DB interface {
 		out *[]BodyLogMetricPoint,
 	) error
 
+	// LoadUserExerciseTimeData buckets and aggregates the steps of a user's saved workout runs
+	// for the given exercises, one series per exercise ID. Each step counts at its run's start
+	// time. measure picks the value (see ExerciseMeasureSQL); skipped steps (ACTUAL_SECONDS 0) and
+	// steps of kinds the measure doesn't apply to are left out.
+    // Returns ErrInvalidExerciseMeasure or ErrInvalidAggregation for bad input.
+	LoadUserExerciseTimeData(
+		ctx context.Context,
+		userID int,
+		startTime time.Time,
+		endTime time.Time,
+		exerciseIDs []int,
+		measure ExerciseMeasure,
+		aggregation AggregationFunc,
+		groupby GroupBy,
+		timezone Timezone,
+		dayOffset time.Duration,
+		out *[]ExercisePoint,
+	) error
+
 	// LoadUserMacrosTimeData buckets and aggregates a user's recorded nutrition data values
 	// over time, analogous to LoadUserTimeData for timespans. metricNames filters to the
 	// named body metrics (see TblUserBodyMetric.Name); dayOffset has the same meaning as in

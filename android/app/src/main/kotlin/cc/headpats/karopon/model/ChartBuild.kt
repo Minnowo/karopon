@@ -175,3 +175,25 @@ fun timeRows(points: List<TagDurationPoint>, tags: List<String>): List<DataRow> 
 
 fun bodyLogRows(points: List<BodyMetricPoint>, names: List<String>): List<DataRow> =
     pivot(points, names, { it.bucket }, { it.metric }, { it.value })
+
+/** A column per exercise ID. TIME comes in seconds and is turned into hours, like tag time, for the card's time unit to scale. */
+fun exerciseRows(points: List<ExercisePoint>, exerciseIds: List<Long>, measure: ExerciseMeasure): List<DataRow> {
+    val scale = if (measure == ExerciseMeasure.TIME) 1 / 3600.0 else 1.0
+    return pivot(points, exerciseIds.map { it.toString() }, { it.bucket }, { it.exerciseId.toString() }, { it.value * scale })
+}
+
+/**
+ * Series names for an exercise card, like the web's ExerciseLabels: labels key the legend and the
+ * hidden series, so a deleted exercise, or a name used twice, gets its ID added.
+ */
+fun exerciseLabels(exerciseIds: List<Long>, names: Map<Long, String>): List<String> {
+    val counts = exerciseIds.mapNotNull { names[it] }.groupingBy { it }.eachCount()
+    return exerciseIds.map { id ->
+        val name = names[id]
+        when {
+            name == null -> "(deleted exercise #$id)"
+            (counts[name] ?: 0) > 1 -> "$name (#$id)"
+            else -> name
+        }
+    }
+}

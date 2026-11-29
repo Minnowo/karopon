@@ -39,5 +39,8 @@ data class EventLogPoint(
 /** Server: BodyLogMetricPoint. */
 data class BodyMetricPoint(val metric: String, val bucket: Long, val value: Double)
 
+/** Server: ExercisePoint. [value] is in seconds for the TIME measure. */
+data class ExercisePoint(val exerciseId: Long, val bucket: Long, val value: Double)
+
 /** Server: TimespanTagDurationPoint. */
 data class TagDurationPoint(val tag: String, val bucket: Long, val durationMillis: Long)

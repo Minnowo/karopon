@@ -10,7 +10,7 @@ import {
     FormatWithUnit,
 } from './graph';
 import {NoInformationMessage} from './common';
-import {useDebouncedCallback} from '../../hooks/useDebounce';
+import {useElementWidth} from '../../hooks/useElementWidth';
 import {GroupBy} from '../../api/types_stats';
 import {GraphSrTable} from './graph_sr_table';
 import {GraphStyleSelect} from './graph_style_select';
@@ -55,21 +55,8 @@ export function StackedBarGraph2({
     showYAxis = false,
 }: BaseGraphProps) {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [width, setWidth] = useState(window.innerWidth);
+    const width = useElementWidth(containerRef, window.innerWidth);
     const [clickedIdx, setClickedIdx] = useState<number | null>(null);
-
-    // The debounced call can land after the chart has unmounted.
-    const updateWidth = () => containerRef.current && setWidth(containerRef.current.clientWidth);
-    const [handleResize] = useDebouncedCallback(updateWidth, 500);
-
-    useLayoutEffect(() => {
-        updateWidth();
-    }, []);
-
-    useLayoutEffect(() => {
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, [handleResize]);
 
     useLayoutEffect(() => {
         setClickedIdx(null);

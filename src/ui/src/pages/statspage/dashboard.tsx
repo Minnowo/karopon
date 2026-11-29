@@ -4,7 +4,8 @@ import {BaseState} from '../../state/basestate';
 import {CHART_LABELS, ChartType, DashboardCard, NewDashboardCard, UserDashboard} from './common';
 import {DashboardCardComponent} from './dashboard_card';
 import {AddEditDashboardPanel} from './add_edit_dashboard_panel';
-import {TblUserDashboard} from '../../api/types';
+import {TblUserDashboard, TblUserExercise} from '../../api/types';
+import {ApiGetUserExercises} from '../../api/api';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {DropdownButton} from '../../components/drop_down_button';
 
@@ -56,6 +57,9 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
     const [cards, setCards] = useState<DashboardCard[]>(savedCards);
     const [editingCardId, setEditingCardId] = useState<number | null>(null);
     const [addType, setAddType] = useState<ChartType>('macros');
+    const [exercises, setExercises] = useState<TblUserExercise[] | null>(null);
+    const [exercisesError, setExercisesError] = useState<ErrorDivMsg | null>(null);
+
     const [renaming, setRenaming] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
@@ -67,6 +71,17 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
     // resync, so throwing away working state has to remount them. Bumping this
     // changes their keys, which is the only thing that reliably does it.
     const [generation, setGeneration] = useState(0);
+
+    const needsExercises = cards.some((c) => c.type === 'exercise');
+
+    useEffect(() => {
+        if (!needsExercises || exercises !== null) {
+            return;
+        }
+        ApiGetUserExercises()
+            .then(setExercises)
+            .catch((e: unknown) => setExercisesError(e instanceof Error ? e : String(e)));
+    }, [needsExercises, exercises]);
 
     const revertToSaved = () => {
         setCards(savedCards);
@@ -214,6 +229,7 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
     return (
         <>
             <ErrorDiv errorMsg={parseError} />
+            <ErrorDiv errorMsg={exercisesError} />
             {editingCardId === null && <ErrorDiv errorMsg={saveError} />}
 
             <div className="flex flex-wrap items-center justify-between gap-2 my-4">
@@ -275,6 +291,7 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
                             eventlogs={baseState.eventlogs}
                             bodylogs={baseState.bodylogs}
                             bodyMetrics={baseState.bodyMetrics}
+                            exercises={exercises}
                             timespans={baseState.timespans}
                             dayOffsetSeconds={baseState.user.day_time_offset_seconds}
                             caloricCalcMethod={baseState.user.caloric_calc_method}

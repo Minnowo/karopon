@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cc.headpats.karopon.api.ApiClient
 import cc.headpats.karopon.model.ChartData
-import cc.headpats.karopon.model.ChartType
 import cc.headpats.karopon.model.DashboardCard
 import cc.headpats.karopon.model.GraphStyle
 import cc.headpats.karopon.model.StatsGroupBy
@@ -64,10 +63,10 @@ private fun StatsGroupBy.label() = name.lowercase().replaceFirstChar { it.upperc
 
 /** How a card writes its values: one decimal, or the time unit's precision, or a duration for "mixed" time. */
 private fun valueFormat(card: DashboardCard): ValueFormat {
-    if (card.type == ChartType.TIME && card.timeUnit == TimeUnit.MIXED) {
+    if (card.showsTime && card.timeUnit == TimeUnit.MIXED) {
         return ValueFormat { h -> formatDuration((h * 60).roundToLong() * 60_000) }
     }
-    val precision = if (card.type == ChartType.TIME) card.timeUnit.precision else 1
+    val precision = if (card.showsTime) card.timeUnit.precision else 1
     return ValueFormat { String.format(Locale.getDefault(), "%.${precision}f", it) }
 }
 

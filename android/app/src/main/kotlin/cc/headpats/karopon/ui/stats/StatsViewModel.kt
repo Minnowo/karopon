@@ -18,6 +18,7 @@ import cc.headpats.karopon.model.Dashboard
 import cc.headpats.karopon.model.DashboardCard
 import cc.headpats.karopon.model.DataRow
 import cc.headpats.karopon.model.EventLog
+import cc.headpats.karopon.model.Exercise
 import cc.headpats.karopon.model.StatsGroupBy
 import cc.headpats.karopon.model.StatsQuery
 import cc.headpats.karopon.model.TimeRange
@@ -28,6 +29,8 @@ import cc.headpats.karopon.model.buildEventLogChart
 import cc.headpats.karopon.model.buildMacroChart
 import cc.headpats.karopon.model.buildTimeChart
 import cc.headpats.karopon.model.eventLogRows
+import cc.headpats.karopon.model.exerciseLabels
+import cc.headpats.karopon.model.exerciseRows
 import cc.headpats.karopon.model.macroRows
 import cc.headpats.karopon.model.parseRelativeTime
 import cc.headpats.karopon.model.timeRows
@@ -68,6 +71,7 @@ class StatsViewModel(private val api: ApiClient) : ViewModel() {
     private var bodyLogs: List<BodyLog> = emptyList()
     var bodyMetrics: List<BodyMetric> = emptyList()
         private set
+    private var exercises: List<Exercise> = emptyList()
     private var formula = CalorieFormula.AUTO
     private var dayOffsetSeconds = 0L
 
@@ -103,11 +107,13 @@ class StatsViewModel(private val api: ApiClient) : ViewModel() {
                     val t = async { api.getTimespans(me.timespanHistoryFetchLimit) }
                     val b = async { api.getBodyLogs() }
                     val m = async { api.getBodyMetrics() }
+                    val x = async { api.getExercises() }
                     dashboards = d.await()
                     eventLogs = e.await()
                     timespans = t.await()
                     bodyLogs = b.await()
                     bodyMetrics = m.await()
+                    exercises = x.await()
                     formula = me.calorieFormula
                     dayOffsetSeconds = me.dayTimeOffsetSeconds
                 }
@@ -133,11 +139,15 @@ class StatsViewModel(private val api: ApiClient) : ViewModel() {
     /** What [card] shows for [range] grouped by [groupBy] (the web's DashboardCard data effect plus displayData). */
     suspend fun chartData(card: DashboardCard, range: TimeRange, groupBy: StatsGroupBy): ChartData {
         val type = card.type ?: return ChartData.Empty
+        if (type == ChartType.EXERCISE) {
+            return exerciseChartData(card, range, groupBy)
+        }
         val labels = when (type) {
             ChartType.MACROS -> card.visibleMacros
             ChartType.EVENTLOGS -> card.visibleEventLogs
             ChartType.TIME -> card.selectedTags
             ChartType.BODYLOG -> card.selectedMetrics
+            ChartType.EXERCISE -> error("exercise cards are built by exerciseChartData")
         }
         if (labels.isEmpty()) {
             return ChartData.Empty
@@ -152,6 +162,7 @@ class StatsViewModel(private val api: ApiClient) : ViewModel() {
             ChartType.EVENTLOGS -> labels.map { EVENTLOG_UNITS[it].orEmpty() }
             ChartType.BODYLOG -> labels.map { name -> bodyMetrics.firstOrNull { it.name == name }?.unit.orEmpty() }
             ChartType.TIME -> labels.map { card.timeUnit.abbr }
+            ChartType.EXERCISE -> error("exercise cards are built by exerciseChartData")
         }
 
         val rows: List<DataRow> = if (card.useNetwork) {
@@ -161,6 +172,7 @@ class StatsViewModel(private val api: ApiClient) : ViewModel() {
                 ChartType.EVENTLOGS -> eventLogRows(api.getEventLogStats(q), labels)
                 ChartType.TIME -> timeRows(api.getTimeStats(q, labels), labels)
                 ChartType.BODYLOG -> bodyLogRows(api.getBodyLogStats(q, labels), labels)
+                ChartType.EXERCISE -> error("exercise cards are built by exerciseChartData")
             }
         } else {
             val now = System.currentTimeMillis()
@@ -172,6 +184,7 @@ class StatsViewModel(private val api: ApiClient) : ViewModel() {
                 ChartType.EVENTLOGS -> buildEventLogChart(eventLogs, r, labels)
                 ChartType.TIME -> buildTimeChart(timespans, r, labels)
                 ChartType.BODYLOG -> buildBodyLogChart(bodyLogs, bodyMetrics, r, labels)
+                ChartType.EXERCISE -> error("exercise cards are built by exerciseChartData")
             }
         }
         // Time is built in hours; the card's unit scales it.
@@ -180,6 +193,27 @@ class StatsViewModel(private val api: ApiClient) : ViewModel() {
         } else {
             rows
         }
+        return ChartData(labels, colors, units, scaled)
+    }
+
+    /**
+     * An exercise card, one series per exercise ID. Always from the server, like the web, as
+     * workout logs aren't loaded here.
+     */
+    private suspend fun exerciseChartData(card: DashboardCard, range: TimeRange, groupBy: StatsGroupBy): ChartData {
+        val ids = card.selectedExercises
+        if (ids.isEmpty()) {
+            return ChartData.Empty
+        }
+        val labels = exerciseLabels(ids, exercises.associate { it.id to it.name })
+        val colors = labels.indices.map { PALETTE[it % PALETTE.size] }
+        val unit = if (card.showsTime) card.timeUnit.abbr else card.exerciseMeasure.unit
+        val units = labels.map { unit }
+        val q = StatsQuery(range.rangeStart, range.rangeEnd, groupBy, range.aggregation, ZoneId.systemDefault().id)
+        val rows = exerciseRows(api.getExerciseStats(q, ids, card.exerciseMeasure), ids, card.exerciseMeasure)
+        // Time is built in hours; the card's unit scales it.
+        val scale = if (card.showsTime) card.timeUnit.scale else 1.0
+        val scaled = if (scale == 1.0) rows else rows.map { row -> DataRow(row.x, DoubleArray(row.y.size) { row.y[it] * scale }) }
         return ChartData(labels, colors, units, scaled)
     }
 }

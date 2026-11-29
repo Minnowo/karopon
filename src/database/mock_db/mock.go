@@ -606,3 +606,19 @@ func (p *BaseMockDB) LoadUserEventLogTimeData(
 ) error {
 	panic("not implemented")
 }
+
+func (p *BaseMockDB) LoadUserExerciseTimeData(
+	ctx context.Context,
+	userID int,
+	startTime time.Time,
+	endTime time.Time,
+	exerciseIDs []int,
+	measure database.ExerciseMeasure,
+	aggregation database.AggregationFunc,
+	groupby database.GroupBy,
+	timezone database.Timezone,
+	dayOffset time.Duration,
+	out *[]database.ExercisePoint,
+) error {
+	panic("not implemented")
+}

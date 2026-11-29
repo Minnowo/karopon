@@ -1,4 +1,4 @@
-import {useLayoutEffect, useMemo, useRef, useState} from 'preact/hooks';
+import {useMemo, useRef} from 'preact/hooks';
 import {
     FormatXLabel,
     ReadChartFontSize,
@@ -9,7 +9,7 @@ import {
     CommonUnit,
 } from './graph';
 import {NoInformationMessage} from './common';
-import {useDebouncedCallback} from '../../hooks/useDebounce';
+import {useElementWidth} from '../../hooks/useElementWidth';
 import {GroupBy} from '../../api/types_stats';
 import {GraphSrTable} from './graph_sr_table';
 import {GraphStyleSelect} from './graph_style_select';
@@ -38,23 +38,7 @@ export function MultiLineGraph2({
     showYAxis = false,
 }: BaseGraphProps) {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [size, setSize] = useState({width: window.innerWidth, height: window.innerHeight});
-
-    // The debounced call can land after the chart has unmounted.
-    const updateSize = () =>
-        containerRef.current && setSize({width: containerRef.current.clientWidth, height: containerRef.current.clientWidth});
-    const [handleResize] = useDebouncedCallback(updateSize, 500);
-
-    useLayoutEffect(() => {
-        updateSize();
-    }, []);
-
-    useLayoutEffect(() => {
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, [handleResize]);
-
-    const width = size.width;
+    const width = useElementWidth(containerRef, window.innerWidth);
     const height = 300;
     const pad = 40;
 

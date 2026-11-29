@@ -1,6 +1,7 @@
 import {Dispatch, StateUpdater, useId, useState} from 'preact/hooks';
-import {CommonRanges, DashboardCard, TimeRange, TimeUnit} from './common';
-import {TblUserBodyMetric} from '../../api/types';
+import {CardTimeUnit, CommonRanges, DashboardCard, EXERCISE_MEASURE_LABELS, TimeRange, TimeUnit} from './common';
+import {TblUserBodyMetric, TblUserExercise} from '../../api/types';
+import {ExerciseMeasure, ExerciseMeasureValues} from '../../api/types_stats_exercises';
 import {AggregationFunc, GroupBy} from '../../api/types_stats';
 import {SplitTag, TagToString} from '../../utils/tags';
 import {TagInput} from '../../components/tag_input';
@@ -11,6 +12,7 @@ import {DropdownButton} from '../../components/drop_down_button';
 import {BodyMetricMultiSelect} from './body_metric_multiselect';
 import {MacroMultiSelect} from './macro_multiselect';
 import {EventLogMultiSelect} from './eventlog_multiselect';
+import {ExercisePicker} from './exercise_picker';
 import {ErrorDiv} from '../../components/error_div';
 
 type TimeRangePanelProps = {
@@ -145,11 +147,35 @@ function TimeRangePanel({
     );
 }
 
+type TimeUnitSelectProps = {
+    draft: DashboardCard;
+    onDraftChange: (card: DashboardCard) => void;
+};
+
+// TimeUnitSelect picks how a chart of durations shows its values.
+function TimeUnitSelect({draft, onDraftChange}: TimeUnitSelectProps) {
+    return (
+        <label className="flex flex-col gap-1">
+            Time Unit
+            <select
+                value={CardTimeUnit(draft)}
+                onInput={(e) => onDraftChange({...draft, timeUnit: (e.target as HTMLSelectElement).value as TimeUnit})}
+            >
+                <option value="hours">Hours</option>
+                <option value="minutes">Minutes</option>
+                <option value="days">Days</option>
+                <option value="mixed">Mixed (1d 3h 23m)</option>
+            </select>
+        </label>
+    );
+}
+
 type DashboardCardEditorProps = {
     draft: DashboardCard;
     onDraftChange: (card: DashboardCard) => void;
     dayOffsetSeconds: number;
     bodyMetrics: TblUserBodyMetric[];
+    exercises: TblUserExercise[];
     namespaces: string[];
     setNamespaces: Dispatch<StateUpdater<string[]>>;
     tagColors?: Map<string, string>;
@@ -161,6 +187,7 @@ export function DashboardCardEditor({
     onDraftChange,
     dayOffsetSeconds,
     bodyMetrics,
+    exercises,
     namespaces,
     setNamespaces,
     tagColors,
@@ -259,20 +286,7 @@ export function DashboardCardEditor({
                         onChange={(tags) => onDraftChange({...draft, selectedTags: tags.map(TagToString)})}
                         tagColors={tagColors}
                     />
-                    <label className="flex flex-col gap-1">
-                        Time Unit
-                        <select
-                            value={draft.timeUnit ?? 'hours'}
-                            onInput={(e) =>
-                                onDraftChange({...draft, timeUnit: (e.target as HTMLSelectElement).value as TimeUnit})
-                            }
-                        >
-                            <option value="hours">Hours</option>
-                            <option value="minutes">Minutes</option>
-                            <option value="days">Days</option>
-                            <option value="mixed">Mixed (1d 3h 23m)</option>
-                        </select>
-                    </label>
+                    <TimeUnitSelect draft={draft} onDraftChange={onDraftChange} />
                 </div>
             )}
 
@@ -283,6 +297,38 @@ export function DashboardCardEditor({
                         bodyMetrics={bodyMetrics}
                         selected={draft.selectedMetrics ?? []}
                         onChange={(selectedMetrics) => onDraftChange({...draft, selectedMetrics})}
+                    />
+                </div>
+            )}
+
+            {draft.type === 'exercise' && (
+                <div className="flex flex-col gap-2">
+                    <label className="flex flex-col gap-1">
+                        Measure
+                        <select
+                            value={draft.exerciseMeasure ?? 'TIME'}
+                            onChange={(e) =>
+                                onDraftChange({
+                                    ...draft,
+                                    exerciseMeasure: (e.target as HTMLSelectElement).value as ExerciseMeasure,
+                                })
+                            }
+                        >
+                            {ExerciseMeasureValues.map((m) => (
+                                <option key={m} value={m}>
+                                    {EXERCISE_MEASURE_LABELS[m]}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    {(draft.exerciseMeasure ?? 'TIME') === 'TIME' && (
+                        <TimeUnitSelect draft={draft} onDraftChange={onDraftChange} />
+                    )}
+                    <h4>Exercises</h4>
+                    <ExercisePicker
+                        exercises={exercises}
+                        selected={draft.selectedExercises ?? []}
+                        onChange={(selectedExercises) => onDraftChange({...draft, selectedExercises})}
                     />
                 </div>
             )}
@@ -361,17 +407,20 @@ export function DashboardCardEditor({
 
             <div className="flex flex-col gap-2">
                 <h4>Other Options</h4>
-                <label
-                    className="flex items-center gap-2 cursor-pointer"
-                    title="If chart data should come from the server or only in-memory. If using large time ranges, this is recommended."
-                >
-                    <input
-                        type="checkbox"
-                        checked={draft.useNetwork}
-                        onChange={(e) => onDraftChange({...draft, useNetwork: e.currentTarget.checked})}
-                    />
-                    <span>Use Network Data</span>
-                </label>
+                {/* Exercise charts always come from the server. */}
+                {draft.type !== 'exercise' && (
+                    <label
+                        className="flex items-center gap-2 cursor-pointer"
+                        title="If chart data should come from the server or only in-memory. If using large time ranges, this is recommended."
+                    >
+                        <input
+                            type="checkbox"
+                            checked={draft.useNetwork}
+                            onChange={(e) => onDraftChange({...draft, useNetwork: e.currentTarget.checked})}
+                        />
+                        <span>Use Network Data</span>
+                    </label>
+                )}
                 <label
                     className="flex items-center gap-2 cursor-pointer"
                     title="Don't show the numeric value text for data points that are 0."

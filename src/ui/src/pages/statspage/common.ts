@@ -1,4 +1,5 @@
 import {AggregationFunc, GroupBy} from '../../api/types_stats';
+import {ExerciseMeasure} from '../../api/types_stats_exercises';
 
 export const NoInformationMessage = 'There is no information to show for this time range';
 
@@ -28,7 +29,7 @@ export type MacroType = (typeof MacroTypeKeys)[number];
 export const EventLogTypeKeys = ['blood_glucose', 'recommended_insulin_amount', 'actual_insulin_taken'] as const;
 export type EventLogType = (typeof EventLogTypeKeys)[number];
 
-export type ChartType = 'macros' | 'eventlogs' | 'bodylog' | 'time';
+export type ChartType = 'macros' | 'eventlogs' | 'bodylog' | 'time' | 'exercise';
 
 export const GraphStyleKeys = ['line', 'bar', 'table', 'pie'] as const;
 export type GraphStyle = (typeof GraphStyleKeys)[number];
@@ -51,6 +52,9 @@ export type DashboardCard = {
     visibleEventLogs: EventLogType[];
     selectedTags: string[];
     selectedMetrics?: string[];
+    // Exercise charts: exercise IDs, one series each, and what to show for them.
+    selectedExercises?: number[];
+    exerciseMeasure?: ExerciseMeasure;
     graphStyle?: GraphStyle;
 
     hiddenLabels: string[];
@@ -98,6 +102,22 @@ export const CHART_LABELS: Record<ChartType, string> = {
     eventlogs: 'Blood Glucose / Insulin',
     bodylog: 'Body Metrics',
     time: 'Time Spent by Tag',
+    exercise: 'Exercises',
+};
+
+// ShowsTime is true for cards whose values are durations, which the card's time unit scales.
+export const ShowsTime = (card: DashboardCard): boolean =>
+    card.type === 'time' || (card.type === 'exercise' && (card.exerciseMeasure ?? 'TIME') === 'TIME');
+
+// CardTimeUnit is the card's time unit, or the default for its type: hours for tags, minutes for
+// exercises, since a single exercise rarely runs for hours.
+export const CardTimeUnit = (card: DashboardCard): TimeUnit => card.timeUnit ?? (card.type === 'exercise' ? 'minutes' : 'hours');
+
+export const EXERCISE_MEASURE_LABELS: Record<ExerciseMeasure, string> = {
+    TIME: 'Time spent',
+    REPS: 'Reps',
+    WEIGHT: 'Weight',
+    VOLUME: 'Volume (reps x weight)',
 };
 
 // A new chart starts with its type's usual series selected, otherwise it renders
@@ -114,6 +134,8 @@ export const NewDashboardCard = (type: ChartType): DashboardCard => ({
     visibleEventLogs: type === 'eventlogs' ? DEFAULT_EVENTLOGS : [],
     selectedTags: [],
     selectedMetrics: [],
+    selectedExercises: [],
+    exerciseMeasure: 'TIME',
     timeRanges: CommonRanges,
     curTimeRange: 0,
     hiddenLabels: [],
