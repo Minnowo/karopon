@@ -27,7 +27,7 @@ HOST_GOPATH := $(CURDIR)/.docker-home/go
 HOST_CACHE  := $(CURDIR)/.docker-home/.cache
 
 # Run everything inside docker
-DOCKER_RUN := docker run --rm \
+DOCKER_RUN := docker run -it --rm \
 	-u $(HOST_UID):$(HOST_GID) \
 	-v "$(CURDIR):/work" \
 	-e HOME=/work/.docker-home
