@@ -94,6 +94,30 @@ export function SettingsPage(state: BaseState) {
         clearFieldError(`#/user/${field}`);
     };
 
+    const numberField = (
+        field: SettingsNumber,
+        title: string,
+        unit: string,
+        value: number,
+        onValueChange: (value: number) => void
+    ) => (
+        <div className="flex flex-col gap-1">
+            <label htmlFor={numberId(field)}>{title}</label>
+            <NumberInput
+                {...numberProps(field)}
+                className="w-full input-like"
+                innerClassName="w-full text-left"
+                label={unit}
+                labelOnLeftSide={false}
+                ariaLabel={title}
+                value={value}
+                onValueChange={onValueChange}
+                disabled={!isEditing}
+            />
+            {errorFor(`#/user/${field}`)}
+        </div>
+    );
+
     function save() {
         if (saving) {
             return;
@@ -208,80 +232,57 @@ export function SettingsPage(state: BaseState) {
 
             {state.user.show_diabetes && (
                 <>
-                    <NumberInput
-                        {...numberProps('target_blood_sugar')}
-                        className="w-full input-like"
-                        innerClassName="w-full text-right"
-                        label="Target Blood Sugar"
-                        value={userRef.current.target_blood_sugar}
-                        onValueChange={(value: number) => updateNumber('target_blood_sugar', value)}
-                        disabled={!isEditing}
-                    />
-                    {errorFor('#/user/target_blood_sugar')}
-                    <NumberInput
-                        {...numberProps('insulin_sensitivity_factor')}
-                        className="w-full input-like"
-                        innerClassName="w-full text-right"
-                        label="Insulin Sensitivity Factor"
-                        value={userRef.current.insulin_sensitivity_factor}
-                        onValueChange={(value: number) => updateNumber('insulin_sensitivity_factor', value)}
-                        disabled={!isEditing}
-                    />
-                    {errorFor('#/user/insulin_sensitivity_factor')}
+                    {numberField(
+                        'target_blood_sugar',
+                        'Target Blood Sugar',
+                        'mmol/L',
+                        userRef.current.target_blood_sugar,
+                        (value) => updateNumber('target_blood_sugar', value)
+                    )}
+                    {numberField(
+                        'insulin_sensitivity_factor',
+                        'Insulin Sensitivity Factor',
+                        'mmol/L/U',
+                        userRef.current.insulin_sensitivity_factor,
+                        (value) => updateNumber('insulin_sensitivity_factor', value)
+                    )}
                 </>
             )}
-            <NumberInput
-                {...numberProps('event_log_trailing_rows')}
-                className="w-full input-like"
-                innerClassName="w-full text-right"
-                label="Event Log Trailing Rows"
-                value={userRef.current.event_log_trailing_rows}
-                onValueChange={(value: number) => updateNumber('event_log_trailing_rows', value)}
-                disabled={!isEditing}
-                step={1}
-            />
-            {errorFor('#/user/event_log_trailing_rows')}
-            <NumberInput
-                {...numberProps('event_history_fetch_limit')}
-                className="w-full input-like"
-                innerClassName="w-full text-right"
-                label="Event History Fetch Limit"
-                value={userRef.current.event_history_fetch_limit}
-                onValueChange={(value: number) => updateNumber('event_history_fetch_limit', value)}
-                disabled={!isEditing}
-            />
-            {errorFor('#/user/event_history_fetch_limit')}
-            <NumberInput
-                {...numberProps('timespan_history_fetch_limit')}
-                className="w-full input-like"
-                innerClassName="w-full text-right"
-                label="Timespan History Fetch Limit"
-                value={userRef.current.timespan_history_fetch_limit}
-                onValueChange={(value: number) => updateNumber('timespan_history_fetch_limit', value)}
-                disabled={!isEditing}
-            />
-            {errorFor('#/user/timespan_history_fetch_limit')}
-            <NumberInput
-                {...numberProps('session_expire_time_seconds')}
-                className="w-full input-like"
-                innerClassName="w-full text-right"
-                label="Session Expire Time (in Hours)"
-                value={userRef.current.session_expire_time_seconds / (60 * 60)}
-                onValueChange={(value: number) => updateNumber('session_expire_time_seconds', Math.round(value * 60 * 60))}
-                disabled={!isEditing}
-            />
-            {errorFor('#/user/session_expire_time_seconds')}
-            <NumberInput
-                {...numberProps('day_time_offset_seconds')}
-                className="w-full input-like"
-                innerClassName="w-full text-right"
-                label="Day Start Offset (in Hours)"
-                value={userRef.current.day_time_offset_seconds / (60 * 60)}
-                onValueChange={(value: number) => updateNumber('day_time_offset_seconds', Math.round(value * 60 * 60))}
-                disabled={!isEditing}
-                step={1}
-            />
-            {errorFor('#/user/day_time_offset_seconds')}
+            {numberField(
+                'event_log_trailing_rows',
+                'Event Log Trailing Rows',
+                'rows',
+                userRef.current.event_log_trailing_rows,
+                (value) => updateNumber('event_log_trailing_rows', value)
+            )}
+            {numberField(
+                'event_history_fetch_limit',
+                'Event History Fetch Limit',
+                'events',
+                userRef.current.event_history_fetch_limit,
+                (value) => updateNumber('event_history_fetch_limit', value)
+            )}
+            {numberField(
+                'timespan_history_fetch_limit',
+                'Timespan History Fetch Limit',
+                'timespans',
+                userRef.current.timespan_history_fetch_limit,
+                (value) => updateNumber('timespan_history_fetch_limit', value)
+            )}
+            {numberField(
+                'session_expire_time_seconds',
+                'Session Expire Time',
+                'hours',
+                userRef.current.session_expire_time_seconds / (60 * 60),
+                (value) => updateNumber('session_expire_time_seconds', Math.round(value * 60 * 60))
+            )}
+            {numberField(
+                'day_time_offset_seconds',
+                'Day Start Offset',
+                'hours',
+                userRef.current.day_time_offset_seconds / (60 * 60),
+                (value) => updateNumber('day_time_offset_seconds', Math.round(value * 60 * 60))
+            )}
 
             <label className="flex items-center gap-2 cursor-pointer">
                 <input

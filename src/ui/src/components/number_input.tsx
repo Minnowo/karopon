@@ -9,7 +9,8 @@ type FloatInputProps = {
     innerTabIndex?: number;
     id?: string;
     label?: string;
-    // The input's name for screen readers when there is no visible label.
+    // The input's name for screen readers when there is no visible label. With a
+    // label (such as a unit), it names the step buttons instead.
     ariaLabel?: string;
     value: number;
     onValueChange: (value: number) => void;
@@ -146,7 +147,7 @@ export function NumberInput({
                     disabled={disabled}
                     onStep={() => stepBy(1)}
                     className="h-full select-none px-1 pt-0.5 pb-0 leading-none border-none text-xs bg-transparent hover:bg-c-surface-container-5"
-                    ariaLabel={`Increase ${label || ariaLabel || 'value'}`}
+                    ariaLabel={`Increase ${ariaLabel || label || 'value'}`}
                 >
                     {UpArrow}
                 </HoldButton>
@@ -155,7 +156,7 @@ export function NumberInput({
                     disabled={disabled}
                     onStep={() => stepBy(-1)}
                     className="h-full select-none px-1 pt-0 pb-0.5 leading-none border-none text-xs bg-transparent hover:bg-c-surface-container-5"
-                    ariaLabel={`Decrease ${label || ariaLabel || 'value'}`}
+                    ariaLabel={`Decrease ${ariaLabel || label || 'value'}`}
                 >
                     {DownArrow}
                 </HoldButton>
