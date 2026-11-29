@@ -27,12 +27,12 @@ export function ActivityEditPanel({
     return (
         <>
             <div className="w-full surface-1 flex items-center gap-2">
-                <div className="flex-1 flex flex-col gap-1">
-                    <div className="flex items-center gap-2">
-                        <h2>{activity.name}</h2>
+                <div className="flex-1 min-w-0 flex flex-col gap-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <h2 className="min-w-0 word-break-word">{activity.name}</h2>
                         <TagChip tag={tag} color={tagColors?.get(tag.namespace)} />
                     </div>
-                    <small>
+                    <small className="word-break-word">
                         {activity.duration} min{activity.note ? ` - ${activity.note}` : ''}
                     </small>
                 </div>

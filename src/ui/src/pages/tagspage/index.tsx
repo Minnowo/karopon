@@ -229,7 +229,7 @@ export const TagsPage = (state: BaseState) => {
                         const tagStr = TagToString(t);
                         return (
                             <div key={tagStr} className="surface-1 flex items-center gap-2">
-                                <span className="flex-1">{tagStr}</span>
+                                <span className="flex-1 min-w-0 word-break-word">{tagStr}</span>
                                 <DropdownButton
                                     ariaLabel={`Actions for ${tagStr}`}
                                     actions={[

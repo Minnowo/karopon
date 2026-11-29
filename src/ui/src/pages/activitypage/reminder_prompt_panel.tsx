@@ -228,8 +228,8 @@ const ReminderPromptCard = ({state, dueReminder, session}: ReminderPromptCardPro
 
                         return (
                             <div key={activityWithTag.activity.id} className="flex items-center justify-between gap-2">
-                                <div>
-                                    <p>
+                                <div className="min-w-0">
+                                    <p className="word-break-word">
                                         {activityWithTag.activity.name} - {activityWithTag.activity.duration} min
                                         {activityWithTag.activity.note ? ` - ${activityWithTag.activity.note}` : ''}
                                     </p>

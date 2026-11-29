@@ -289,7 +289,7 @@ export function AddReminderPanel({
                                         checked={activityIDs.includes(activity.id)}
                                         onChange={() => toggleActivity(activity.id)}
                                     />
-                                    <span>{activity.name}</span>
+                                    <span className="min-w-0 word-break-word">{activity.name}</span>
                                 </label>
                             ))}
                         </div>

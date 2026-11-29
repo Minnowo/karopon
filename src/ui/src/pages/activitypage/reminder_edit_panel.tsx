@@ -57,15 +57,17 @@ export function ReminderEditPanel({
     return (
         <>
             <div className="w-full surface-1 flex items-center gap-2">
-                <div className="flex-1 flex flex-col gap-1">
+                <div className="flex-1 min-w-0 flex flex-col gap-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <h2>{reminder.name ? reminder.name : `Every ${reminder.interval_minutes} min`}</h2>
+                        <h2 className="min-w-0 word-break-word">
+                            {reminder.name ? reminder.name : `Every ${reminder.interval_minutes} min`}
+                        </h2>
                         <small className={reminder.enabled ? 'text-c-success' : 'text-c-error'}>
                             {reminder.enabled ? 'Enabled' : 'Disabled'}
                         </small>
                     </div>
 
-                    <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-2 gap-y-0.5">
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-0.5">
                         {reminder.name && (
                             <>
                                 <small>Interval</small>
@@ -81,7 +83,7 @@ export function ReminderEditPanel({
                         <small>Active</small>
                         <span>{FormatScheduleSummary(reminder.cron)}</span>
                         <small>Activities</small>
-                        <span>
+                        <span className="word-break-word">
                             {linkedActivities.length === 0
                                 ? 'Plain reminder, no activities'
                                 : linkedActivities.map((a) => a.activity.name).join(', ')}
