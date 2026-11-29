@@ -66,7 +66,7 @@ export const TagChip = ({tag, color = 'var(--color-c-pink)', onRemove = undefine
             </span>
             {showDeleteButton && (
                 <button
-                    className="px-2 mr-1 font-bold bg-transparent border-none rounded text-inherit focus:bg-c-surface-container-4 hover:bg-c-surface-container-4"
+                    className="px-2 mr-1 font-bold bg-transparent border-none rounded text-inherit focus:bg-current/12 hover:bg-current/12 active:bg-current/24"
                     type="button"
                     tabIndex={removeTabIndex}
                     aria-label={`Remove tag ${tag.namespace}:${tag.name}`}
