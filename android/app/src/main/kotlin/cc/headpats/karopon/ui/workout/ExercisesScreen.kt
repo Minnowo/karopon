@@ -4,8 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,15 +50,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import cc.headpats.karopon.model.Exercise
-import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.model.asText
 import cc.headpats.karopon.ui.components.ConfirmDialog
 import cc.headpats.karopon.ui.components.FullScreenDialog
 import cc.headpats.karopon.ui.components.MenuAction
 import cc.headpats.karopon.ui.components.OverflowMenu
 import cc.headpats.karopon.ui.components.PageLoadFailed
-import cc.headpats.karopon.ui.components.TagChip
-import cc.headpats.karopon.ui.components.TagField
 import cc.headpats.karopon.ui.components.errorText
 import kotlinx.coroutines.launch
 
@@ -106,7 +101,7 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
                 ExtendedFloatingActionButton(
                     text = { Text("New exercise") },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    onClick = { edit = ExerciseEdit(Exercise(0, "", "", emptyList()), isNew = true) },
+                    onClick = { edit = ExerciseEdit(Exercise(0, "", ""), isNew = true) },
                     modifier = Modifier.semantics { contentDescription = "New exercise" },
                 )
             }
@@ -122,7 +117,7 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
             else -> LazyColumn(modifier = modifier, contentPadding = PaddingValues(bottom = 88.dp)) {
                 item {
                     Text(
-                        "Steps in a workout are exercises. A timed step is recorded as time only if its exercise has a tag.",
+                        "Steps in a workout are exercises.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -143,7 +138,6 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
                 items(vm.exercises, key = { it.id }) { exercise ->
                     ExerciseItem(
                         exercise = exercise,
-                        colors = vm.colorMap,
                         onEdit = { edit = ExerciseEdit(exercise, isNew = false) },
                         actions = listOf(
                             MenuAction("Edit") { edit = ExerciseEdit(exercise, isNew = false) },
@@ -161,10 +155,6 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
             title = if (current.isNew) "New exercise" else "Edit exercise",
             actionLabel = if (current.isNew) "Create" else "Save",
             initial = current.exercise,
-            namespaces = vm.namespaces,
-            onNewNamespace = vm::addNamespace,
-            colors = vm.colorMap,
-            searchTags = vm::searchTags,
             onSave = { if (current.isNew) vm.createExercise(it) else vm.updateExercise(it) },
             onDismiss = { edit = null },
         )
@@ -188,47 +178,26 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ExerciseItem(exercise: Exercise, colors: Map<String, String>, onEdit: () -> Unit, actions: List<MenuAction>) {
+private fun ExerciseItem(exercise: Exercise, onEdit: () -> Unit, actions: List<MenuAction>) {
     ListItem(
         headlineContent = { Text(exercise.name) },
-        supportingContent = if (exercise.tags.isEmpty() && exercise.note.isEmpty()) {
-            null
-        } else {
-            {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (exercise.tags.isNotEmpty()) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            exercise.tags.forEach { TagChip(it, colors) }
-                        }
-                    }
-                    if (exercise.note.isNotEmpty()) {
-                        Text(exercise.note, maxLines = 2)
-                    }
-                }
-            }
-        },
+        supportingContent = if (exercise.note.isEmpty()) null else ({ Text(exercise.note, maxLines = 2) }),
         trailingContent = { OverflowMenu("Actions for ${exercise.name}", actions) },
         modifier = Modifier.clickable(onClickLabel = "Edit", onClick = onEdit),
     )
 }
 
-/** Name, tags and note for an exercise (the web's AddExercisePanel). */
+/** Name and note for an exercise (the web's AddExercisePanel). */
 @Composable
 fun ExerciseEditorDialog(
     title: String,
     actionLabel: String,
     initial: Exercise,
-    namespaces: List<String>,
-    onNewNamespace: (String) -> Unit,
-    colors: Map<String, String>,
-    searchTags: suspend (namespace: String, query: String) -> List<Tag>,
     onSave: suspend (Exercise) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(initial.name) }
-    var tags by remember { mutableStateOf(initial.tags) }
     var note by remember { mutableStateOf(initial.note) }
     var attempted by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -250,7 +219,7 @@ fun ExerciseEditorDialog(
             scope.launch {
                 saving = true
                 try {
-                    onSave(initial.copy(name = name.trim(), tags = tags, note = note.trim()))
+                    onSave(initial.copy(name = name.trim(), note = note.trim()))
                     onDismiss()
                 } catch (e: Exception) {
                     error = errorText(e)
@@ -282,21 +251,6 @@ fun ExerciseEditorDialog(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
-            )
-            TagField(
-                tags = tags,
-                onChange = { tags = it },
-                namespaces = namespaces,
-                onNewNamespace = onNewNamespace,
-                colors = colors,
-                search = searchTags,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                "Without a tag, timed steps of this exercise aren't recorded as time. Leave Rest untagged.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp),
             )
             OutlinedTextField(
                 value = note,

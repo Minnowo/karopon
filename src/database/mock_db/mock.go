@@ -431,19 +431,11 @@ func (p *BaseMockDB) DeleteUserActivity(ctx context.Context, userID int, activit
 	panic("not implemented")
 }
 
-func (p *BaseMockDB) AddUserExercise(
-	ctx context.Context,
-	ex *database.TblUserExercise,
-	tags []database.TblUserTag,
-) (int, error) {
+func (p *BaseMockDB) AddUserExercise(ctx context.Context, ex *database.TblUserExercise) (int, error) {
 	panic("not implemented")
 }
 
-func (p *BaseMockDB) UpdateUserExercise(
-	ctx context.Context,
-	ex *database.TblUserExercise,
-	tags []database.TblUserTag,
-) error {
+func (p *BaseMockDB) UpdateUserExercise(ctx context.Context, ex *database.TblUserExercise) error {
 	panic("not implemented")
 }
 
@@ -451,23 +443,15 @@ func (p *BaseMockDB) DeleteUserExercise(ctx context.Context, userID int, exercis
 	panic("not implemented")
 }
 
-func (p *BaseMockDB) LoadUserExercises(ctx context.Context, userID int, out *[]database.ExerciseWithTags) error {
+func (p *BaseMockDB) LoadUserExercises(ctx context.Context, userID int, out *[]database.TblUserExercise) error {
 	panic("not implemented")
 }
 
-func (p *BaseMockDB) AddUserWorkout(
-	ctx context.Context,
-	w *database.TblUserWorkout,
-	tags []database.TblUserTag,
-) (int, error) {
+func (p *BaseMockDB) AddUserWorkout(ctx context.Context, w *database.TblUserWorkout) (int, error) {
 	panic("not implemented")
 }
 
-func (p *BaseMockDB) UpdateUserWorkout(
-	ctx context.Context,
-	w *database.TblUserWorkout,
-	tags []database.TblUserTag,
-) error {
+func (p *BaseMockDB) UpdateUserWorkout(ctx context.Context, w *database.TblUserWorkout) error {
 	panic("not implemented")
 }
 
@@ -475,7 +459,7 @@ func (p *BaseMockDB) DeleteUserWorkout(ctx context.Context, userID int, workoutI
 	panic("not implemented")
 }
 
-func (p *BaseMockDB) LoadUserWorkouts(ctx context.Context, userID int, out *[]database.WorkoutWithTags) error {
+func (p *BaseMockDB) LoadUserWorkouts(ctx context.Context, userID int, out *[]database.TblUserWorkout) error {
 	panic("not implemented")
 }
 

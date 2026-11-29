@@ -1,5 +1,4 @@
-import {ExerciseWithTags, StepKind, TblUserTag, WorkoutWithTags} from '../../api/types';
-import {TagToString} from '../../utils/tags';
+import {StepKind, TblUserExercise, TblUserWorkout} from '../../api/types';
 
 export type WorkoutStep = {
     exercise_id: number;
@@ -13,7 +12,6 @@ export type WorkoutStep = {
 
 export type WorkoutSet = {
     name: string;
-    tags: TblUserTag[];
     rounds: number;
     betweenRoundsSeconds: number;
     steps: WorkoutStep[];
@@ -70,7 +68,7 @@ export const NewWorkoutStep = (exerciseID: number): WorkoutStep => ({
     unit: '',
 });
 
-export const NewWorkoutSet = (): WorkoutSet => ({name: '', tags: [], rounds: 1, betweenRoundsSeconds: 0, steps: []});
+export const NewWorkoutSet = (): WorkoutSet => ({name: '', rounds: 1, betweenRoundsSeconds: 0, steps: []});
 
 export const ParseStructure = (s: string): WorkoutStructure => {
     try {
@@ -78,7 +76,11 @@ export const ParseStructure = (s: string): WorkoutStructure => {
         if (parsed && Array.isArray(parsed.sets)) {
             return {
                 ...parsed,
-                sets: parsed.sets.map((b) => ({...NewWorkoutSet(), ...b})),
+                // Copies only the known fields, so ones from older versions (set tags) are dropped on the next save.
+                sets: parsed.sets.map((b) => {
+                    const set = {...NewWorkoutSet(), ...b};
+                    return {name: set.name, rounds: set.rounds, betweenRoundsSeconds: set.betweenRoundsSeconds, steps: set.steps};
+                }),
                 cues: {...DEFAULT_CUES, ...parsed.cues},
             };
         }
@@ -89,20 +91,6 @@ export const ParseStructure = (s: string): WorkoutStructure => {
 };
 
 export const StringifyStructure = (s: WorkoutStructure): string => JSON.stringify(s);
-
-// Workout, set, then exercise tags, without duplicates.
-export const StepTags = (workoutTags: TblUserTag[], setLevelTags: TblUserTag[], exerciseTags: TblUserTag[]): TblUserTag[] => {
-    const seen = new Set<string>();
-    const out: TblUserTag[] = [];
-    for (const t of [...workoutTags, ...setLevelTags, ...exerciseTags]) {
-        const key = `${t.namespace}:${t.name}`;
-        if (!seen.has(key)) {
-            seen.add(key);
-            out.push(t);
-        }
-    }
-    return out;
-};
 
 // Short text for a step target, e.g. "20s", "10 reps", "8 x 60 kg", "5 km".
 export const TargetText = (kind: StepKind, t: Pick<WorkoutStep, 'seconds' | 'reps' | 'weight' | 'distance' | 'unit'>): string => {
@@ -118,26 +106,20 @@ export const TargetText = (kind: StepKind, t: Pick<WorkoutStep, 'seconds' | 'rep
     }
 };
 
-const tagsLine = (tags: TblUserTag[]): string | null => (tags.length > 0 ? `Tags: ${tags.map(TagToString).join(', ')}` : null);
+export const ExerciseText = (exercise: TblUserExercise): string =>
+    [exercise.name, exercise.note ? `Note: ${exercise.note}` : null].filter((x) => x !== null).join('\n');
 
-export const ExerciseText = ({exercise, tags}: ExerciseWithTags): string =>
-    [exercise.name, tagsLine(tags), exercise.note ? `Note: ${exercise.note}` : null].filter((x) => x !== null).join('\n');
-
-export const WorkoutText = ({workout, tags}: WorkoutWithTags, exercises: ExerciseWithTags[]): string => {
-    const exMap = new Map(exercises.map((e) => [e.exercise.id, e]));
+export const WorkoutText = (workout: TblUserWorkout, exercises: TblUserExercise[]): string => {
+    const exMap = new Map(exercises.map((e) => [e.id, e]));
     const s = ParseStructure(workout.structure);
 
-    const lines = [workout.name, tagsLine(tags), workout.note ? `Note: ${workout.note}` : null].filter((x) => x !== null);
+    const lines = [workout.name, workout.note ? `Note: ${workout.note}` : null].filter((x) => x !== null);
 
     s.sets.forEach((set, i) => {
         lines.push('', `${set.name || `Set ${i + 1}`}${set.rounds > 1 ? ` (x${set.rounds})` : ''}`);
-        const setTags = tagsLine(set.tags);
-        if (setTags) {
-            lines.push(setTags);
-        }
         for (const st of set.steps) {
             const ex = exMap.get(st.exercise_id);
-            lines.push(`  ${ex ? ex.exercise.name : '(deleted exercise)'} - ${TargetText(st.kind, st)}`);
+            lines.push(`  ${ex ? ex.name : '(deleted exercise)'} - ${TargetText(st.kind, st)}`);
         }
     });
 

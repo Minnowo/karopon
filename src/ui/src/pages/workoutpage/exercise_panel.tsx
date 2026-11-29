@@ -1,42 +1,24 @@
-import {Dispatch, StateUpdater, useId, useState} from 'preact/hooks';
+import {useId, useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
-import {ExerciseWithTags, TblUserTag} from '../../api/types';
-import {TagInput} from '../../components/tag_input';
-import {TagChip} from '../../components/tag_chip';
+import {TblUserExercise} from '../../api/types';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
 import {DropdownButton} from '../../components/drop_down_button';
 import {ExerciseText} from './structure';
 
-type TagProps = {
-    namespaces: string[];
-    setNamespaces: Dispatch<StateUpdater<string[]>>;
-    tagColors: Map<string, string>;
-};
-
-type AddExercisePanelProps = TagProps & {
+type AddExercisePanelProps = {
     title: string;
     submitLabel: string;
-    initial?: ExerciseWithTags;
+    initial?: TblUserExercise;
     // Saves; rejects with an ApiError when the server refuses it.
-    onSubmit: (e: ExerciseWithTags) => Promise<void>;
+    onSubmit: (e: TblUserExercise) => Promise<void>;
     onCancel: () => void;
 };
 
-export function AddExercisePanel({
-    namespaces,
-    setNamespaces,
-    tagColors,
-    title,
-    submitLabel,
-    initial,
-    onSubmit,
-    onCancel,
-}: AddExercisePanelProps) {
-    const [name, setName] = useState<string>(initial?.exercise.name ?? '');
-    const [tags, setTags] = useState<TblUserTag[]>(initial?.tags ?? []);
-    const [note, setNote] = useState<string>(initial?.exercise.note ?? '');
+export function AddExercisePanel({title, submitLabel, initial, onSubmit, onCancel}: AddExercisePanelProps) {
+    const [name, setName] = useState<string>(initial?.name ?? '');
+    const [note, setNote] = useState<string>(initial?.note ?? '');
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
     const [nameError, setNameError] = useState<string | undefined>(undefined);
     const [saving, setSaving] = useState<boolean>(false);
@@ -51,16 +33,13 @@ export function AddExercisePanel({
         setSaving(true);
         const trimmedName = name.trim();
 
-        onSubmit({
-            exercise: {id: initial?.exercise.id ?? 0, user_id: 0, name: trimmedName, note},
-            tags,
-        })
+        onSubmit({id: initial?.id ?? 0, user_id: 0, name: trimmedName, note})
             .catch((e: unknown) => {
                 if (!(e instanceof ApiError)) {
                     setErrorMsg(e instanceof Error ? e : String(e));
                     return;
                 }
-                const fieldError = e.fieldErrors().get('#/exercise/name');
+                const fieldError = e.fieldErrors().get('#/name');
                 setNameError(fieldError);
                 setErrorMsg(e);
                 if (fieldError !== undefined) {
@@ -89,16 +68,6 @@ export function AddExercisePanel({
                 />
                 <FieldError id={`${nameId}-error`} message={nameError} />
 
-                <TagInput
-                    label="Tags"
-                    namespaces={namespaces}
-                    setNamespaces={setNamespaces}
-                    thisTags={tags}
-                    onChange={setTags}
-                    tagColors={tagColors}
-                    placeholder="Tags (optional)"
-                />
-
                 <label className="flex flex-col gap-1">
                     Note
                     <textarea
@@ -115,36 +84,24 @@ export function AddExercisePanel({
     );
 }
 
-type ExerciseEditPanelProps = TagProps & {
-    exercise: ExerciseWithTags;
-    updateExercise: (e: ExerciseWithTags) => Promise<void>;
-    deleteExercise: (e: ExerciseWithTags) => void;
+type ExerciseEditPanelProps = {
+    exercise: TblUserExercise;
+    updateExercise: (e: TblUserExercise) => Promise<void>;
+    deleteExercise: (e: TblUserExercise) => void;
 };
 
-export function ExerciseEditPanel({
-    namespaces,
-    setNamespaces,
-    tagColors,
-    exercise,
-    updateExercise,
-    deleteExercise,
-}: ExerciseEditPanelProps) {
+export function ExerciseEditPanel({exercise, updateExercise, deleteExercise}: ExerciseEditPanelProps) {
     const [showEdit, setShowEdit] = useState(false);
 
     return (
         <>
             <div className="w-full surface-1 flex items-center gap-2">
-                <div className="flex-1 flex flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <h2>{exercise.exercise.name}</h2>
-                        {exercise.tags.map((t) => (
-                            <TagChip key={`${t.namespace}:${t.name}`} tag={t} color={tagColors.get(t.namespace)} />
-                        ))}
-                    </div>
-                    {exercise.exercise.note && <small>{exercise.exercise.note}</small>}
+                <div className="flex-1 min-w-0 flex flex-col gap-1">
+                    <h2 className="word-break-word">{exercise.name}</h2>
+                    {exercise.note && <small className="word-break-word">{exercise.note}</small>}
                 </div>
                 <DropdownButton
-                    ariaLabel={`Actions for ${exercise.exercise.name}`}
+                    ariaLabel={`Actions for ${exercise.name}`}
                     actions={[
                         {label: 'Edit', onClick: () => setShowEdit(true)},
                         {label: 'Copy as Text', onClick: () => void navigator.clipboard.writeText(ExerciseText(exercise))},
@@ -154,9 +111,6 @@ export function ExerciseEditPanel({
             </div>
             {showEdit && (
                 <AddExercisePanel
-                    namespaces={namespaces}
-                    setNamespaces={setNamespaces}
-                    tagColors={tagColors}
                     title="Edit Exercise"
                     submitLabel="Save"
                     initial={exercise}

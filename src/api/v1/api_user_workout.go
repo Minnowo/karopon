@@ -54,57 +54,37 @@ type workoutStructureCounts struct {
 // maxWorkoutStructureLen caps the size of a workout's structure blob.
 const maxWorkoutStructureLen = 256 * 1024
 
-// cleanTags trims the tags and drops any with an empty namespace or name.
-func cleanTags(tags []database.TblUserTag) []database.TblUserTag {
+func validateExercise(e *database.TblUserExercise) error {
 
-	out := make([]database.TblUserTag, 0, len(tags))
+	e.Name = strings.TrimSpace(e.Name)
 
-	for _, t := range tags {
-
-		t.Namespace = strings.TrimSpace(t.Namespace)
-		t.Name = strings.TrimSpace(t.Name)
-
-		if t.Namespace != "" && t.Name != "" {
-			out = append(out, database.TblUserTag{Namespace: t.Namespace, Name: t.Name})
-		}
-	}
-
-	return out
-}
-
-func validateExercise(e *database.ExerciseWithTags) error {
-
-	e.Exercise.Name = strings.TrimSpace(e.Exercise.Name)
-	e.Tags = cleanTags(e.Tags)
-
-	if e.Exercise.Name == "" {
+	if e.Name == "" {
 		return ErrExerciseEmptyName
 	}
 
 	return nil
 }
 
-func validateWorkout(w *database.WorkoutWithTags) error {
+func validateWorkout(w *database.TblUserWorkout) error {
 
-	w.Workout.Name = strings.TrimSpace(w.Workout.Name)
-	w.Tags = cleanTags(w.Tags)
+	w.Name = strings.TrimSpace(w.Name)
 
-	if w.Workout.Name == "" {
+	if w.Name == "" {
 		return ErrWorkoutEmptyName
 	}
 
-	if len(w.Workout.Structure) > maxWorkoutStructureLen {
+	if len(w.Structure) > maxWorkoutStructureLen {
 		return ErrWorkoutStructureTooLarge
 	}
 
 	// An empty workout has nothing to run, so it needs a set with a step.
-	if w.Workout.Structure == "" {
+	if w.Structure == "" {
 		return ErrWorkoutNoSets
 	}
 
 	var counts workoutStructureCounts
 
-	if err := json.Unmarshal([]byte(w.Workout.Structure), &counts); err != nil {
+	if err := json.Unmarshal([]byte(w.Structure), &counts); err != nil {
 		return ErrWorkoutStructureInvalidJSON
 	}
 
@@ -145,7 +125,6 @@ func validateNewWorkoutLog(l *database.NewWorkoutLog) error {
 
 		s := &l.Steps[i]
 		s.Step.Name = strings.TrimSpace(s.Step.Name)
-		s.Tags = cleanTags(s.Tags)
 
 		if s.Step.Name == "" {
 			return ErrWorkoutLogStepEmptyName

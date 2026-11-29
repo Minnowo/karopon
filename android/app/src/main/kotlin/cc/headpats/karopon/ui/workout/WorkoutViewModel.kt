@@ -13,8 +13,6 @@ import cc.headpats.karopon.model.CueEvent
 import cc.headpats.karopon.model.Exercise
 import cc.headpats.karopon.model.RunState
 import cc.headpats.karopon.model.StepKind
-import cc.headpats.karopon.model.Tag
-import cc.headpats.karopon.model.TagColor
 import cc.headpats.karopon.model.Workout
 import cc.headpats.karopon.model.WorkoutLog
 import cc.headpats.karopon.model.WorkoutSet
@@ -56,11 +54,6 @@ class WorkoutViewModel(private val api: ApiClient, context: Context, baseUrl: St
     /** Newest first. */
     var logs by mutableStateOf<List<WorkoutLog>>(emptyList())
         private set
-
-    var namespaces by mutableStateOf<List<String>>(emptyList())
-        private set
-    private var tagColors by mutableStateOf<List<TagColor>>(emptyList())
-    val colorMap: Map<String, String> get() = tagColors.associate { it.namespace to it.color }
 
     var loaded by mutableStateOf(false)
         private set
@@ -106,13 +99,9 @@ class WorkoutViewModel(private val api: ApiClient, context: Context, baseUrl: St
                     val e = async { api.getExercises() }
                     val w = async { api.getWorkouts() }
                     val l = async { api.getWorkoutLogs() }
-                    val ns = async { api.getNamespaces() }
-                    val colors = async { api.getTagColors() }
                     exercises = sortExercises(e.await())
                     workouts = sortWorkouts(w.await())
                     logs = sortLogs(l.await())
-                    namespaces = ns.await().sorted()
-                    tagColors = colors.await()
                 }
                 loaded = true
                 loadError = null
@@ -158,26 +147,24 @@ class WorkoutViewModel(private val api: ApiClient, context: Context, baseUrl: St
     private suspend fun ensureExercise(preset: Exercise): Exercise =
         exercises.firstOrNull { it.name.equals(preset.name, ignoreCase = true) } ?: createExercise(preset)
 
-    /** The web's built-in Rest: no tags, so rest isn't recorded as time. */
+    /** The web's built-in Rest exercise. */
     suspend fun addRest() {
-        ensureExercise(Exercise(0, REST_NAME, "Has no tags, so rest is not recorded as time.", emptyList()))
+        ensureExercise(Exercise(0, REST_NAME, ""))
     }
 
     /** The web's Sample Tabata: 8 rounds of 20s jumping jacks and 10s rest. */
     suspend fun addSample() {
-        val rest = ensureExercise(Exercise(0, REST_NAME, "Has no tags, so rest is not recorded as time.", emptyList()))
-        val jacks = ensureExercise(Exercise(0, "Jumping Jacks", "", listOf(Tag("cardio", "jumping_jack"))))
+        val rest = ensureExercise(Exercise(0, REST_NAME, ""))
+        val jacks = ensureExercise(Exercise(0, "Jumping Jacks", ""))
         createWorkout(
             Workout(
                 id = 0,
                 name = "Sample Tabata",
                 note = "8 rounds of 20s work and 10s rest.",
-                tags = listOf(Tag("workout", "sample_tabata")),
                 structure = WorkoutStructure(
                     sets = listOf(
                         WorkoutSet(
                             name = "Tabata",
-                            tags = listOf(Tag("sample_tabata", "cardio")),
                             rounds = 8,
                             steps = listOf(
                                 WorkoutStep(jacks.id, StepKind.TIMED, seconds = 20, reps = 0),
@@ -218,16 +205,6 @@ class WorkoutViewModel(private val api: ApiClient, context: Context, baseUrl: St
         api.deleteWorkoutLog(log.id)
         logs = logs.filter { it.id != log.id }
     }
-
-    // Tags
-
-    fun addNamespace(namespace: String) {
-        if (namespace !in namespaces) {
-            namespaces = (namespaces + namespace).sorted()
-        }
-    }
-
-    suspend fun searchTags(namespace: String, query: String): List<Tag> = api.searchTags(namespace, query)
 
     // Running
 

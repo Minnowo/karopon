@@ -165,7 +165,6 @@ func runDbTests(t *testing.T, newTestDB NewTestDB) {
 		func(t *testing.T) { testWorkoutLogLimitAndMissingRefs(t, newTestDB, &lock) },
 	)
 	t.Run("workout_user_scoping", func(t *testing.T) { testWorkoutUserScoping(t, newTestDB, &lock) })
-	t.Run("workout_tag_merge_delete", func(t *testing.T) { testWorkoutTagMergeAndDelete(t, newTestDB, &lock) })
 	t.Run("reminder_crud_plain", func(t *testing.T) { testReminderCRUDPlain(t, newTestDB, &lock) })
 	t.Run("reminder_crud_with_activities", func(t *testing.T) { testReminderCRUDWithActivities(t, newTestDB, &lock) })
 	t.Run(

@@ -6,8 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -69,7 +67,6 @@ import cc.headpats.karopon.ui.components.OverflowMenu
 import cc.headpats.karopon.ui.components.PageLoadFailed
 import cc.headpats.karopon.ui.components.PageStatus
 import cc.headpats.karopon.ui.components.SectionHeader
-import cc.headpats.karopon.ui.components.TagChip
 import cc.headpats.karopon.ui.components.errorText
 import cc.headpats.karopon.ui.components.formatDuration
 import cc.headpats.karopon.ui.components.formatTime
@@ -169,7 +166,6 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
                     items(vm.workouts, key = { "workout-${it.id}" }) { workout ->
                         WorkoutItem(
                             workout = workout,
-                            colors = vm.colorMap,
                             onStart = { start(workout) },
                             onEdit = { edit = WorkoutEdit(workout, isNew = false) },
                             actions = listOf(
@@ -229,8 +225,7 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
             actionLabel = if (current.isNew) "Create" else "Save",
             initial = current.workout,
             exercises = vm.exercises,
-            tagSupport = TagSupport(vm.namespaces, vm::addNamespace, vm.colorMap, vm::searchTags),
-            onCreateExercise = { vm.createExercise(Exercise(0, it, "", emptyList())) },
+            onCreateExercise = { vm.createExercise(Exercise(0, it, "")) },
             onSave = { if (current.isNew) vm.createWorkout(it) else vm.updateWorkout(it) },
             onDismiss = { edit = null },
         )
@@ -281,9 +276,8 @@ private fun RunInProgress(name: String, finished: Boolean, onOpen: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WorkoutItem(workout: Workout, colors: Map<String, String>, onStart: () -> Unit, onEdit: () -> Unit, actions: List<MenuAction>) {
+private fun WorkoutItem(workout: Workout, onStart: () -> Unit, onEdit: () -> Unit, actions: List<MenuAction>) {
     ListItem(
         headlineContent = { Text(workout.name) },
         supportingContent = {
@@ -291,11 +285,6 @@ private fun WorkoutItem(workout: Workout, colors: Map<String, String>, onStart: 
                 Text(summaryText(workout.structure))
                 if (workout.note.isNotEmpty()) {
                     Text(workout.note, maxLines = 2)
-                }
-                if (workout.tags.isNotEmpty()) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        workout.tags.forEach { TagChip(it, colors) }
-                    }
                 }
             }
         },

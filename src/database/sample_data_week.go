@@ -493,7 +493,6 @@ type sampleWorkoutStep struct {
 // sampleWorkoutSet matches WorkoutSet in ui/src/pages/workoutpage/structure.ts.
 type sampleWorkoutSet struct {
 	Name                 string              `json:"name"`
-	Tags                 []TblUserTag        `json:"tags"`
 	Rounds               int                 `json:"rounds"`
 	BetweenRoundsSeconds int                 `json:"betweenRoundsSeconds"`
 	Steps                []sampleWorkoutStep `json:"steps"`
@@ -519,23 +518,22 @@ func createSampleWorkouts(
 	type sampleExercise struct {
 		Name string
 		Note string
-		Tag  string
 	}
 
 	exercises := []sampleExercise{
-		{Name: "push-up", Note: "keep the elbows tucked", Tag: "strength"},
-		{Name: "squat", Note: "", Tag: "strength"},
-		{Name: "plank", Note: "", Tag: "core"},
-		{Name: "jumping jack", Note: "", Tag: "cardio"},
-		{Name: "deadlift", Note: "barbell", Tag: "strength"},
-		{Name: "run", Note: "", Tag: "cardio"},
+		{Name: "push-up", Note: "keep the elbows tucked"},
+		{Name: "squat", Note: ""},
+		{Name: "plank", Note: ""},
+		{Name: "jumping jack", Note: ""},
+		{Name: "deadlift", Note: "barbell"},
+		{Name: "run", Note: ""},
 	}
 
 	ids := map[string]int{}
 
 	for _, e := range exercises {
 		ex := TblUserExercise{UserID: userID, Name: e.Name, Note: e.Note}
-		id, err := db.AddUserExercise(ctx, &ex, []TblUserTag{sampleTag("exercise", e.Tag)})
+		id, err := db.AddUserExercise(ctx, &ex)
 		if err != nil {
 			return err
 		}
@@ -557,7 +555,6 @@ func createSampleWorkouts(
 	workouts := []struct {
 		Name      string
 		Note      string
-		Tags      []TblUserTag
 		Structure sampleWorkoutStructure
 		// Days of a repeating 7 day cycle it is done on, counted in days ago:
 		// 0 is today, 1 yesterday, and so on, then again from 7.
@@ -566,15 +563,13 @@ func createSampleWorkouts(
 		{
 			Name: "morning bodyweight",
 			Note: "quick one before work",
-			Tags: []TblUserTag{sampleTag("exercise", "strength")},
 			Structure: sampleWorkoutStructure{V: 1, Cues: cues, Sets: []sampleWorkoutSet{
 				{
-					Name: "warm up", Tags: []TblUserTag{sampleTag("exercise", "cardio")}, Rounds: 1,
+					Name: "warm up", Rounds: 1,
 					Steps: []sampleWorkoutStep{step("jumping jack", StepKindTimed, 60, 0, 0, 0, "")},
 				},
 				{
 					Name:                 "circuit",
-					Tags:                 []TblUserTag{sampleTag("exercise", "strength")},
 					Rounds:               3,
 					BetweenRoundsSeconds: 45,
 					Steps: []sampleWorkoutStep{
@@ -589,11 +584,9 @@ func createSampleWorkouts(
 		{
 			Name: "deadlift day",
 			Note: "",
-			Tags: []TblUserTag{sampleTag("exercise", "strength")},
 			Structure: sampleWorkoutStructure{V: 1, Cues: cues, Sets: []sampleWorkoutSet{
 				{
 					Name:                 "deadlift",
-					Tags:                 []TblUserTag{sampleTag("exercise", "strength")},
 					Rounds:               5,
 					BetweenRoundsSeconds: 120,
 					Steps:                []sampleWorkoutStep{step("deadlift", StepKindWeighted, 0, 5, 100, 0, "kg")},
@@ -604,10 +597,9 @@ func createSampleWorkouts(
 		{
 			Name: "easy run",
 			Note: "",
-			Tags: []TblUserTag{sampleTag("exercise", "cardio")},
 			Structure: sampleWorkoutStructure{V: 1, Cues: cues, Sets: []sampleWorkoutSet{
 				{
-					Name: "run", Tags: []TblUserTag{sampleTag("exercise", "cardio")}, Rounds: 1,
+					Name: "run", Rounds: 1,
 					Steps: []sampleWorkoutStep{step("run", StepKindDistance, 0, 0, 0, 5, "km")},
 				},
 			}},
@@ -623,7 +615,7 @@ func createSampleWorkouts(
 		}
 
 		workout := TblUserWorkout{UserID: userID, Name: w.Name, Note: w.Note, Structure: string(structure)}
-		workoutID, err := db.AddUserWorkout(ctx, &workout, w.Tags)
+		workoutID, err := db.AddUserWorkout(ctx, &workout)
 		if err != nil {
 			return err
 		}
@@ -711,7 +703,6 @@ func sampleWorkoutRun(
 						ActualSeconds:  seconds,
 					},
 					Segments: []TimeSegment{{StartTime: TimeMillis(cursor), StopTime: TimeMillis(stop)}},
-					Tags:     set.Tags,
 				})
 
 				cursor = stop.Add(time.Duration(set.BetweenRoundsSeconds+10) * time.Second)
@@ -832,9 +823,7 @@ func createSampleGoals(ctx context.Context, db DB, userID int) error {
 		"jp:anime", "jp:reading", "jp:video", "jp:anki", "jp:game", "jp:conversation", "jp:shadowing",
 	}, sampleTagSeparator)
 
-	exerciseTags := strings.Join([]string{
-		"exercise:strength", "exercise:cardio", "exercise:core", "exercise:walk",
-	}, sampleTagSeparator)
+	exerciseTags := strings.Join([]string{"exercise:walk", "exercise:stretching"}, sampleTagSeparator)
 
 	goals := []TblUserGoal{
 		{
@@ -876,7 +865,7 @@ func createSampleGoals(ctx context.Context, db DB, userID int) error {
 			TimeExpr:        "WEEKLY",
 		},
 		{
-			Name:            "exercise 3 hours a week",
+			Name:            "walk and stretch 3 hours a week",
 			TargetValue:     3,
 			TargetCol:       string(TargetColumnTime),
 			TargetMetric:    exerciseTags,
@@ -936,7 +925,7 @@ func createSampleDashboards(ctx context.Context, db DB, userID int) error {
 	allTags := append([]string{}, jpTags...)
 	allTags = append(allTags,
 		"work:coding", "work:meetings", "work:email", "life:cooking", "life:cleaning", "life:commute",
-		"life:sleep", "exercise:walk", "exercise:strength", "exercise:cardio",
+		"life:sleep", "exercise:walk",
 	)
 
 	debugTags := sampleDebugTagStrings()

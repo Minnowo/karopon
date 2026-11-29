@@ -19,7 +19,7 @@ func (a *APIV1) addUserExercise(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req database.ExerciseWithTags
+	var req database.TblUserExercise
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 
@@ -34,9 +34,9 @@ func (a *APIV1) addUserExercise(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	req.Exercise.UserID = user.ID
+	req.UserID = user.ID
 
-	id, err := a.Db.AddUserExercise(r.Context(), &req.Exercise, req.Tags)
+	id, err := a.Db.AddUserExercise(r.Context(), &req)
 
 	if err != nil {
 
@@ -46,7 +46,7 @@ func (a *APIV1) addUserExercise(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	req.Exercise.ID = id
+	req.ID = id
 
 	api.WriteJSONObj(w, req)
 }

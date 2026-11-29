@@ -17,8 +17,8 @@ enum class StepKind(val json: String, val label: String) {
     }
 }
 
-/** Server: ExerciseWithTags. */
-data class Exercise(val id: Long, val name: String, val note: String, val tags: List<Tag>)
+/** Server: TblUserExercise. */
+data class Exercise(val id: Long, val name: String, val note: String)
 
 /** One exercise with a target. Only the fields for its kind are used. */
 data class WorkoutStep(
@@ -34,7 +34,6 @@ data class WorkoutStep(
 /** Steps that repeat for [rounds]. */
 data class WorkoutSet(
     val name: String = "",
-    val tags: List<Tag> = emptyList(),
     val rounds: Int = 1,
     val betweenRoundsSeconds: Int = 0,
     val steps: List<WorkoutStep> = emptyList(),
@@ -57,12 +56,11 @@ data class CueSettings(
 /** The JSON blob in a workout's structure column (version 1). */
 data class WorkoutStructure(val sets: List<WorkoutSet> = emptyList(), val cues: CueSettings = CueSettings())
 
-/** Server: WorkoutWithTags, with the structure parsed. */
+/** Server: TblUserWorkout, with the structure parsed. */
 data class Workout(
     val id: Long,
     val name: String,
     val note: String,
-    val tags: List<Tag>,
     val structure: WorkoutStructure,
 )
 
@@ -91,8 +89,8 @@ data class WorkoutStepLog(
     val actualSeconds: Int,
 )
 
-/** A step to save with its segments; the server makes one timespan per segment with [tags]. Server: NewWorkoutLogStep. */
-data class NewWorkoutStepLog(val step: WorkoutStepLog, val segments: List<TimeSegment>, val tags: List<Tag>)
+/** A step to save with its segments, which set its actual seconds. Server: NewWorkoutLogStep. */
+data class NewWorkoutStepLog(val step: WorkoutStepLog, val segments: List<TimeSegment>)
 
 /** A finished run. Server: WorkoutLogWithSteps (and NewWorkoutLog, with [newSteps], when creating). */
 data class WorkoutLog(
@@ -112,10 +110,6 @@ data class WorkoutLog(
 
 /** Reps, weight and distance actually done, for steps that aren't timed. */
 data class Actuals(val reps: Int, val weight: Double, val distance: Double)
-
-/** Workout, set, then exercise tags, without duplicates. */
-fun stepTags(workoutTags: List<Tag>, setTags: List<Tag>, exerciseTags: List<Tag>): List<Tag> =
-    (workoutTags + setTags + exerciseTags).distinct()
 
 /** A number as typed: 60.0 -> "60", 2.5 -> "2.5". */
 fun formatNumber(value: Double): String =
@@ -158,20 +152,17 @@ fun WorkoutStructure.totals(): Pair<Int, Long> {
     return steps to ms
 }
 
-private fun tagsLine(tags: List<Tag>) = if (tags.isEmpty()) null else "Tags: ${tags.joinToString(", ")}"
-
 /** For sharing, like the web's "Copy as Text". */
 fun Exercise.asText(): String =
-    listOfNotNull(name, tagsLine(tags), note.ifEmpty { null }?.let { "Note: $it" }).joinToString("\n")
+    listOfNotNull(name, note.ifEmpty { null }?.let { "Note: $it" }).joinToString("\n")
 
 /** For sharing, like the web's "Copy as Text". */
 fun Workout.asText(exercises: List<Exercise>): String {
     val byId = exercises.associateBy { it.id }
-    val lines = listOfNotNull(name, tagsLine(tags), note.ifEmpty { null }?.let { "Note: $it" }).toMutableList()
+    val lines = listOfNotNull(name, note.ifEmpty { null }?.let { "Note: $it" }).toMutableList()
     structure.sets.forEachIndexed { i, set ->
         lines += ""
         lines += set.name.ifEmpty { "Set ${i + 1}" } + if (set.rounds > 1) " (x${set.rounds})" else ""
-        tagsLine(set.tags)?.let { lines += it }
         for (step in set.steps) {
             lines += "  ${byId[step.exerciseId]?.name ?: "(deleted exercise)"} - ${step.targetText()}"
         }

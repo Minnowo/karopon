@@ -1,5 +1,5 @@
-import {StepKind, ExerciseWithTags, NewWorkoutLog, TblUserTag, TimeSegment, WorkoutWithTags} from '../../api/types';
-import {CueSettings, NewWorkoutStep, ParseStructure, StepTags, WorkoutSet, WorkoutStep} from './structure';
+import {StepKind, NewWorkoutLog, TblUserExercise, TblUserWorkout, TimeSegment} from '../../api/types';
+import {CueSettings, NewWorkoutStep, ParseStructure, WorkoutSet, WorkoutStep} from './structure';
 
 export type RunStep = {
     exercise_id: number;
@@ -10,8 +10,6 @@ export type RunStep = {
     round: number;
     rounds: number;
     step: number;
-    // Tags for the timespan, empty when the step should not create one.
-    tags: TblUserTag[];
     target: WorkoutStep;
     // Wait before a set or round, not part of the workout and not logged.
     // Waits before a set have round -1.
@@ -59,10 +57,10 @@ export type CueEvent =
     | {type: 'done'; last: RunStep};
 
 // Returns null when the workout has no runnable steps.
-export const StartRun = (w: WorkoutWithTags, exercises: ExerciseWithTags[], now: number): RunState | null => {
-    const exMap = new Map(exercises.map((e) => [e.exercise.id, e]));
+export const StartRun = (w: TblUserWorkout, exercises: TblUserExercise[], now: number): RunState | null => {
+    const exMap = new Map(exercises.map((e) => [e.id, e]));
     const steps: RunStep[] = [];
-    const structure = ParseStructure(w.workout.structure);
+    const structure = ParseStructure(w.structure);
 
     const gap = (b: WorkoutSet, setIdx: number, round: number, seconds: number): RunStep => ({
         exercise_id: 0,
@@ -73,7 +71,6 @@ export const StartRun = (w: WorkoutWithTags, exercises: ExerciseWithTags[], now:
         round,
         rounds: b.rounds,
         step: -1,
-        tags: [],
         target: {...NewWorkoutStep(0), seconds},
         between: true,
     });
@@ -89,17 +86,15 @@ export const StartRun = (w: WorkoutWithTags, exercises: ExerciseWithTags[], now:
                 if (!ex) {
                     return;
                 }
-                const recordTime = st.kind === 'timed' && ex.tags.length > 0;
                 steps.push({
-                    exercise_id: ex.exercise.id,
-                    name: ex.exercise.name,
+                    exercise_id: ex.id,
+                    name: ex.name,
                     kind: st.kind,
                     set: setIdx,
                     set_name: b.name,
                     round,
                     rounds: b.rounds,
                     step: stepIdx,
-                    tags: recordTime ? StepTags(w.tags, b.tags, ex.tags) : [],
                     target: st,
                     between: false,
                 });
@@ -120,8 +115,8 @@ export const StartRun = (w: WorkoutWithTags, exercises: ExerciseWithTags[], now:
     }
 
     return {
-        workout_id: w.workout.id,
-        name: w.workout.name,
+        workout_id: w.id,
+        name: w.name,
         steps,
         index: 0,
         started_at: now,
@@ -310,7 +305,6 @@ export const BuildWorkoutLog = (s: RunState, note: string): NewWorkoutLog => ({
                 actual_seconds: Math.round(ProgressMs(p) / 1000),
             },
             segments: p.segments,
-            tags: p.segments.length > 0 ? st.tags : [],
         };
     }),
 });

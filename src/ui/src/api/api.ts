@@ -29,9 +29,7 @@ import {
     ReminderWithActivities,
     NewUserReminder,
     SetUserReminderActivitiesRequest,
-    ExerciseWithTags,
     TblUserExercise,
-    WorkoutWithTags,
     TblUserWorkout,
     WorkoutLogWithSteps,
     NewWorkoutLog,
@@ -644,11 +642,11 @@ export const ApiGetStatsEventLog = (query: EventLogStatsRequest): Promise<EventL
     });
 };
 
-export const ApiGetUserExercises = (): Promise<ExerciseWithTags[]> => {
+export const ApiGetUserExercises = (): Promise<TblUserExercise[]> => {
     return fetchJson(`${ApiBase}/api/exercises`);
 };
 
-export const ApiNewUserExercise = (e: ExerciseWithTags): Promise<ExerciseWithTags> => {
+export const ApiNewUserExercise = (e: TblUserExercise): Promise<TblUserExercise> => {
     return fetchJson(`${ApiBase}/api/exercise/new`, {
         headers: {
             'content-type': 'application/json',
@@ -658,7 +656,7 @@ export const ApiNewUserExercise = (e: ExerciseWithTags): Promise<ExerciseWithTag
     });
 };
 
-export const ApiUpdateUserExercise = (e: ExerciseWithTags): Promise<void> => {
+export const ApiUpdateUserExercise = (e: TblUserExercise): Promise<void> => {
     return fetchNone(`${ApiBase}/api/exercise/update`, {
         headers: {
             'content-type': 'application/json',
@@ -678,11 +676,11 @@ export const ApiDeleteUserExercise = (e: TblUserExercise): Promise<void> => {
     });
 };
 
-export const ApiGetUserWorkouts = (): Promise<WorkoutWithTags[]> => {
+export const ApiGetUserWorkouts = (): Promise<TblUserWorkout[]> => {
     return fetchJson(`${ApiBase}/api/workouts`);
 };
 
-export const ApiNewUserWorkout = (w: WorkoutWithTags): Promise<WorkoutWithTags> => {
+export const ApiNewUserWorkout = (w: TblUserWorkout): Promise<TblUserWorkout> => {
     return fetchJson(`${ApiBase}/api/workout/new`, {
         headers: {
             'content-type': 'application/json',
@@ -692,7 +690,7 @@ export const ApiNewUserWorkout = (w: WorkoutWithTags): Promise<WorkoutWithTags> 
     });
 };
 
-export const ApiUpdateUserWorkout = (w: WorkoutWithTags): Promise<void> => {
+export const ApiUpdateUserWorkout = (w: TblUserWorkout): Promise<void> => {
     return fetchNone(`${ApiBase}/api/workout/update`, {
         headers: {
             'content-type': 'application/json',

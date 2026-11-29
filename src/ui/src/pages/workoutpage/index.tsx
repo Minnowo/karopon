@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from 'preact/hooks';
+import {useCallback, useEffect, useState} from 'preact/hooks';
 import {BaseState} from '../../state/basestate';
 import {
     ApiDeleteUserExercise,
@@ -14,10 +14,9 @@ import {
     ApiUpdateUserWorkout,
     ApiUpdateUserWorkoutLog,
 } from '../../api/api';
-import {ExerciseWithTags, NewWorkoutLog, UserTimeFormat, WorkoutLogWithSteps, WorkoutWithTags} from '../../api/types';
+import {NewWorkoutLog, TblUserExercise, TblUserWorkout, UserTimeFormat, WorkoutLogWithSteps} from '../../api/types';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {GetErrorHandler, RefreshOnUnauthorized} from '../../utils/error';
-import {FmtTagColor} from '../../utils/tags';
 import {AddExercisePanel, ExerciseEditPanel} from './exercise_panel';
 import {WorkoutBuilderPanel} from './workout_builder_panel';
 import {WorkoutEditPanel} from './workout_list';
@@ -44,13 +43,13 @@ type WorkoutPageProps = BaseState & {
     route: string;
 };
 
-const sortExercises = (e: ExerciseWithTags[]) => [...e].sort((a, b) => a.exercise.name.localeCompare(b.exercise.name));
-const sortWorkouts = (w: WorkoutWithTags[]) => [...w].sort((a, b) => a.workout.name.localeCompare(b.workout.name));
+const sortExercises = (e: TblUserExercise[]) => [...e].sort((a, b) => a.name.localeCompare(b.name));
+const sortWorkouts = (w: TblUserWorkout[]) => [...w].sort((a, b) => a.name.localeCompare(b.name));
 
 export function WorkoutPage({route, ...state}: WorkoutPageProps) {
     const tab = WORKOUT_TABS.some((t) => t.href === route) ? route : WORKOUT_ROUTE;
-    const [exercises, setExercises] = useState<ExerciseWithTags[]>([]);
-    const [workouts, setWorkouts] = useState<WorkoutWithTags[]>([]);
+    const [exercises, setExercises] = useState<TblUserExercise[]>([]);
+    const [workouts, setWorkouts] = useState<TblUserWorkout[]>([]);
     const [logs, setLogs] = useState<WorkoutLogWithSteps[]>([]);
     const [run, setRunState] = useState<RunState | null>(LocalGetWorkoutRun);
     const [showAddPanel, setShowAddPanel] = useState<boolean>(false);
@@ -61,11 +60,6 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const handleErr = useCallback(GetErrorHandler(setErrorMsg, state.doRefresh), [state.doRefresh]);
-
-    const tagColors = useMemo(
-        () => new Map(state.tagColors.map((c) => [c.namespace, FmtTagColor(c.color) ?? c.color])),
-        [state.tagColors]
-    );
 
     useEffect(() => {
         Promise.all([ApiGetUserExercises(), ApiGetUserWorkouts(), ApiGetUserWorkoutLogs()])
@@ -78,7 +72,7 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
     }, [handleErr]);
 
     // The add and update saves reject with the API error so the form can show it.
-    const addExercise = (e: ExerciseWithTags): Promise<void> => {
+    const addExercise = (e: TblUserExercise): Promise<void> => {
         return ApiNewUserExercise(e)
             .then((created) => {
                 setExercises((xs) => sortExercises([...xs, created]));
@@ -87,27 +81,27 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
             .catch(RefreshOnUnauthorized(state.doRefresh));
     };
 
-    const updateExercise = (e: ExerciseWithTags): Promise<void> => {
+    const updateExercise = (e: TblUserExercise): Promise<void> => {
         return ApiUpdateUserExercise(e)
-            .then(() => setExercises((xs) => sortExercises(xs.map((x) => (x.exercise.id === e.exercise.id ? e : x)))))
+            .then(() => setExercises((xs) => sortExercises(xs.map((x) => (x.id === e.id ? e : x)))))
             .catch(RefreshOnUnauthorized(state.doRefresh));
     };
 
-    const deleteExercise = (e: ExerciseWithTags) => {
+    const deleteExercise = (e: TblUserExercise) => {
         const usedIn = workouts.filter((w) =>
-            ParseStructure(w.workout.structure).sets.some((b) => b.steps.some((s) => s.exercise_id === e.exercise.id))
+            ParseStructure(w.structure).sets.some((b) => b.steps.some((s) => s.exercise_id === e.id))
         ).length;
         const warning = usedIn > 0 ? ` It is used in ${usedIn} workout(s).` : '';
 
-        if (!confirm(`Delete exercise "${e.exercise.name}"?${warning}`)) {
+        if (!confirm(`Delete exercise "${e.name}"?${warning}`)) {
             return;
         }
-        ApiDeleteUserExercise(e.exercise)
-            .then(() => setExercises((xs) => xs.filter((x) => x.exercise.id !== e.exercise.id)))
+        ApiDeleteUserExercise(e)
+            .then(() => setExercises((xs) => xs.filter((x) => x.id !== e.id)))
             .catch(handleErr);
     };
 
-    const addWorkout = (w: WorkoutWithTags): Promise<void> => {
+    const addWorkout = (w: TblUserWorkout): Promise<void> => {
         return ApiNewUserWorkout(w)
             .then((created) => {
                 setWorkouts((ws) => sortWorkouts([...ws, created]));
@@ -116,25 +110,25 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
             .catch(RefreshOnUnauthorized(state.doRefresh));
     };
 
-    const updateWorkout = (w: WorkoutWithTags): Promise<void> => {
+    const updateWorkout = (w: TblUserWorkout): Promise<void> => {
         return ApiUpdateUserWorkout(w)
-            .then(() => setWorkouts((ws) => sortWorkouts(ws.map((x) => (x.workout.id === w.workout.id ? w : x)))))
+            .then(() => setWorkouts((ws) => sortWorkouts(ws.map((x) => (x.id === w.id ? w : x)))))
             .catch(RefreshOnUnauthorized(state.doRefresh));
     };
 
-    const deleteWorkout = (w: WorkoutWithTags) => {
-        if (!confirm(`Delete workout "${w.workout.name}"?`)) {
+    const deleteWorkout = (w: TblUserWorkout) => {
+        if (!confirm(`Delete workout "${w.name}"?`)) {
             return;
         }
-        ApiDeleteUserWorkout(w.workout)
-            .then(() => setWorkouts((ws) => ws.filter((x) => x.workout.id !== w.workout.id)))
+        ApiDeleteUserWorkout(w)
+            .then(() => setWorkouts((ws) => ws.filter((x) => x.id !== w.id)))
             .catch(handleErr);
     };
 
-    const mergeExercises = (added: ExerciseWithTags[]) =>
+    const mergeExercises = (added: TblUserExercise[]) =>
         setExercises((xs) => {
-            const ids = new Set(xs.map((x) => x.exercise.id));
-            return sortExercises([...xs, ...added.filter((a) => !ids.has(a.exercise.id))]);
+            const ids = new Set(xs.map((x) => x.id));
+            return sortExercises([...xs, ...added.filter((a) => !ids.has(a.id))]);
         });
 
     const addRest = () => {
@@ -163,7 +157,7 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
         setErrorMsg(null);
     };
 
-    const startWorkout = (w: WorkoutWithTags) => {
+    const startWorkout = (w: TblUserWorkout) => {
         const s = StartRun(w, exercises, Date.now());
         if (!s) {
             setErrorMsg('This workout has no steps');
@@ -199,13 +193,11 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
             .catch(handleErr);
     };
 
-    const tagProps = {namespaces: state.namespaces, setNamespaces: state.setNamespaces, tagColors};
-
     if (run) {
         return (
             <div className="my-4">
                 <ErrorDiv errorMsg={errorMsg} />
-                <Runner run={run} setRun={setRun} tagColors={tagColors} onSave={saveRun} onDiscard={endRun} />
+                <Runner run={run} setRun={setRun} onSave={saveRun} onDiscard={endRun} />
             </div>
         );
     }
@@ -223,7 +215,6 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
 
                         {showAddPanel && (
                             <WorkoutBuilderPanel
-                                {...tagProps}
                                 exercises={exercises}
                                 title="New Workout"
                                 submitLabel="Create"
@@ -241,8 +232,7 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
                             ) : (
                                 workouts.map((w) => (
                                     <WorkoutEditPanel
-                                        {...tagProps}
-                                        key={w.workout.id}
+                                        key={w.id}
                                         exercises={exercises}
                                         workout={w}
                                         addWorkout={addWorkout}
@@ -265,7 +255,6 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
 
                         {showAddPanel && (
                             <AddExercisePanel
-                                {...tagProps}
                                 title="New Exercise"
                                 submitLabel="Create"
                                 onSubmit={addExercise}
@@ -279,8 +268,7 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
                             ) : (
                                 exercises.map((e) => (
                                     <ExerciseEditPanel
-                                        {...tagProps}
-                                        key={e.exercise.id}
+                                        key={e.id}
                                         exercise={e}
                                         updateExercise={updateExercise}
                                         deleteExercise={deleteExercise}

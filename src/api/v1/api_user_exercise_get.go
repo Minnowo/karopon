@@ -18,7 +18,7 @@ func (a *APIV1) getUserExercises(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var out []database.ExerciseWithTags
+	var out []database.TblUserExercise
 
 	if err := a.Db.LoadUserExercises(r.Context(), user.ID, &out); err != nil {
 

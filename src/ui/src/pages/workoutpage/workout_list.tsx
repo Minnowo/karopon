@@ -1,41 +1,32 @@
-import {Dispatch, StateUpdater, useMemo, useState} from 'preact/hooks';
-import {ExerciseWithTags, WorkoutWithTags} from '../../api/types';
-import {TagChip} from '../../components/tag_chip';
+import {useMemo, useState} from 'preact/hooks';
+import {TblUserExercise, TblUserWorkout} from '../../api/types';
 import {DropdownButton} from '../../components/drop_down_button';
 import {ParseStructure, WorkoutText} from './structure';
 import {StructureSummary, WorkoutBuilderPanel} from './workout_builder_panel';
 
 type WorkoutEditPanelProps = {
-    namespaces: string[];
-    setNamespaces: Dispatch<StateUpdater<string[]>>;
-    tagColors: Map<string, string>;
-    exercises: ExerciseWithTags[];
-    workout: WorkoutWithTags;
-    addWorkout: (w: WorkoutWithTags) => Promise<void>;
-    updateWorkout: (w: WorkoutWithTags) => Promise<void>;
-    deleteWorkout: (w: WorkoutWithTags) => void;
-    startWorkout: (w: WorkoutWithTags) => void;
+    exercises: TblUserExercise[];
+    workout: TblUserWorkout;
+    addWorkout: (w: TblUserWorkout) => Promise<void>;
+    updateWorkout: (w: TblUserWorkout) => Promise<void>;
+    deleteWorkout: (w: TblUserWorkout) => void;
+    startWorkout: (w: TblUserWorkout) => void;
 };
 
 export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
     const [showEdit, setShowEdit] = useState(false);
     const [showCopy, setShowCopy] = useState(false);
 
-    const summary = useMemo(() => StructureSummary(ParseStructure(p.workout.workout.structure)), [p.workout.workout.structure]);
+    const summary = useMemo(() => StructureSummary(ParseStructure(p.workout.structure)), [p.workout.structure]);
 
-    const {workout, tags} = p.workout;
+    const workout = p.workout;
 
     return (
         <>
             <div className="w-full surface-1 flex items-center gap-2">
-                <div className="flex-1 flex flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <h2>{workout.name}</h2>
-                        {tags.map((t) => (
-                            <TagChip key={`${t.namespace}:${t.name}`} tag={t} color={p.tagColors.get(t.namespace)} />
-                        ))}
-                    </div>
-                    <small>
+                <div className="flex-1 min-w-0 flex flex-col gap-1">
+                    <h2 className="word-break-word">{workout.name}</h2>
+                    <small className="word-break-word">
                         {summary}
                         {workout.note ? ` - ${workout.note}` : ''}
                     </small>
@@ -58,9 +49,6 @@ export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
             </div>
             {showEdit && (
                 <WorkoutBuilderPanel
-                    namespaces={p.namespaces}
-                    setNamespaces={p.setNamespaces}
-                    tagColors={p.tagColors}
                     exercises={p.exercises}
                     title="Edit Workout"
                     submitLabel="Save"
@@ -71,13 +59,10 @@ export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
             )}
             {showCopy && (
                 <WorkoutBuilderPanel
-                    namespaces={p.namespaces}
-                    setNamespaces={p.setNamespaces}
-                    tagColors={p.tagColors}
                     exercises={p.exercises}
                     title="Copy Workout"
                     submitLabel="Create"
-                    initial={{...p.workout, workout: {...p.workout.workout, id: 0, name: `${p.workout.workout.name} (copy)`}}}
+                    initial={{...p.workout, id: 0, name: `${p.workout.name} (copy)`}}
                     onSubmit={(w) => p.addWorkout(w).then(() => setShowCopy(false))}
                     onCancel={() => setShowCopy(false)}
                 />

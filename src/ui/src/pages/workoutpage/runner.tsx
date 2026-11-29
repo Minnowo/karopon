@@ -2,7 +2,6 @@ import {Fragment} from 'preact';
 import {useEffect, useRef, useState} from 'preact/hooks';
 import {StepKind, NewWorkoutLog} from '../../api/types';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
-import {TagChip} from '../../components/tag_chip';
 import {NumberInput} from '../../components/number_input';
 import {FormatDuration} from '../../utils/time';
 import {UnlockAudioContext} from '../../utils/sound';
@@ -77,7 +76,6 @@ export function ActualInputs({kind, value, onChange}: ActualInputsProps) {
 type RunnerProps = {
     run: RunState;
     setRun: (s: RunState) => void;
-    tagColors: Map<string, string>;
     // Saves the log; rejects with the error so the summary can show it next to Save.
     onSave: (log: NewWorkoutLog) => Promise<void>;
     onDiscard: () => void;
@@ -251,14 +249,6 @@ export function Runner(p: RunnerProps) {
             </p>
 
             <h1>{st.name}</h1>
-
-            {st.tags.length > 0 && (
-                <div className="flex flex-wrap justify-center gap-1">
-                    {st.tags.map((t) => (
-                        <TagChip key={`${t.namespace}:${t.name}`} tag={t} color={p.tagColors.get(t.namespace)} />
-                    ))}
-                </div>
-            )}
 
             {remaining !== null ? (
                 <div className="text-6xl tabular-nums">{clock(remaining, true)}</div>

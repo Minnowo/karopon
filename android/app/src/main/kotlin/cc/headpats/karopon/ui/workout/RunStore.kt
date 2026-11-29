@@ -7,10 +7,8 @@ import cc.headpats.karopon.api.objects
 import cc.headpats.karopon.api.parseCues
 import cc.headpats.karopon.api.parseSegment
 import cc.headpats.karopon.api.parseStep
-import cc.headpats.karopon.api.parseTags
 import cc.headpats.karopon.api.segmentJson
 import cc.headpats.karopon.api.stepJson
-import cc.headpats.karopon.api.tagsJson
 import cc.headpats.karopon.data.appPrefs
 import cc.headpats.karopon.model.RunState
 import cc.headpats.karopon.model.RunStep
@@ -64,7 +62,6 @@ private fun runJson(s: RunState): JSONObject = JSONObject()
                     .put("round", it.round)
                     .put("rounds", it.rounds)
                     .put("step", it.step)
-                    .put("tags", tagsJson(it.tags))
                     .put("target", stepJson(it.target))
                     .put("between", it.between)
             },
@@ -105,7 +102,6 @@ private fun parseRun(o: JSONObject): RunState {
             round = it.optInt("round"),
             rounds = it.optInt("rounds", 1),
             step = it.optInt("step"),
-            tags = parseTags(it.optJSONArray("tags")),
             target = parseStep(it.getJSONObject("target")),
             between = it.optBoolean("between"),
         )

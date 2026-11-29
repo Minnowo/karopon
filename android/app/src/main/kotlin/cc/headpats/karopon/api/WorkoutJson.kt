@@ -4,7 +4,6 @@ import cc.headpats.karopon.model.CueSettings
 import cc.headpats.karopon.model.Exercise
 import cc.headpats.karopon.model.NewWorkoutStepLog
 import cc.headpats.karopon.model.StepKind
-import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.model.TimeSegment
 import cc.headpats.karopon.model.Workout
 import cc.headpats.karopon.model.WorkoutLog
@@ -19,39 +18,27 @@ import org.json.JSONObject
 // Exercises, workouts and workout logs. Field names follow the Go structs' json tags; the
 // structure blob follows the web's WorkoutStructure (src/ui/src/pages/workoutpage/structure.ts).
 
-internal fun parseTags(a: JSONArray?): List<Tag> = a.objects().map(::parseTag)
-
-internal fun tagsJson(tags: List<Tag>) = JSONArray(tags.map(::tagJson))
-
 /** A nullable id: Go encodes a nil *int as null. */
 private fun JSONObject.optId(key: String): Long? = if (isNull(key)) null else optLong(key)
 
-internal fun parseExercise(o: JSONObject): Exercise {
-    val e = o.getJSONObject("exercise")
-    return Exercise(e.getLong("id"), e.optString("name"), e.optString("note"), parseTags(o.optJSONArray("tags")))
-}
+/** Parses a TblUserExercise. */
+internal fun parseExercise(o: JSONObject) = Exercise(o.getLong("id"), o.optString("name"), o.optString("note"))
 
-internal fun exerciseJson(e: Exercise): JSONObject = JSONObject()
-    .put("exercise", JSONObject().put("id", e.id).put("name", e.name).put("note", e.note))
-    .put("tags", tagsJson(e.tags))
+internal fun exerciseJson(e: Exercise): JSONObject = JSONObject().put("id", e.id).put("name", e.name).put("note", e.note)
 
-internal fun parseWorkout(o: JSONObject): Workout {
-    val w = o.getJSONObject("workout")
-    return Workout(
-        id = w.getLong("id"),
-        name = w.optString("name"),
-        note = w.optString("note"),
-        tags = parseTags(o.optJSONArray("tags")),
-        structure = parseStructure(w.optString("structure")),
-    )
-}
+/** Parses a TblUserWorkout, with its structure blob parsed. */
+internal fun parseWorkout(o: JSONObject) = Workout(
+    id = o.getLong("id"),
+    name = o.optString("name"),
+    note = o.optString("note"),
+    structure = parseStructure(o.optString("structure")),
+)
 
 internal fun workoutJson(w: Workout): JSONObject = JSONObject()
-    .put(
-        "workout",
-        JSONObject().put("id", w.id).put("name", w.name).put("note", w.note).put("structure", structureJson(w.structure).toString()),
-    )
-    .put("tags", tagsJson(w.tags))
+    .put("id", w.id)
+    .put("name", w.name)
+    .put("note", w.note)
+    .put("structure", structureJson(w.structure).toString())
 
 /** Like the web's ParseStructure: anything unreadable is an empty workout, and missing fields get defaults. */
 internal fun parseStructure(s: String): WorkoutStructure {
@@ -65,7 +52,6 @@ internal fun parseStructure(s: String): WorkoutStructure {
         sets = sets.objects().map { set ->
             WorkoutSet(
                 name = set.optString("name"),
-                tags = parseTags(set.optJSONArray("tags")),
                 rounds = set.optInt("rounds", 1),
                 betweenRoundsSeconds = set.optInt("betweenRoundsSeconds", 0),
                 steps = set.optJSONArray("steps").objects().map(::parseStep),
@@ -129,7 +115,6 @@ internal fun structureJson(s: WorkoutStructure): JSONObject = JSONObject()
             s.sets.map { set ->
                 JSONObject()
                     .put("name", set.name)
-                    .put("tags", tagsJson(set.tags))
                     .put("rounds", set.rounds)
                     .put("betweenRoundsSeconds", set.betweenRoundsSeconds)
                     .put("steps", JSONArray(set.steps.map(::stepJson)))
@@ -221,7 +206,6 @@ internal fun newWorkoutLogJson(l: WorkoutLog, steps: List<NewWorkoutStepLog>): J
                 JSONObject()
                     .put("step", stepLogJson(it.step, 0))
                     .put("segments", JSONArray(it.segments.map(::segmentJson)))
-                    .put("tags", tagsJson(it.tags))
             },
         ),
     )

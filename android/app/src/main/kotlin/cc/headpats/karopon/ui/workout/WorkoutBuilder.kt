@@ -2,8 +2,6 @@ package cc.headpats.karopon.ui.workout
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import cc.headpats.karopon.model.CueSettings
 import cc.headpats.karopon.model.Exercise
 import cc.headpats.karopon.model.StepKind
-import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.model.Workout
 import cc.headpats.karopon.model.WorkoutSet
 import cc.headpats.karopon.model.WorkoutStep
@@ -59,14 +56,12 @@ import cc.headpats.karopon.ui.components.FullScreenDialog
 import cc.headpats.karopon.ui.components.IntField
 import cc.headpats.karopon.ui.components.MenuAction
 import cc.headpats.karopon.ui.components.OverflowMenu
-import cc.headpats.karopon.ui.components.TagChip
-import cc.headpats.karopon.ui.components.TagField
 import cc.headpats.karopon.ui.components.errorText
 import cc.headpats.karopon.ui.components.formatDuration
 import kotlinx.coroutines.launch
 
 /** A new workout starts with one empty set, like the web's builder. */
-val NewWorkout = Workout(0, "", "", emptyList(), WorkoutStructure(sets = listOf(WorkoutSet())))
+val NewWorkout = Workout(0, "", "", WorkoutStructure(sets = listOf(WorkoutSet())))
 
 /** "16 steps, 4m 00s timed". */
 fun summaryText(s: WorkoutStructure): String {
@@ -116,16 +111,8 @@ private val CUE_SWITCHES: List<Triple<String, (CueSettings) -> Boolean, (CueSett
     Triple("Say when the workout is complete", { it.sayDone }, { c, v -> c.copy(sayDone = v) }),
 )
 
-/** Tag field plumbing shared by the workout and set tag fields. */
-class TagSupport(
-    val namespaces: List<String>,
-    val onNewNamespace: (String) -> Unit,
-    val colors: Map<String, String>,
-    val search: suspend (namespace: String, query: String) -> List<Tag>,
-)
-
 /**
- * Creates or edits a workout (the web's WorkoutBuilderPanel): name, tags and note, the sets with
+ * Creates or edits a workout (the web's WorkoutBuilderPanel): name and note, the sets with
  * their steps, and the sounds the runner plays. [onCreateExercise] makes an exercise that doesn't
  * exist yet, from the add-exercise field.
  */
@@ -135,14 +122,12 @@ fun WorkoutBuilderDialog(
     actionLabel: String,
     initial: Workout,
     exercises: List<Exercise>,
-    tagSupport: TagSupport,
     onCreateExercise: suspend (name: String) -> Exercise,
     onSave: suspend (Workout) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(initial.name) }
     var note by remember { mutableStateOf(initial.note) }
-    var tags by remember { mutableStateOf(initial.tags) }
     var structure by remember { mutableStateOf(initial.structure) }
     var showHelp by remember { mutableStateOf(false) }
     var attempted by remember { mutableStateOf(false) }
@@ -171,7 +156,7 @@ fun WorkoutBuilderDialog(
             scope.launch {
                 saving = true
                 try {
-                    onSave(initial.copy(name = name.trim(), note = note.trim(), tags = tags, structure = structure.clamped()))
+                    onSave(initial.copy(name = name.trim(), note = note.trim(), structure = structure.clamped()))
                     onDismiss()
                 } catch (e: Exception) {
                     error = errorText(e)
@@ -204,16 +189,6 @@ fun WorkoutBuilderDialog(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
             )
-            TagField(
-                tags = tags,
-                onChange = { tags = it },
-                namespaces = tagSupport.namespaces,
-                onNewNamespace = tagSupport.onNewNamespace,
-                colors = tagSupport.colors,
-                search = tagSupport.search,
-                label = "Add workout tag",
-                modifier = Modifier.fillMaxWidth(),
-            )
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
@@ -234,7 +209,6 @@ fun WorkoutBuilderDialog(
                     index = setIdx,
                     set = set,
                     exercises = exercises,
-                    tagSupport = tagSupport,
                     onChange = { fn -> updateSet(setIdx, fn) },
                     onCreateExercise = onCreateExercise,
                     actions = listOfNotNull(
@@ -267,26 +241,14 @@ private fun Help() {
             style = body,
         )
         Text("Rest is just an exercise: add the Rest exercise as a timed step wherever you want a break.", style = body)
-        Text(
-            "The workout, each set and each exercise can have tags. A finished timed step is recorded as time with all " +
-                "three levels of tags, but only if the exercise itself has a tag. Other kinds of steps are never recorded as time.",
-            style = body,
-        )
-        Text(
-            "For example, a workout tagged workout:legs, a set tagged legs:cardio and an exercise tagged " +
-                "cardio:jumping_jack record each jumping jack step as all three.",
-            style = body,
-        )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SetCard(
     index: Int,
     set: WorkoutSet,
     exercises: List<Exercise>,
-    tagSupport: TagSupport,
     onChange: ((WorkoutSet) -> WorkoutSet) -> Unit,
     onCreateExercise: suspend (name: String) -> Exercise,
     actions: List<MenuAction>,
@@ -335,16 +297,6 @@ private fun SetCard(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                TagField(
-                    tags = set.tags,
-                    onChange = { v -> onChange { it.copy(tags = v) } },
-                    namespaces = tagSupport.namespaces,
-                    onNewNamespace = tagSupport.onNewNamespace,
-                    colors = tagSupport.colors,
-                    search = tagSupport.search,
-                    label = "Add set tag",
-                    modifier = Modifier.fillMaxWidth(),
-                )
 
                 set.steps.forEachIndexed { stepIdx, step ->
                     val exercise = byId[step.exerciseId]
@@ -352,7 +304,6 @@ private fun SetCard(
                     StepCard(
                         step = step,
                         exercise = exercise,
-                        colors = tagSupport.colors,
                         onChange = { v -> onChange { it.copy(steps = it.steps.replaced(stepIdx, v)) } },
                         actions = listOfNotNull(
                             MenuAction("Duplicate") { onChange { it.copy(steps = it.steps.duplicated(stepIdx)) } },
@@ -413,12 +364,10 @@ private fun SetCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StepCard(
     step: WorkoutStep,
     exercise: Exercise?,
-    colors: Map<String, String>,
     onChange: (WorkoutStep) -> Unit,
     actions: List<MenuAction>,
     menuDescription: String,
@@ -429,14 +378,11 @@ private fun StepCard(
     ) {
         Column(modifier = Modifier.padding(start = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(exercise?.name ?: "(deleted exercise)", style = MaterialTheme.typography.titleSmall)
-                    if (exercise != null && exercise.tags.isNotEmpty()) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            exercise.tags.forEach { TagChip(it, colors) }
-                        }
-                    }
-                }
+                Text(
+                    exercise?.name ?: "(deleted exercise)",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f).padding(top = 8.dp),
+                )
                 OverflowMenu(menuDescription, actions)
             }
             Column(modifier = Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

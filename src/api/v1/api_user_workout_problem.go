@@ -20,12 +20,12 @@ func writeWorkoutProblem(w http.ResponseWriter, err error) {
 	case errors.Is(err, ErrExerciseEmptyName):
 		api.WriteValidationProblem(
 			w,
-			[]api.FieldProblem{{Pointer: "#/exercise/name", Detail: "Enter a name for the exercise."}},
+			[]api.FieldProblem{{Pointer: "#/name", Detail: "Enter a name for the exercise."}},
 		)
 	case errors.Is(err, ErrWorkoutEmptyName):
 		api.WriteValidationProblem(
 			w,
-			[]api.FieldProblem{{Pointer: "#/workout/name", Detail: "Enter a name for the workout."}},
+			[]api.FieldProblem{{Pointer: "#/name", Detail: "Enter a name for the workout."}},
 		)
 	case errors.Is(err, ErrWorkoutLogNoSteps):
 		api.WriteStatusProblem(

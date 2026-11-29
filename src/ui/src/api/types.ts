@@ -345,11 +345,6 @@ export type TblUserExercise = {
     note: string;
 };
 
-export type ExerciseWithTags = {
-    exercise: TblUserExercise;
-    tags: TblUserTag[];
-};
-
 export type TblUserWorkout = {
     id: number;
     user_id: number;
@@ -357,11 +352,6 @@ export type TblUserWorkout = {
     note: string;
     // JSON blob holding the workout's sets and steps.
     structure: string;
-};
-
-export type WorkoutWithTags = {
-    workout: TblUserWorkout;
-    tags: TblUserTag[];
 };
 
 export type TblUserWorkoutLog = {
@@ -418,8 +408,6 @@ export type NewWorkoutLogStep = {
     step: TblUserWorkoutStepLog;
     // In the order they happened. They set the step's actual_seconds and are not stored.
     segments: TimeSegment[];
-    // The backend creates one timespan per segment with these tags. Empty tags creates none.
-    tags: TblUserTag[];
 };
 
 export type NewWorkoutLog = {

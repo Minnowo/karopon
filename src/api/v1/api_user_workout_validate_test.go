@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func workoutWith(structure string) *database.WorkoutWithTags {
-	return &database.WorkoutWithTags{Workout: database.TblUserWorkout{Name: "Leg day", Structure: structure}}
+func workoutWith(structure string) *database.TblUserWorkout {
+	return &database.TblUserWorkout{Name: "Leg day", Structure: structure}
 }
 
 func TestValidateWorkoutNeedsASetWithAStep(t *testing.T) {

@@ -3,8 +3,6 @@ package cc.headpats.karopon.ui.workout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,7 +64,6 @@ import cc.headpats.karopon.ui.components.DecimalField
 import cc.headpats.karopon.ui.components.IntField
 import cc.headpats.karopon.ui.components.MenuAction
 import cc.headpats.karopon.ui.components.OverflowMenu
-import cc.headpats.karopon.ui.components.TagChip
 import cc.headpats.karopon.ui.components.errorText
 import cc.headpats.karopon.ui.components.formatDuration
 import kotlin.math.ceil
@@ -195,7 +192,6 @@ fun WorkoutRunnerScreen(baseUrl: String, onClose: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Running(vm: WorkoutViewModel, run: RunState, modifier: Modifier) {
     val now = vm.now
@@ -228,11 +224,6 @@ private fun Running(vm: WorkoutViewModel, run: RunState, modifier: Modifier) {
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
-        if (st.tags.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                st.tags.forEach { TagChip(it, vm.colorMap) }
-            }
-        }
 
         if (remaining != null) {
             Text(

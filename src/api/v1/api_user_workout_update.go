@@ -20,7 +20,7 @@ func (a *APIV1) updateUserWorkout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req database.WorkoutWithTags
+	var req database.TblUserWorkout
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 
@@ -30,7 +30,7 @@ func (a *APIV1) updateUserWorkout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.Workout.ID <= 0 {
+	if req.ID <= 0 {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
@@ -45,9 +45,9 @@ func (a *APIV1) updateUserWorkout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	req.Workout.UserID = user.ID
+	req.UserID = user.ID
 
-	err := a.Db.UpdateUserWorkout(r.Context(), &req.Workout, req.Tags)
+	err := a.Db.UpdateUserWorkout(r.Context(), &req)
 
 	if errors.Is(err, database.ErrUserDoesNotHaveThisID) {
 		api.WriteStatusProblem(w, http.StatusConflict, "This workout no longer exists. Reload the page and try again.")

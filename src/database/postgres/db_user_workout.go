@@ -7,105 +7,7 @@ import (
 	"github.com/vinovest/sqlx"
 )
 
-// userTagIDsTx returns the IDs of the given tags, creating any that don't exist.
-func (db *PGDatabase) userTagIDsTx(tx *sqlx.Tx, userID int, tags []database.TblUserTag) ([]int, error) {
-
-	ids := make([]int, 0, len(tags))
-	seen := make(map[int]bool, len(tags))
-
-	for _, t := range tags {
-
-		query := `INSERT INTO PON.USER_TAG (USER_ID, NAMESPACE, NAME) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`
-
-		if _, err := tx.Exec(query, userID, t.Namespace, t.Name); err != nil {
-			return nil, err
-		}
-
-		var id int
-
-		query = `SELECT ID FROM PON.USER_TAG WHERE USER_ID = $1 AND NAMESPACE = $2 AND NAME = $3`
-
-		if err := tx.Get(&id, query, userID, t.Namespace, t.Name); err != nil {
-			return nil, err
-		}
-
-		if !seen[id] {
-			seen[id] = true
-			ids = append(ids, id)
-		}
-	}
-
-	return ids, nil
-}
-
-// setLinkTagsTx replaces the tags in a tag link table, e.g. PON.USER_EXERCISE_TAG.
-func (db *PGDatabase) setLinkTagsTx(
-	tx *sqlx.Tx,
-	userID int,
-	table, ownerCol string,
-	ownerID int,
-	tags []database.TblUserTag,
-) error {
-
-	ids, err := db.userTagIDsTx(tx, userID, tags)
-
-	if err != nil {
-		return err
-	}
-
-	if _, err := tx.Exec(`DELETE FROM `+table+` WHERE `+ownerCol+` = $1`, ownerID); err != nil {
-		return err
-	}
-
-	for _, id := range ids {
-
-		if _, err := tx.Exec(`INSERT INTO `+table+` (`+ownerCol+`, TAG_ID) VALUES ($1, $2)`, ownerID, id); err != nil {
-			return err
-		}
-	}
-
-	return nil
-}
-
-// loadLinkTagsTx loads every tag in a tag link table for the user, keyed by owner ID.
-func (db *PGDatabase) loadLinkTagsTx(
-	tx *sqlx.Tx,
-	userID int,
-	table, ownerCol string,
-) (map[int][]database.TblUserTag, error) {
-
-	var rows []struct {
-		database.TblUserTag
-
-		OwnerID int `db:"owner_id"`
-	}
-
-	query := `
-		SELECT l.` + ownerCol + ` AS OWNER_ID, t.ID, t.USER_ID, t.NAMESPACE, t.NAME
-		FROM ` + table + ` l
-		JOIN PON.USER_TAG t ON t.ID = l.TAG_ID
-		WHERE t.USER_ID = $1
-		ORDER BY t.ID
-	`
-
-	if err := tx.Select(&rows, query, userID); err != nil {
-		return nil, err
-	}
-
-	out := make(map[int][]database.TblUserTag)
-
-	for _, r := range rows {
-		out[r.OwnerID] = append(out[r.OwnerID], r.TblUserTag)
-	}
-
-	return out, nil
-}
-
-func (db *PGDatabase) AddUserExercise(
-	ctx context.Context,
-	ex *database.TblUserExercise,
-	tags []database.TblUserTag,
-) (int, error) {
+func (db *PGDatabase) AddUserExercise(ctx context.Context, ex *database.TblUserExercise) (int, error) {
 
 	var exerciseID int
 
@@ -119,23 +21,15 @@ func (db *PGDatabase) AddUserExercise(
 
 		id, err := db.NamedInsertReturningIDTx(tx, query, ex)
 
-		if err != nil {
-			return err
-		}
-
 		exerciseID = id
 
-		return db.setLinkTagsTx(tx, ex.UserID, "PON.USER_EXERCISE_TAG", "EXERCISE_ID", id, tags)
+		return err
 	})
 
 	return exerciseID, err
 }
 
-func (db *PGDatabase) UpdateUserExercise(
-	ctx context.Context,
-	ex *database.TblUserExercise,
-	tags []database.TblUserTag,
-) error {
+func (db *PGDatabase) UpdateUserExercise(ctx context.Context, ex *database.TblUserExercise) error {
 
 	return db.WithTx(ctx, func(tx *sqlx.Tx) error {
 
@@ -153,11 +47,9 @@ func (db *PGDatabase) UpdateUserExercise(
 			WHERE USER_ID = :user_id AND ID = :id
 		`
 
-		if _, err := tx.NamedExec(query, ex); err != nil {
-			return err
-		}
+		_, err := tx.NamedExec(query, ex)
 
-		return db.setLinkTagsTx(tx, ex.UserID, "PON.USER_EXERCISE_TAG", "EXERCISE_ID", ex.ID, tags)
+		return err
 	})
 }
 
@@ -170,51 +62,27 @@ func (db *PGDatabase) DeleteUserExercise(ctx context.Context, userID int, exerci
 	return err
 }
 
-func (db *PGDatabase) LoadUserExercises(ctx context.Context, userID int, out *[]database.ExerciseWithTags) error {
+func (db *PGDatabase) LoadUserExercises(ctx context.Context, userID int, out *[]database.TblUserExercise) error {
 
-	return db.WithTxRead(ctx, func(tx *sqlx.Tx) error {
+	query := `
+		SELECT ID, USER_ID, NAME, NOTE
+		FROM PON.USER_EXERCISE
+		WHERE USER_ID = $1
+		ORDER BY NAME ASC
+	`
 
-		var rows []database.TblUserExercise
+	rows := []database.TblUserExercise{}
 
-		query := `
-			SELECT ID, USER_ID, NAME, NOTE
-			FROM PON.USER_EXERCISE
-			WHERE USER_ID = $1
-			ORDER BY NAME ASC
-		`
+	if err := db.SelectContext(ctx, &rows, query, userID); err != nil {
+		return err
+	}
 
-		if err := tx.Select(&rows, query, userID); err != nil {
-			return err
-		}
+	*out = rows
 
-		tags, err := db.loadLinkTagsTx(tx, userID, "PON.USER_EXERCISE_TAG", "EXERCISE_ID")
-
-		if err != nil {
-			return err
-		}
-
-		data := make([]database.ExerciseWithTags, len(rows))
-
-		for i, r := range rows {
-			data[i].Exercise = r
-			data[i].Tags = tags[r.ID]
-
-			if data[i].Tags == nil {
-				data[i].Tags = []database.TblUserTag{}
-			}
-		}
-
-		*out = data
-
-		return nil
-	})
+	return nil
 }
 
-func (db *PGDatabase) AddUserWorkout(
-	ctx context.Context,
-	w *database.TblUserWorkout,
-	tags []database.TblUserTag,
-) (int, error) {
+func (db *PGDatabase) AddUserWorkout(ctx context.Context, w *database.TblUserWorkout) (int, error) {
 
 	var workoutID int
 
@@ -228,23 +96,15 @@ func (db *PGDatabase) AddUserWorkout(
 
 		id, err := db.NamedInsertReturningIDTx(tx, query, w)
 
-		if err != nil {
-			return err
-		}
-
 		workoutID = id
 
-		return db.setLinkTagsTx(tx, w.UserID, "PON.USER_WORKOUT_TAG", "WORKOUT_ID", id, tags)
+		return err
 	})
 
 	return workoutID, err
 }
 
-func (db *PGDatabase) UpdateUserWorkout(
-	ctx context.Context,
-	w *database.TblUserWorkout,
-	tags []database.TblUserTag,
-) error {
+func (db *PGDatabase) UpdateUserWorkout(ctx context.Context, w *database.TblUserWorkout) error {
 
 	return db.WithTx(ctx, func(tx *sqlx.Tx) error {
 
@@ -262,11 +122,9 @@ func (db *PGDatabase) UpdateUserWorkout(
 			WHERE USER_ID = :user_id AND ID = :id
 		`
 
-		if _, err := tx.NamedExec(query, w); err != nil {
-			return err
-		}
+		_, err := tx.NamedExec(query, w)
 
-		return db.setLinkTagsTx(tx, w.UserID, "PON.USER_WORKOUT_TAG", "WORKOUT_ID", w.ID, tags)
+		return err
 	})
 }
 
@@ -279,44 +137,24 @@ func (db *PGDatabase) DeleteUserWorkout(ctx context.Context, userID int, workout
 	return err
 }
 
-func (db *PGDatabase) LoadUserWorkouts(ctx context.Context, userID int, out *[]database.WorkoutWithTags) error {
+func (db *PGDatabase) LoadUserWorkouts(ctx context.Context, userID int, out *[]database.TblUserWorkout) error {
 
-	return db.WithTxRead(ctx, func(tx *sqlx.Tx) error {
+	query := `
+		SELECT ID, USER_ID, NAME, NOTE, STRUCTURE
+		FROM PON.USER_WORKOUT
+		WHERE USER_ID = $1
+		ORDER BY NAME ASC
+	`
 
-		var rows []database.TblUserWorkout
+	rows := []database.TblUserWorkout{}
 
-		query := `
-			SELECT ID, USER_ID, NAME, NOTE, STRUCTURE
-			FROM PON.USER_WORKOUT
-			WHERE USER_ID = $1
-			ORDER BY NAME ASC
-		`
+	if err := db.SelectContext(ctx, &rows, query, userID); err != nil {
+		return err
+	}
 
-		if err := tx.Select(&rows, query, userID); err != nil {
-			return err
-		}
+	*out = rows
 
-		tags, err := db.loadLinkTagsTx(tx, userID, "PON.USER_WORKOUT_TAG", "WORKOUT_ID")
-
-		if err != nil {
-			return err
-		}
-
-		data := make([]database.WorkoutWithTags, len(rows))
-
-		for i, r := range rows {
-			data[i].Workout = r
-			data[i].Tags = tags[r.ID]
-
-			if data[i].Tags == nil {
-				data[i].Tags = []database.TblUserTag{}
-			}
-		}
-
-		*out = data
-
-		return nil
-	})
+	return nil
 }
 
 func (db *PGDatabase) AddUserWorkoutLog(ctx context.Context, log *database.NewWorkoutLog) (int, error) {
@@ -358,31 +196,6 @@ func (db *PGDatabase) AddUserWorkoutLog(ctx context.Context, log *database.NewWo
 
 		for _, s := range log.Steps {
 			if err := db.addWorkoutLogStepTx(tx, userID, id, s); err != nil {
-				return err
-			}
-		}
-
-		for _, ts := range database.GroupWorkoutTimespans(userID, log.Steps) {
-
-			query = `
-				INSERT INTO PON.USER_TIMESPAN (USER_ID, START_TIME, STOP_TIME, NOTE)
-				VALUES (:user_id, :start_time, :stop_time, :note)
-				RETURNING ID
-			`
-
-			tsID, err := db.NamedInsertReturningIDTx(tx, query, &ts.Timespan)
-
-			if err != nil {
-				return err
-			}
-
-			if err := db.SetUserTimespanTagsTx(tx, userID, tsID, ts.Tags); err != nil {
-				return err
-			}
-
-			query = `INSERT INTO PON.USER_WORKOUTLOG_TIMESPAN (WORKOUTLOG_ID, TIMESPAN_ID) VALUES ($1, $2)`
-
-			if _, err := tx.Exec(query, id, tsID); err != nil {
 				return err
 			}
 		}
@@ -573,23 +386,9 @@ func (db *PGDatabase) UpdateUserWorkoutLog(ctx context.Context, log *database.Wo
 
 func (db *PGDatabase) DeleteUserWorkoutLog(ctx context.Context, userID int, workoutlogID int) error {
 
-	return db.WithTx(ctx, func(tx *sqlx.Tx) error {
+	query := `DELETE FROM PON.USER_WORKOUTLOG WHERE USER_ID = $1 AND ID = $2`
 
-		query := `
-			DELETE FROM PON.USER_TIMESPAN
-			WHERE USER_ID = $1 AND ID IN (
-				SELECT TIMESPAN_ID FROM PON.USER_WORKOUTLOG_TIMESPAN WHERE WORKOUTLOG_ID = $2
-			)
-		`
+	_, err := db.ExecContext(ctx, query, userID, workoutlogID)
 
-		if _, err := tx.Exec(query, userID, workoutlogID); err != nil {
-			return err
-		}
-
-		query = `DELETE FROM PON.USER_WORKOUTLOG WHERE USER_ID = $1 AND ID = $2`
-
-		_, err := tx.Exec(query, userID, workoutlogID)
-
-		return err
-	})
+	return err
 }

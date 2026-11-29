@@ -1,8 +1,6 @@
-import {Dispatch, StateUpdater, useId, useMemo, useState} from 'preact/hooks';
+import {useId, useMemo, useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
-import {ExerciseWithTags, StepKind, StepKindValues, TblUserTag, WorkoutWithTags} from '../../api/types';
-import {TagInput} from '../../components/tag_input';
-import {TagChip} from '../../components/tag_chip';
+import {StepKind, StepKindValues, TblUserExercise, TblUserWorkout} from '../../api/types';
 import {NumberInput} from '../../components/number_input';
 import {FuzzySearch} from '../../components/select_list';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
@@ -24,15 +22,12 @@ import {
 } from './structure';
 
 type WorkoutBuilderPanelProps = {
-    namespaces: string[];
-    setNamespaces: Dispatch<StateUpdater<string[]>>;
-    tagColors: Map<string, string>;
-    exercises: ExerciseWithTags[];
+    exercises: TblUserExercise[];
     title: string;
     submitLabel: string;
-    initial?: WorkoutWithTags;
+    initial?: TblUserWorkout;
     // Saves; rejects with an ApiError when the server refuses it.
-    onSubmit: (w: WorkoutWithTags) => Promise<void>;
+    onSubmit: (w: TblUserWorkout) => Promise<void>;
     onCancel: () => void;
 };
 
@@ -80,12 +75,11 @@ const CUE_OPTIONS: Array<{key: BoolCue; label: string}> = [
 ];
 
 export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
-    const [name, setName] = useState<string>(p.initial?.workout.name ?? '');
-    const [note, setNote] = useState<string>(p.initial?.workout.note ?? '');
+    const [name, setName] = useState<string>(p.initial?.name ?? '');
+    const [note, setNote] = useState<string>(p.initial?.note ?? '');
     const soundsId = useId();
-    const [tags, setTags] = useState<TblUserTag[]>(p.initial?.tags ?? []);
     const [structure, setStructure] = useState<WorkoutStructure>(() =>
-        p.initial ? ParseStructure(p.initial.workout.structure) : {...EmptyStructure(), sets: [NewWorkoutSet()]}
+        p.initial ? ParseStructure(p.initial.structure) : {...EmptyStructure(), sets: [NewWorkoutSet()]}
     );
     const [queries, setQueries] = useState<string[]>([]);
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
@@ -93,7 +87,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
     const [saving, setSaving] = useState<boolean>(false);
     const nameId = `${useId()}-name`;
 
-    const exerciseMap = useMemo(() => new Map(p.exercises.map((e) => [e.exercise.id, e])), [p.exercises]);
+    const exerciseMap = useMemo(() => new Map(p.exercises.map((e) => [e.id, e])), [p.exercises]);
 
     const updateSets = (fn: (sets: WorkoutSet[]) => WorkoutSet[]) => setStructure((s) => ({...s, sets: fn(s.sets)}));
 
@@ -120,21 +114,18 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
         const trimmedName = name.trim();
 
         p.onSubmit({
-            workout: {
-                id: p.initial?.workout.id ?? 0,
-                user_id: 0,
-                name: trimmedName,
-                note,
-                structure: StringifyStructure(structure),
-            },
-            tags,
+            id: p.initial?.id ?? 0,
+            user_id: 0,
+            name: trimmedName,
+            note,
+            structure: StringifyStructure(structure),
         })
             .catch((e: unknown) => {
                 if (!(e instanceof ApiError)) {
                     setErrorMsg(e instanceof Error ? e : String(e));
                     return;
                 }
-                const fieldError = e.fieldErrors().get('#/workout/name');
+                const fieldError = e.fieldErrors().get('#/name');
                 setNameError(fieldError);
                 setErrorMsg(e);
                 if (fieldError !== undefined) {
@@ -203,15 +194,10 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
         return (
             <div key={stepIdx} className="surface-3 flex flex-col gap-2">
                 <div className="flex items-start gap-2">
-                    <div className="flex-1 min-w-0 flex flex-wrap items-center gap-2">
-                        <h4>{ex ? ex.exercise.name : '(deleted exercise)'}</h4>
-                        {ex?.tags.map((t) => (
-                            <TagChip key={`${t.namespace}:${t.name}`} tag={t} color={p.tagColors.get(t.namespace)} />
-                        ))}
-                    </div>
+                    <h3 className="flex-1 min-w-0 word-break-word">{ex ? ex.name : '(deleted exercise)'}</h3>
                     <button
                         className="btn-outlined-error"
-                        aria-label={ex ? `Remove ${ex.exercise.name}` : 'Remove step'}
+                        aria-label={ex ? `Remove ${ex.name}` : 'Remove step'}
                         onClick={() => updateSet(setIdx, (b) => ({...b, steps: b.steps.filter((_, j) => j !== stepIdx)}))}
                     >
                         X
@@ -235,7 +221,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
 
                 <div className="flex justify-end gap-2">
                     <button
-                        aria-label={ex ? `Duplicate ${ex.exercise.name}` : 'Duplicate step'}
+                        aria-label={ex ? `Duplicate ${ex.name}` : 'Duplicate step'}
                         onClick={() =>
                             updateSet(setIdx, (b) => ({
                                 ...b,
@@ -285,40 +271,32 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         X
                     </button>
                 </div>
-                <label className="flex flex-col gap-1">
-                    Rounds
-                    <NumberInput
-                        className="self-start"
-                        min={1}
-                        precision={0}
-                        value={b.rounds}
-                        onValueChange={(v) => updateSet(setIdx, (x) => ({...x, rounds: v}))}
-                    />
-                </label>
-                <label className="flex flex-col gap-1">
-                    Time between rounds (seconds)
-                    <NumberInput
-                        className="self-start"
-                        min={0}
-                        precision={0}
-                        value={b.betweenRoundsSeconds}
-                        disabled={b.rounds < 2}
-                        onValueChange={(v) => updateSet(setIdx, (x) => ({...x, betweenRoundsSeconds: v}))}
-                    />
-                </label>
+                <div className="flex items-end gap-2">
+                    <label className="flex flex-col gap-1">
+                        Rounds
+                        <NumberInput
+                            className="self-start"
+                            min={1}
+                            precision={0}
+                            value={b.rounds}
+                            onValueChange={(v) => updateSet(setIdx, (x) => ({...x, rounds: v}))}
+                        />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                        Time between rounds
+                        <NumberInput
+                            className="self-start"
+                            min={0}
+                            precision={0}
+                            ariaLabel="Time between rounds"
+                            label="Seconds"
+                            value={b.betweenRoundsSeconds}
+                            disabled={b.rounds < 2}
+                            onValueChange={(v) => updateSet(setIdx, (x) => ({...x, betweenRoundsSeconds: v}))}
+                        />
+                    </label>
+                </div>
             </div>
-
-            <TagInput
-                label="Set Tags"
-                ariaLabel={`Set Tags (set ${setIdx + 1})`}
-                namespaces={p.namespaces}
-                setNamespaces={p.setNamespaces}
-                thisTags={b.tags}
-                onChange={(t) => updateSet(setIdx, (x) => ({...x, tags: t}))}
-                tagColors={p.tagColors}
-                placeholder="Set tags (optional)"
-                skipTab
-            />
 
             {b.steps.length > 0 && (
                 <div className="flex flex-col gap-2">
@@ -326,14 +304,14 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 </div>
             )}
 
-            <FuzzySearch<ExerciseWithTags>
+            <FuzzySearch<TblUserExercise>
                 label="Add Exercise"
                 ariaLabel={`Add Exercise (set ${setIdx + 1})`}
                 query={queries[setIdx] ?? ''}
                 onQueryChange={(q) => setQuery(setIdx, q)}
                 data={p.exercises}
-                dataDisplayStr={(e) => e.exercise.name}
-                dataSearchStr={(e) => e.exercise.name}
+                dataDisplayStr={(e) => e.name}
+                dataSearchStr={(e) => e.name}
                 className="w-full"
                 placeholder="Search exercises"
                 noResultsText="No matching exercise"
@@ -341,7 +319,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                     if (!e) {
                         return;
                     }
-                    updateSet(setIdx, (x) => ({...x, steps: [...x.steps, NewWorkoutStep(e.exercise.id)]}));
+                    updateSet(setIdx, (x) => ({...x, steps: [...x.steps, NewWorkoutStep(e.id)]}));
                     setQuery(setIdx, '');
                 }}
             />
@@ -382,36 +360,11 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         Rest is just an exercise. Use the built-in Rest exercise, or make your own, and add it as a timed step
                         wherever you want a break.
                     </p>
-                    <h4>Tags and time tracking</h4>
-                    <ul className="list-disc list-inside space-y-1">
-                        <li>The workout, each set, and each exercise can have tags.</li>
-                        <li>
-                            When a timed step finishes, it is recorded as time with all three levels of tags, but only if the
-                            exercise itself has a tag.
-                        </li>
-                        <li>Reps, weighted, and distance steps are never recorded as time.</li>
-                    </ul>
-                    <p>Chain the tags so they describe the activity. For example:</p>
-                    <ul className="list-disc list-inside ml-4">
-                        <li>
-                            Workout tagged <code>workout:leg_workout_1</code>
-                        </li>
-                        <li>
-                            Set tagged <code>leg_workout_1:cardio</code>
-                        </li>
-                        <li>
-                            Exercise tagged <code>cardio:jumping_jack</code>
-                        </li>
-                    </ul>
-                    <p>
-                        Each jumping jack step is recorded as{' '}
-                        <code>workout:leg_workout_1 leg_workout_1:cardio cardio:jumping_jack</code>.
-                    </p>
                     <h4>Example: a tabata</h4>
                     <ol className="list-decimal list-inside space-y-1">
-                        <li>Create an exercise, e.g. Jumping Jacks tagged cardio:jumping_jack.</li>
+                        <li>Create an exercise, e.g. Jumping Jacks.</li>
                         <li>Make sure the Rest exercise exists.</li>
-                        <li>Name the workout and tag it, e.g. workout:tabata.</li>
+                        <li>Name the workout, e.g. Tabata.</li>
                         <li>In the first set, change rounds to 8.</li>
                         <li>Add Jumping Jacks as a timed step of 20 seconds, then Rest as a timed step of 10 seconds.</li>
                         <li>Save. The workout runs 8 x (20s work, 10s rest) = 4 minutes.</li>
@@ -436,17 +389,6 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                     aria-describedby={nameError !== undefined ? `${nameId}-error` : undefined}
                 />
                 <FieldError id={`${nameId}-error`} message={nameError} />
-
-                <TagInput
-                    label="Workout Tags"
-                    namespaces={p.namespaces}
-                    setNamespaces={p.setNamespaces}
-                    thisTags={tags}
-                    onChange={setTags}
-                    tagColors={p.tagColors}
-                    placeholder="Workout tags (optional)"
-                    skipTab
-                />
 
                 <label className="flex flex-col gap-1">
                     Note

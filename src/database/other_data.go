@@ -174,16 +174,6 @@ func ValueToString(val any) string {
 	}
 }
 
-type ExerciseWithTags struct {
-	Exercise TblUserExercise `json:"exercise"`
-	Tags     []TblUserTag    `json:"tags"`
-}
-
-type WorkoutWithTags struct {
-	Workout TblUserWorkout `json:"workout"`
-	Tags    []TblUserTag   `json:"tags"`
-}
-
 type TimeSegment struct {
 	StartTime TimeMillis `json:"start_time"`
 	StopTime  TimeMillis `json:"stop_time"`
@@ -196,11 +186,9 @@ type WorkoutLogWithSteps struct {
 
 // NewWorkoutLogStep is a step to save with its start/stop segments, in the order they happened.
 // The segments set the step's ActualSeconds and are not stored.
-// Steps with the same Tags share one timespan, see GroupWorkoutTimespans.
 type NewWorkoutLogStep struct {
 	Step     TblUserWorkoutStepLog `json:"step"`
 	Segments []TimeSegment         `json:"segments"`
-	Tags     []TblUserTag          `json:"tags"`
 }
 
 type NewWorkoutLog struct {

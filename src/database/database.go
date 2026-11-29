@@ -352,44 +352,43 @@ type DB interface {
 	/// User Exercise
 	///
 
-	// AddUserExercise adds a new exercise with the given tags and returns its ID.
-	// Tags that don't exist are created. Does not edit the given struct.
-	AddUserExercise(ctx context.Context, ex *TblUserExercise, tags []TblUserTag) (int, error)
+	// AddUserExercise adds a new exercise and returns its ID. Does not edit the given struct.
+	AddUserExercise(ctx context.Context, ex *TblUserExercise) (int, error)
 
-	// UpdateUserExercise updates the exercise and replaces its tags. Does not edit the given struct.
-	UpdateUserExercise(ctx context.Context, ex *TblUserExercise, tags []TblUserTag) error
+	// UpdateUserExercise updates the exercise's name and note. Does not edit the given struct.
+	// Returns ErrUserDoesNotHaveThisID if the user has no exercise with that ID.
+	UpdateUserExercise(ctx context.Context, ex *TblUserExercise) error
 
 	// DeleteUserExercise deletes an exercise by its ID, scoped to the owning user.
 	// Workout log steps using it keep their snapshot with a null exercise ID.
 	DeleteUserExercise(ctx context.Context, userID int, exerciseID int) error
 
-	// LoadUserExercises loads all of the user's exercises with their tags, ordered by name.
-	LoadUserExercises(ctx context.Context, userID int, out *[]ExerciseWithTags) error
+	// LoadUserExercises loads all of the user's exercises, ordered by name.
+	LoadUserExercises(ctx context.Context, userID int, out *[]TblUserExercise) error
 
 	///
 	/// User Workout
 	///
 
-	// AddUserWorkout adds a new workout with the given tags and returns its ID.
-	// Tags that don't exist are created. Does not edit the given struct.
-	AddUserWorkout(ctx context.Context, w *TblUserWorkout, tags []TblUserTag) (int, error)
+	// AddUserWorkout adds a new workout and returns its ID. Does not edit the given struct.
+	AddUserWorkout(ctx context.Context, w *TblUserWorkout) (int, error)
 
-	// UpdateUserWorkout updates the workout and replaces its tags. Does not edit the given struct.
-	UpdateUserWorkout(ctx context.Context, w *TblUserWorkout, tags []TblUserTag) error
+	// UpdateUserWorkout updates the workout's name, note and structure. Does not edit the given struct.
+	// Returns ErrUserDoesNotHaveThisID if the user has no workout with that ID.
+	UpdateUserWorkout(ctx context.Context, w *TblUserWorkout) error
 
 	// DeleteUserWorkout deletes a workout by its ID, scoped to the owning user.
 	// Workout logs of it are kept with a null workout ID.
 	DeleteUserWorkout(ctx context.Context, userID int, workoutID int) error
 
-	// LoadUserWorkouts loads all of the user's workouts with their tags, ordered by name.
-	LoadUserWorkouts(ctx context.Context, userID int, out *[]WorkoutWithTags) error
+	// LoadUserWorkouts loads all of the user's workouts, ordered by name.
+	LoadUserWorkouts(ctx context.Context, userID int, out *[]TblUserWorkout) error
 
 	///
 	/// User Workout Log
 	///
 
 	// AddUserWorkoutLog adds a workout log and its steps in one transaction, and returns the log ID.
-	// For each step with tags, one timespan per segment is created with those tags and linked to the log.
 	// All rows are saved with the log's UserID. Does not edit the given struct.
 	AddUserWorkoutLog(ctx context.Context, log *NewWorkoutLog) (int, error)
 
@@ -406,7 +405,7 @@ type DB interface {
 	// log does not belong to the log's UserID.
 	UpdateUserWorkoutLog(ctx context.Context, log *WorkoutLogWithSteps) error
 
-	// DeleteUserWorkoutLog deletes a workout log, its steps, and the timespans it created.
+	// DeleteUserWorkoutLog deletes a workout log and its steps.
 	DeleteUserWorkoutLog(ctx context.Context, userID int, workoutlogID int) error
 
 	///

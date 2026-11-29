@@ -19,8 +19,6 @@ data class RunStep(
     val round: Int,
     val rounds: Int,
     val step: Int,
-    // Tags for the timespan, empty when the step shouldn't make one.
-    val tags: List<Tag>,
     val target: WorkoutStep,
     // A wait before a set or round, not part of the workout and not logged. Before a set, round is -1.
     val between: Boolean,
@@ -91,7 +89,6 @@ fun startRun(workout: Workout, exercises: List<Exercise>, now: Long): RunState? 
         round = round,
         rounds = set.rounds,
         step = -1,
-        tags = emptyList(),
         target = WorkoutStep(exerciseId = 0, seconds = seconds),
         between = true,
     )
@@ -104,7 +101,6 @@ fun startRun(workout: Workout, exercises: List<Exercise>, now: Long): RunState? 
             }
             set.steps.forEachIndexed { stepIdx, st ->
                 val ex = byId[st.exerciseId] ?: return@forEachIndexed
-                val recordTime = st.kind == StepKind.TIMED && ex.tags.isNotEmpty()
                 steps += RunStep(
                     exerciseId = ex.id,
                     name = ex.name,
@@ -114,7 +110,6 @@ fun startRun(workout: Workout, exercises: List<Exercise>, now: Long): RunState? 
                     round = round,
                     rounds = set.rounds,
                     step = stepIdx,
-                    tags = if (recordTime) stepTags(workout.tags, set.tags, ex.tags) else emptyList(),
                     target = st,
                     between = false,
                 )
@@ -298,7 +293,6 @@ fun buildWorkoutLog(s: RunState, note: String): Pair<WorkoutLog, List<NewWorkout
                 actualSeconds = (p.millis / 1000.0).roundToInt(),
             ),
             segments = p.segments,
-            tags = if (p.segments.isNotEmpty()) st.tags else emptyList(),
         )
     }
     return log to steps

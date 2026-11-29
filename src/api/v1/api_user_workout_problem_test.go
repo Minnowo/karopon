@@ -19,8 +19,8 @@ func TestWriteWorkoutProblem(t *testing.T) {
 		status  int
 		pointer string
 	}{
-		{ErrExerciseEmptyName, http.StatusUnprocessableEntity, "#/exercise/name"},
-		{ErrWorkoutEmptyName, http.StatusUnprocessableEntity, "#/workout/name"},
+		{ErrExerciseEmptyName, http.StatusUnprocessableEntity, "#/name"},
+		{ErrWorkoutEmptyName, http.StatusUnprocessableEntity, "#/name"},
 		{ErrWorkoutLogNoSteps, http.StatusUnprocessableEntity, ""},
 		{ErrWorkoutStructureTooLarge, http.StatusUnprocessableEntity, ""},
 		{ErrWorkoutStructureInvalidJSON, http.StatusBadRequest, ""},
