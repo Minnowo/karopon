@@ -210,8 +210,9 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
                     ref={listRef}
                     id={listboxId}
                     role="listbox"
-                    class="fixed z-50 overflow-auto rounded-sm shadow-lg smooth-scroll"
+                    class="fixed z-50 overflow-y-auto overflow-x-hidden rounded-sm shadow-lg"
                     style={listStyle}
+                    onMouseDown={(e) => e.preventDefault()}
                 >
                     {matches && matches.length > 0 ? (
                         matches.map((item, i) => {
@@ -223,7 +224,7 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
                                     role="option"
                                     aria-selected={selectedIndex === i}
                                     key={key}
-                                    class={`${selectedIndex === i ? 'bg-c-surface-container-5' : 'bg-c-surface-container-3'}  p-2 hover:bg-c-surface-container-5 cursor-pointer`}
+                                    class={`${selectedIndex === i ? 'bg-c-surface-container-5' : 'bg-c-surface-container-3'}  p-2 hover:bg-c-surface-container-5 cursor-pointer word-break-word`}
                                     onClick={() => doSelect(item)}
                                 >
                                     {key}

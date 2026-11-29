@@ -302,8 +302,9 @@ export function TagInput({
                         ref={listRef}
                         id={listboxId}
                         role="listbox"
-                        class="fixed z-50 overflow-auto rounded-sm shadow-lg smooth-scroll wsnw"
+                        class="fixed z-50 overflow-y-auto overflow-x-hidden rounded-sm shadow-lg"
                         style={listStyle}
+                        onMouseDown={(e) => e.preventDefault()}
                     >
                         {showCreateButton && (
                             <li
@@ -311,7 +312,7 @@ export function TagInput({
                                 id={optionId(0)}
                                 role="option"
                                 aria-selected={selectedIndex === 0}
-                                class={`${selectedIndex === 0 ? 'bg-c-surface-container-5' : 'bg-c-surface-container-3'} p-2 hover:bg-c-surface-container-5 cursor-pointer`}
+                                class={`${selectedIndex === 0 ? 'bg-c-surface-container-5' : 'bg-c-surface-container-3'} p-2 hover:bg-c-surface-container-5 cursor-pointer word-break-word`}
                                 onClick={() => {
                                     createButtonClick();
                                     inputRef.current?.focus();
@@ -336,7 +337,7 @@ export function TagInput({
                                         role="option"
                                         aria-selected={isSelected}
                                         key={tagStr}
-                                        class={`${color} p-2 hover:bg-c-surface-container-5 cursor-pointer`}
+                                        class={`${color} p-2 hover:bg-c-surface-container-5 cursor-pointer word-break-word`}
                                         onClick={() => {
                                             TryAddTag(tagStr);
                                             inputRef.current?.focus();
