@@ -7,7 +7,13 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func CreateSampleData(ctx context.Context, db DB, username string) error {
+// CreateSampleData adds sample foods and days of sample logs for the user, ending today.
+// The same seed and days make the same data.
+func CreateSampleData(ctx context.Context, db DB, username string, seed uint64, days int) error {
+
+	if days < 1 || days > MaxSampleDays {
+		return errors.Errorf("days must be from 1 to %d, got %d", MaxSampleDays, days)
+	}
 
 	var user TblUser
 	user.Name = username
@@ -501,11 +507,14 @@ func CreateSampleData(ctx context.Context, db DB, username string) error {
 	for i := range foods {
 		foods[i].Scale()
 	}
-	err := db.AddUserFoods(context.Background(), foods)
-
-	if err != nil {
+	if err := db.AddUserFoods(ctx, foods); err != nil {
 		return err
 	}
 
-	return err
+	byName := map[string]TblUserFood{food1.Name: food1}
+	for _, f := range foods {
+		byName[f.Name] = f
+	}
+
+	return createSampleLogs(ctx, db, &user, byName, seed, days)
 }

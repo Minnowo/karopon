@@ -134,7 +134,7 @@ dev-db: $(DEV_DB)
 $(DEV_DB):
 	mkdir -p $(DEV_DIR)
 	$(GO) run $(SITE_SRC) db create-user $(DEV_DB_FLAGS) -u $(DEV_USER) -p $(DEV_USER)
-	$(GO) run $(SITE_SRC) db create-sample-data $(DEV_DB_FLAGS) -u $(DEV_USER)
+	$(GO) run $(SITE_SRC) db create-sample-data $(DEV_DB_FLAGS) -u $(DEV_USER) --days 2000
 
 .PHONY: dev-api
 dev-api: generate dev-db

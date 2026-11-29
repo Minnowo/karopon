@@ -13,6 +13,8 @@ func CmdCreateSampleData(ctx context.Context, c *cli.Command) error {
 	dbconn := c.Value("database-conn").(string)
 	vendorStr := c.Value("database-vendor").(string)
 	username := c.Value("username").(string)
+	seed := c.Uint64("rand")
+	days := c.Int("days")
 
 	conn, err := connection.ConnectStr(context.Background(), vendorStr, dbconn)
 
@@ -24,7 +26,7 @@ func CmdCreateSampleData(ctx context.Context, c *cli.Command) error {
 		return err
 	}
 
-	if err := database.CreateSampleData(ctx, conn, username); err != nil {
+	if err := database.CreateSampleData(ctx, conn, username, seed, days); err != nil {
 		return err
 	}
 

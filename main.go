@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"karopon/src/cmd"
+	"karopon/src/database"
 	"os"
 
 	"github.com/joho/godotenv"
@@ -49,6 +50,18 @@ func main() {
 								Name:     "username",
 								Aliases:  []string{"u"},
 								Usage:    "The username",
+								Required: false,
+							},
+							&cli.Uint64Flag{
+								Name:     "rand",
+								Usage:    "The random seed; the same seed makes the same data",
+								Value:    database.DefaultSampleSeed,
+								Required: false,
+							},
+							&cli.IntFlag{
+								Name:     "days",
+								Usage:    "How many days of logs to make, ending today",
+								Value:    database.DefaultSampleDays,
 								Required: false,
 							},
 						},
