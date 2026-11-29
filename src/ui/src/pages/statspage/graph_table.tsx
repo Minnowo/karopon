@@ -1,6 +1,7 @@
-import {GraphStyleKeys, NoInformationMessage} from './common';
+import {NoInformationMessage} from './common';
 import {FormatXLabel, BaseGraphProps, CommonUnit} from './graph';
 import {GroupBy} from '../../api/types_stats';
+import {GraphStyleSelect} from './graph_style_select';
 
 const SUM_ROW_KEY = '${SUM}';
 const SUM_ROW_LABEL = 'Sum';
@@ -69,19 +70,7 @@ export function TableGraph2({
                         ))}
                     </select>
                 </div>
-                {onGraphStyleChange && (
-                    <div className="flex gap-2 mb-4">
-                        {GraphStyleKeys.map((s) => (
-                            <button
-                                key={s}
-                                className={graphStyle === s ? 'btn-primary' : 'btn-outlined'}
-                                onClick={() => onGraphStyleChange(s)}
-                            >
-                                {s.toUpperCase()}
-                            </button>
-                        ))}
-                    </div>
-                )}
+                {onGraphStyleChange && <GraphStyleSelect graphStyle={graphStyle} onGraphStyleChange={onGraphStyleChange} />}
             </div>
 
             {data.rows.length === 0 ? (
@@ -172,7 +161,10 @@ export function TableGraph2({
                                         )
                                     }
                                 >
-                                    <div className="min-w-4 w-4 min-h-4 h-4 rounded-sm" style={{backgroundColor: data.colors[i]}} />
+                                    <div
+                                        className="min-w-4 w-4 min-h-4 h-4 rounded-sm"
+                                        style={{backgroundColor: data.colors[i]}}
+                                    />
                                     <span className="word-break-word">{k}</span>
                                 </div>
                             );

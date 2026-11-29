@@ -1,6 +1,7 @@
 import {useMemo, useState} from 'preact/hooks';
-import {GraphStyleKeys, NoInformationMessage} from './common';
+import {NoInformationMessage} from './common';
 import {BaseGraphProps, FormatWithUnit} from './graph';
+import {GraphStyleSelect} from './graph_style_select';
 
 type Point2D = {
     x: number;
@@ -85,19 +86,7 @@ export const PieChart = ({
                             ))}
                     </select>
                 </div>
-                {onGraphStyleChange && (
-                    <div className="flex gap-2 mb-4">
-                        {GraphStyleKeys.map((s) => (
-                            <button
-                                key={s}
-                                className={graphStyle === s ? 'btn-primary' : 'btn-outlined'}
-                                onClick={() => onGraphStyleChange(s)}
-                            >
-                                {s.toUpperCase()}
-                            </button>
-                        ))}
-                    </div>
-                )}
+                {onGraphStyleChange && <GraphStyleSelect graphStyle={graphStyle} onGraphStyleChange={onGraphStyleChange} />}
             </div>
 
             {total === 0 ? (
@@ -132,8 +121,8 @@ export const PieChart = ({
                     <div className="flex gap-4 mt-4 flex-wrap">
                         {slices.map((slice, i) => (
                             <div key={i} className="flex items-center gap-1">
-                                <div style={{backgroundColor: slice.color}} className="w-4 h-4 rounded-full" />
-                                <span className="text-sm">
+                                <div style={{backgroundColor: slice.color}} className="min-w-4 w-4 min-h-4 h-4 rounded-full" />
+                                <span className="text-sm word-break-word">
                                     {slice.label} {((slice.value / total) * 100).toFixed(1)}
                                     {'% '}{' '}
                                     {FormatWithUnit(formatValue?.(slice.value) ?? slice.value.toFixed(precision), slice.unit)}

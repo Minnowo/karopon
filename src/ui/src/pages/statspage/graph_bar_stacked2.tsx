@@ -9,10 +9,11 @@ import {
     CommonUnit,
     FormatWithUnit,
 } from './graph';
-import {GraphStyleKeys, NoInformationMessage} from './common';
+import {NoInformationMessage} from './common';
 import {useDebouncedCallback} from '../../hooks/useDebounce';
 import {GroupBy} from '../../api/types_stats';
 import {GraphSrTable} from './graph_sr_table';
+import {GraphStyleSelect} from './graph_style_select';
 
 const CHART_HEIGHT = 300;
 const PAD = 40;
@@ -192,19 +193,7 @@ export function StackedBarGraph2({
                         ))}
                     </select>
                 </div>
-                {onGraphStyleChange && (
-                    <div className="flex gap-2 mb-4">
-                        {GraphStyleKeys.map((s) => (
-                            <button
-                                key={s}
-                                className={graphStyle === s ? 'btn-primary' : 'btn-outlined'}
-                                onClick={() => onGraphStyleChange(s)}
-                            >
-                                {s.toUpperCase()}
-                            </button>
-                        ))}
-                    </div>
-                )}
+                {onGraphStyleChange && <GraphStyleSelect graphStyle={graphStyle} onGraphStyleChange={onGraphStyleChange} />}
             </div>
 
             {data.rows.length === 0 ? (
@@ -369,8 +358,11 @@ export function StackedBarGraph2({
                                         )
                                     }
                                 >
-                                    <div className="w-4 h-4 rounded-sm" style={{backgroundColor: data.colors[i]}} />
-                                    <span>{k}</span>
+                                    <div
+                                        className="min-w-4 w-4 min-h-4 h-4 rounded-sm"
+                                        style={{backgroundColor: data.colors[i]}}
+                                    />
+                                    <span className="word-break-word">{k}</span>
                                 </div>
                             );
                         })}

@@ -1,6 +1,6 @@
 import {useLayoutEffect, useMemo, useRef, useState} from 'preact/hooks';
 import {useDebouncedCallback} from '../../hooks/useDebounce';
-import {GraphStyleKeys, NoInformationMessage} from './common';
+import {NoInformationMessage} from './common';
 import {
     FormatXLabel,
     BaseGraphProps,
@@ -12,6 +12,7 @@ import {
 } from './graph';
 import {GroupBy} from '../../api/types_stats';
 import {GraphSrTable} from './graph_sr_table';
+import {GraphStyleSelect} from './graph_style_select';
 
 export function LineSingleGraph2({
     data,
@@ -137,19 +138,7 @@ export function LineSingleGraph2({
                         ))}
                     </select>
                 </div>
-                {onGraphStyleChange && (
-                    <div className="flex gap-2 mb-4">
-                        {GraphStyleKeys.map((s) => (
-                            <button
-                                key={s}
-                                className={graphStyle === s ? 'btn-primary' : 'btn-outlined'}
-                                onClick={() => onGraphStyleChange(s)}
-                            >
-                                {s.toUpperCase()}
-                            </button>
-                        ))}
-                    </div>
-                )}
+                {onGraphStyleChange && <GraphStyleSelect graphStyle={graphStyle} onGraphStyleChange={onGraphStyleChange} />}
             </div>
             {data.rows.length === 0 ? (
                 <div className="p-4 text-center text-c-primary">{NoInformationMessage}</div>
