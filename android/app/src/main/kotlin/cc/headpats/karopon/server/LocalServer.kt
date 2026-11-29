@@ -14,8 +14,13 @@ const val LOCAL_SERVER_URL = "http://127.0.0.1:$LOCAL_SERVER_PORT/"
  */
 object LocalServer {
 
-    private class Run {
+    private class Run(onReady: (() -> Unit)?) {
         @Volatile var alive = true
+
+        // Set while the Go server is up, so a later start() can report it at once.
+        @Volatile var ready = false
+
+        @Volatile var onReady: (() -> Unit)? = onReady
     }
 
     private val executor = Executors.newSingleThreadExecutor()
@@ -26,16 +31,28 @@ object LocalServer {
     // Only touched on the executor thread.
     private var current: Run? = null
 
-    /** onReady is called on a background thread each time the server comes up. */
-    fun start(dataDir: String, port: Int, sessionSecret: String, onReady: () -> Unit) {
+    /**
+     * onReady is called on a background thread each time the server comes up, and right away if
+     * it is already up (a recreated activity needs it to load the page). The newest non-null
+     * onReady replaces the previous one; null keeps it.
+     */
+    fun start(dataDir: String, port: Int, sessionSecret: String, onReady: (() -> Unit)?) {
         executor.execute {
-            if (current != null) {
+            val running = current
+            if (running != null) {
+                if (onReady != null) {
+                    running.onReady = onReady
+                    // May also be called by serve() if the server came up just now; a repeat is harmless.
+                    if (running.ready) {
+                        onReady()
+                    }
+                }
                 return@execute
             }
 
-            val run = Run()
+            val run = Run(onReady)
             current = run
-            Thread { serve(run, dataDir, port, sessionSecret, onReady) }.start()
+            Thread { serve(run, dataDir, port, sessionSecret) }.start()
         }
     }
 
@@ -51,7 +68,7 @@ object LocalServer {
         }
     }
 
-    private fun serve(run: Run, dataDir: String, port: Int, sessionSecret: String, onReady: () -> Unit) {
+    private fun serve(run: Run, dataDir: String, port: Int, sessionSecret: String) {
         while (true) {
             val code = synchronized(nativeLock) {
                 if (!run.alive) {
@@ -70,8 +87,10 @@ object LocalServer {
                 return
             }
 
-            onReady()
+            run.ready = true
+            run.onReady?.invoke()
             GoServer.nativeWaitStopped()
+            run.ready = false
 
             if (run.alive) {
                 Log.w(TAG, "go server stopped unexpectedly, restarting")

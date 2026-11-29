@@ -65,7 +65,7 @@ object ReminderSkip {
         val api = when (settings.serverMode) {
             ServerMode.LOCAL -> {
                 // A no-op when the app already started it.
-                LocalServer.start(context.filesDir.absolutePath, LOCAL_SERVER_PORT, sessionSecret(context)) {}
+                LocalServer.start(context.filesDir.absolutePath, LOCAL_SERVER_PORT, sessionSecret(context), null)
                 ApiClient(LOCAL_SERVER_URL)
             }
 
