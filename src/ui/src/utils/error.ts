@@ -1,7 +1,7 @@
 import {ApiError} from '../api/api';
 
 // NoServerMessage is shown for an API error that came without a message, e.g. a proxy's error page.
-export const NoServerMessage = 'The server could not finish this. Try again.';
+export const NoServerMessage = 'The server returned an unexpected error. Try again.';
 
 // PageErrorMessage returns the message to show for e on a page that has no
 // fields to put field errors on: the field messages themselves when there are
