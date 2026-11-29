@@ -74,7 +74,7 @@ export function Tabs({label, tabs, selected, children}: TabsProps) {
 
     return (
         <div className="flex flex-col gap-4">
-            <div role="tablist" aria-label={label} className="flex border-b border-c-outline-variant" onKeyDown={onKeyDown}>
+            <div role="tablist" aria-label={label} className="flex overflow-x-scroll border-b border-c-outline-variant" onKeyDown={onKeyDown}>
                 {tabs.map((t, i) => (
                     <button
                         key={t.href}
