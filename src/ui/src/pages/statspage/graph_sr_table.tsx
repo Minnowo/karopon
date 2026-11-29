@@ -15,28 +15,30 @@ type GraphSrTableProps = {
 // Render it next to the chart and mark the <svg> aria-hidden.
 export function GraphSrTable({caption, data, cols, groupBy, fmt}: GraphSrTableProps) {
     return (
-        <table className="sr-only">
-            <caption>{caption}</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    {cols.map((k) => (
-                        <th key={k} scope="col">
-                            {data.labels[k]}
-                        </th>
-                    ))}
-                </tr>
-            </thead>
-            <tbody>
-                {data.rows.map((row) => (
-                    <tr key={row.x}>
-                        <th scope="row">{FormatXLabel(row.x, groupBy)}</th>
+        <div className="sr-only">
+            <table>
+                <caption>{caption}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
                         {cols.map((k) => (
-                            <td key={k}>{FormatWithUnit(fmt(row.y[k] ?? 0), data.units?.[k] ?? '')}</td>
+                            <th key={k} scope="col">
+                                {data.labels[k]}
+                            </th>
                         ))}
                     </tr>
-                ))}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {data.rows.map((row) => (
+                        <tr key={row.x}>
+                            <th scope="row">{FormatXLabel(row.x, groupBy)}</th>
+                            {cols.map((k) => (
+                                <td key={k}>{FormatWithUnit(fmt(row.y[k] ?? 0), data.units?.[k] ?? '')}</td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
     );
 }
