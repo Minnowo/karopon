@@ -21,8 +21,13 @@ const SETTINGS_NUMBERS = [
 ] as const;
 type SettingsNumber = (typeof SETTINGS_NUMBERS)[number];
 
+const LEAVE_UNSAVED = 'Leave without saving your settings changes?';
+
+// The settings are always editable. Once a value differs from the saved one, a
+// bar with Discard and Save stays in view above the bottom nav. The
+// password has its own section and button, so it is never saved by accident
+// along with other changes (or the other way round).
 export function SettingsPage(state: BaseState) {
-    const [isEditing, setIsEditing] = useState<boolean>(false);
     const [newPassword, setNewPassword] = useState<string>('');
     const [confirmPassword, setConfirmPassword] = useState<string>('');
     const userRef = useRef({...state.user});
@@ -41,20 +46,27 @@ export function SettingsPage(state: BaseState) {
     const [fieldErrors, setFieldErrors] = useState<Map<string, string>>(new Map());
     const [saving, setSaving] = useState<boolean>(false);
 
+    const [passwordErrorMsg, setPasswordErrorMsg] = useState<ErrorDivMsg | null>(null);
+    const [passwordSaving, setPasswordSaving] = useState<boolean>(false);
+    const [passwordChanged, setPasswordChanged] = useState<boolean>(false);
+
     // Field ids by the server's JSON Pointer, in page order.
     const fieldIds = new Map<string, string>([
         ['#/user/name', usernameId],
-        ['#/new_password', newPasswordId],
         ...SETTINGS_NUMBERS.map((field): [string, string] => [`#/user/${field}`, numberId(field)]),
         ['#/user/custom_css', customCssId],
+    ]);
+    const passwordFieldIds = new Map<string, string>([
+        ['#/new_password', newPasswordId],
         // Not a server field: the confirm password match is checked in this page.
         ['confirm_password', confirmPasswordId],
     ]);
+    const idFor = (pointer: string) => fieldIds.get(pointer) ?? passwordFieldIds.get(pointer);
 
     // invalidProps returns the aria attributes for the field at pointer.
     const invalidProps = (pointer: string) => ({
         'aria-invalid': fieldErrors.has(pointer) || undefined,
-        'aria-describedby': fieldErrors.has(pointer) ? `${fieldIds.get(pointer)}-error` : undefined,
+        'aria-describedby': fieldErrors.has(pointer) ? `${idFor(pointer)}-error` : undefined,
     });
 
     // numberProps gives a settings number its id and its server error state.
@@ -65,7 +77,7 @@ export function SettingsPage(state: BaseState) {
     });
 
     // errorFor renders the server's message for the field at pointer.
-    const errorFor = (pointer: string) => <FieldError id={`${fieldIds.get(pointer)}-error`} message={fieldErrors.get(pointer)} />;
+    const errorFor = (pointer: string) => <FieldError id={`${idFor(pointer)}-error`} message={fieldErrors.get(pointer)} />;
 
     const clearFieldError = (pointer: string) => {
         setFieldErrors((prev) => {
@@ -82,6 +94,49 @@ export function SettingsPage(state: BaseState) {
     useEffect(() => {
         userRef.current = {...state.user};
     }, [state.user]);
+
+    // Every TblUser field is a plain value, so comparing them finds any edit.
+    let dirty = false;
+    for (const key of Object.keys(state.user) as Array<keyof TblUser>) {
+        if (userRef.current[key] !== state.user[key]) {
+            dirty = true;
+            break;
+        }
+    }
+
+    // With unsaved changes, ask before following an in-app link or leaving the
+    // page. The page's own state is gone once another page replaces it.
+    useEffect(() => {
+        if (!dirty) {
+            return;
+        }
+        const onClick = (e: MouseEvent) => {
+            if (!(e.target instanceof Element)) {
+                return;
+            }
+            const link = e.target.closest('a[href^="#"]');
+            if (link === null) {
+                return;
+            }
+            const href = link.getAttribute('href');
+            if (href === '#settings' || href === '#main-content') {
+                return;
+            }
+            if (!confirm(LEAVE_UNSAVED)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        };
+        const onBeforeUnload = (e: BeforeUnloadEvent) => {
+            e.preventDefault();
+        };
+        document.addEventListener('click', onClick, true);
+        window.addEventListener('beforeunload', onBeforeUnload);
+        return () => {
+            document.removeEventListener('click', onClick, true);
+            window.removeEventListener('beforeunload', onBeforeUnload);
+        };
+    }, [dirty]);
 
     function update<K extends keyof TblUser>(key: K, value: TblUser[K]) {
         userRef.current[key] = value;
@@ -112,11 +167,27 @@ export function SettingsPage(state: BaseState) {
                 ariaLabel={title}
                 value={value}
                 onValueChange={onValueChange}
-                disabled={!isEditing}
             />
             {errorFor(`#/user/${field}`)}
         </div>
     );
+
+    // showApiError shows err and focuses the first field it names.
+    const showApiError = (err: unknown, ids: Map<string, string>, setMsg: (msg: ErrorDivMsg | null) => void) => {
+        if (!(err instanceof ApiError)) {
+            setMsg(err instanceof Error ? err : String(err));
+            return;
+        }
+        const errs = err.fieldErrors();
+        setFieldErrors(errs);
+        setMsg(err);
+        for (const [pointer, id] of ids) {
+            if (errs.has(pointer)) {
+                document.getElementById(id)?.focus();
+                break;
+            }
+        }
+    };
 
     function save() {
         if (saving) {
@@ -125,6 +196,40 @@ export function SettingsPage(state: BaseState) {
         setErrorMsg(null);
         setFieldErrors(new Map());
 
+        // An empty new_password leaves the password as it is.
+        const uuser: TblUpdateUser = {user: userRef.current, new_password: ''};
+
+        setSaving(true);
+        ApiUpdateUser(uuser)
+            .then((u: TblUser) => {
+                state.setUser(u);
+                setErrorMsg(null);
+            })
+            .catch(RefreshOnUnauthorized(state.doRefresh))
+            .catch((e: unknown) => showApiError(e, fieldIds, setErrorMsg))
+            .finally(() => setSaving(false));
+    }
+
+    function discard() {
+        userRef.current = {...state.user};
+        setFieldErrors(new Map());
+        setErrorMsg(null);
+        render();
+    }
+
+    function changePassword() {
+        if (passwordSaving) {
+            return;
+        }
+        setPasswordErrorMsg(null);
+        setPasswordChanged(false);
+        setFieldErrors(new Map());
+
+        if (newPassword === '') {
+            setFieldErrors(new Map([['#/new_password', 'Type the new password.']]));
+            document.getElementById(newPasswordId)?.focus();
+            return;
+        }
         // The confirm field never reaches the server, so the match is checked here.
         if (newPassword !== confirmPassword) {
             setFieldErrors(new Map([['confirm_password', 'This does not match the new password. Type it again.']]));
@@ -132,50 +237,23 @@ export function SettingsPage(state: BaseState) {
             return;
         }
 
-        const uuser: TblUpdateUser = {
-            user: userRef.current,
-            new_password: newPassword,
-        };
+        // The saved settings, not the edits in progress: those go through the save bar.
+        const uuser: TblUpdateUser = {user: state.user, new_password: newPassword};
 
-        setSaving(true);
+        setPasswordSaving(true);
         ApiUpdateUser(uuser)
-            .then((u: TblUser) => {
-                state.setUser(u);
-                setIsEditing(false);
-                setErrorMsg(null);
+            .then(() => {
+                setNewPassword('');
+                setConfirmPassword('');
+                setPasswordChanged(true);
             })
             .catch(RefreshOnUnauthorized(state.doRefresh))
-            .catch((e: unknown) => {
-                if (!(e instanceof ApiError)) {
-                    setErrorMsg(e instanceof Error ? e : String(e));
-                    return;
-                }
-                const errs = e.fieldErrors();
-                setFieldErrors(errs);
-                setErrorMsg(e);
-                for (const [pointer, id] of fieldIds) {
-                    if (errs.has(pointer)) {
-                        document.getElementById(id)?.focus();
-                        break;
-                    }
-                }
-            })
-            .finally(() => setSaving(false));
+            .catch((e: unknown) => showApiError(e, passwordFieldIds, setPasswordErrorMsg))
+            .finally(() => setPasswordSaving(false));
     }
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="w-full flex justify-evenly my-4">
-                <button
-                    className="w-48"
-                    onClick={() => {
-                        setIsEditing((x) => !x);
-                    }}
-                >
-                    {!isEditing ? 'Change Settings' : 'Cancel'}
-                </button>
-            </div>
-
             <div className="flex flex-col gap-1">
                 <label htmlFor={usernameId}>Username</label>
                 <input
@@ -183,7 +261,6 @@ export function SettingsPage(state: BaseState) {
                     className="w-full"
                     type="text"
                     value={userRef.current.name}
-                    disabled={!isEditing}
                     {...invalidProps('#/user/name')}
                     onInput={(e) => {
                         update('name', (e.target as HTMLInputElement).value);
@@ -192,43 +269,6 @@ export function SettingsPage(state: BaseState) {
                 />
                 {errorFor('#/user/name')}
             </div>
-
-            {isEditing && (
-                <>
-                    <div className="flex flex-col gap-1">
-                        <label htmlFor={newPasswordId}>Change Password</label>
-                        <input
-                            id={newPasswordId}
-                            className="w-full"
-                            type="password"
-                            maxlength={72}
-                            value={newPassword}
-                            {...invalidProps('#/new_password')}
-                            onInput={(e) => {
-                                setNewPassword((e.target as HTMLInputElement).value);
-                                clearFieldError('#/new_password');
-                            }}
-                        />
-                        {errorFor('#/new_password')}
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <label htmlFor={confirmPasswordId}>Confirm Password</label>
-                        <input
-                            id={confirmPasswordId}
-                            className="w-full"
-                            type="password"
-                            maxlength={72}
-                            value={confirmPassword}
-                            {...invalidProps('confirm_password')}
-                            onInput={(e) => {
-                                setConfirmPassword((e.target as HTMLInputElement).value);
-                                clearFieldError('confirm_password');
-                            }}
-                        />
-                        {errorFor('confirm_password')}
-                    </div>
-                </>
-            )}
 
             {state.user.show_diabetes && (
                 <>
@@ -287,7 +327,6 @@ export function SettingsPage(state: BaseState) {
             <label className="flex items-center gap-2 cursor-pointer">
                 <input
                     type="checkbox"
-                    disabled={!isEditing}
                     checked={userRef.current.show_diabetes}
                     onChange={(e) => update('show_diabetes', e.currentTarget.checked)}
                 />
@@ -297,7 +336,6 @@ export function SettingsPage(state: BaseState) {
             <label className="flex items-center gap-2 cursor-pointer">
                 <input
                     type="checkbox"
-                    disabled={!isEditing}
                     checked={userRef.current.time_format === UserTimeFormat.Hour24}
                     onChange={(e) =>
                         update('time_format', e.currentTarget.checked ? UserTimeFormat.Hour24 : UserTimeFormat.Hour12)
@@ -309,7 +347,6 @@ export function SettingsPage(state: BaseState) {
             <label className="flex items-center gap-2 cursor-pointer">
                 <input
                     type="checkbox"
-                    disabled={!isEditing}
                     checked={userRef.current.fill_eventlog_from_last}
                     onChange={(e) => update('fill_eventlog_from_last', e.currentTarget.checked)}
                 />
@@ -321,7 +358,6 @@ export function SettingsPage(state: BaseState) {
                 <select
                     id={themeId}
                     className="w-full"
-                    disabled={!isEditing}
                     value={userRef.current.theme}
                     onInput={(e) => update('theme', (e.target as HTMLSelectElement).value)}
                 >
@@ -338,7 +374,6 @@ export function SettingsPage(state: BaseState) {
                 <select
                     id={calorieMethodId}
                     className="w-full"
-                    disabled={!isEditing}
                     value={userRef.current.caloric_calc_method}
                     onInput={(e) => update('caloric_calc_method', (e.target as HTMLSelectElement).value)}
                 >
@@ -356,7 +391,6 @@ export function SettingsPage(state: BaseState) {
                     id={customCssId}
                     className="font-mono"
                     rows={8}
-                    disabled={!isEditing}
                     value={userRef.current.custom_css}
                     placeholder="Applied to every page as-is (optional). Add ?nocss to the URL to turn it off."
                     {...invalidProps('#/user/custom_css')}
@@ -370,15 +404,75 @@ export function SettingsPage(state: BaseState) {
 
             <ErrorDiv errorMsg={errorMsg} />
 
-            {isEditing && (
-                <input
-                    className="w-full sm:ml-auto sm:max-w-32 btn-success"
-                    type="submit"
-                    value="Save Settings"
-                    aria-disabled={saving || undefined}
-                    onClick={save}
-                />
-            )}
+            {/* Announces the bar: a live region inside it would be hidden along
+                with it and never heard. */}
+            <p role="status" className="sr-only">
+                {dirty ? 'Unsaved changes' : ''}
+            </p>
+            {/* Stays in view above the bottom nav while there are unsaved changes. */}
+            <div
+                className={`sticky bottom-[calc(var(--nav-bar-height,0px)+0.5rem)] z-20 flex flex-wrap items-center gap-2 rounded-md bg-c-surface-container-3 p-3 shadow-md ${dirty || saving ? '' : 'hidden'}`}
+            >
+                <p className="grow whitespace-nowrap">Unsaved changes</p>
+                {/* Kept together: when the bar is too narrow they move under the message as a pair. */}
+                <div className="ml-auto flex gap-2 whitespace-nowrap">
+                    <button type="button" onClick={discard} aria-disabled={saving || undefined}>
+                        Discard
+                    </button>
+                    <button type="button" className="btn-success" onClick={save} aria-disabled={saving || undefined}>
+                        {saving ? 'Saving...' : 'Save'}
+                    </button>
+                </div>
+            </div>
+
+            <section className="flex flex-col gap-4 mt-4" aria-labelledby={`${newPasswordId}-heading`}>
+                <h2 id={`${newPasswordId}-heading`}>Change password</h2>
+                <div className="flex flex-col gap-1">
+                    <label htmlFor={newPasswordId}>New Password</label>
+                    <input
+                        id={newPasswordId}
+                        className="w-full"
+                        type="password"
+                        autocomplete="new-password"
+                        maxlength={72}
+                        value={newPassword}
+                        {...invalidProps('#/new_password')}
+                        onInput={(e) => {
+                            setNewPassword((e.target as HTMLInputElement).value);
+                            setPasswordChanged(false);
+                            clearFieldError('#/new_password');
+                        }}
+                    />
+                    {errorFor('#/new_password')}
+                </div>
+                <div className="flex flex-col gap-1">
+                    <label htmlFor={confirmPasswordId}>Confirm Password</label>
+                    <input
+                        id={confirmPasswordId}
+                        className="w-full"
+                        type="password"
+                        autocomplete="new-password"
+                        maxlength={72}
+                        value={confirmPassword}
+                        {...invalidProps('confirm_password')}
+                        onInput={(e) => {
+                            setConfirmPassword((e.target as HTMLInputElement).value);
+                            setPasswordChanged(false);
+                            clearFieldError('confirm_password');
+                        }}
+                    />
+                    {errorFor('confirm_password')}
+                </div>
+                <ErrorDiv errorMsg={passwordErrorMsg} />
+                <div className="flex flex-wrap items-center gap-2">
+                    <p role="status" className="flex-1">
+                        {passwordChanged ? 'Password changed.' : ''}
+                    </p>
+                    <button type="button" onClick={changePassword} aria-disabled={passwordSaving || undefined}>
+                        {passwordSaving ? 'Changing...' : 'Change Password'}
+                    </button>
+                </div>
+            </section>
         </div>
     );
 }

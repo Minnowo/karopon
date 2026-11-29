@@ -94,6 +94,7 @@ type NavigationProps = {
 export function Navigation({user, route}: NavigationProps) {
     const current = CurrentPage(route);
     const moreRef = useRef<HTMLDialogElement>(null);
+    const barRef = useRef<HTMLElement>(null);
     const barListRef = useRef<HTMLUListElement>(null);
     const morePages = NAV_PAGES.filter((p) => !p.inBar);
     const moreIsCurrent = !NAV_PAGES.some((p) => p.inBar && p.href === current);
@@ -107,6 +108,23 @@ export function Navigation({user, route}: NavigationProps) {
         item?.scrollIntoView({block: 'nearest', inline: 'nearest'});
     }, [current]);
 
+    // Publishes the bar's height as --nav-bar-height (0 on wide windows, where
+    // it is hidden), so things pinned to the bottom of a page, like the
+    // settings save bar, can sit above it at any font size.
+    useEffect(() => {
+        const bar = barRef.current;
+        if (bar === null) {
+            return;
+        }
+        const publish = () => {
+            document.documentElement.style.setProperty('--nav-bar-height', `${bar.getBoundingClientRect().height}px`);
+        };
+        publish();
+        const observer = new ResizeObserver(publish);
+        observer.observe(bar);
+        return () => observer.disconnect();
+    }, []);
+
     return (
         <>
             {/* Phone and tablet: bottom bar. With a large system font the labels
@@ -114,6 +132,7 @@ export function Navigation({user, route}: NavigationProps) {
                 bar scrolls sideways, the cut off item at the edge showing there is
                 more. When they fit, the items share the width equally. */}
             <nav
+                ref={barRef}
                 aria-label="Main"
                 className="fixed inset-x-0 bottom-0 z-30 bg-c-surface-container-2 pb-[env(safe-area-inset-bottom)] expanded:hidden"
             >
