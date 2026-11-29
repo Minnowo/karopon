@@ -68,6 +68,10 @@
     @apply border-none;
 }
 
+@utility word-break-word {
+    word-break: break-word;
+}
+
 @utility text-faded {
     @apply opacity-60;
 }

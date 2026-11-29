@@ -108,7 +108,7 @@ export function TableGraph2({
                             <tbody>
                                 {showSumRow && (
                                     <tr>
-                                        <th className="sticky left-0 bg-c-surface-container-1 px-3 py-1 text-left whitespace-nowrap">
+                                        <th className="sticky left-0 bg-c-surface-container-1 px-3 py-1 text-left word-break-word">
                                             {withUnit(SUM_ROW_LABEL, CommonUnit(data, visibleCols))}
                                         </th>
                                         {data.rows.map((row) => {
@@ -124,7 +124,7 @@ export function TableGraph2({
                                 {visibleCols.map((key) => (
                                     <tr key={key}>
                                         <th
-                                            className="sticky left-0 bg-c-surface-container-1 px-3 py-1 text-left whitespace-nowrap"
+                                            className="sticky left-0 bg-c-surface-container-1 px-3 py-1 text-left min-w-32 word-break-word"
                                             style={{color: data.colors[key]}}
                                         >
                                             {withUnit(data.labels[key], data.units?.[key] ?? '')}
@@ -172,8 +172,8 @@ export function TableGraph2({
                                         )
                                     }
                                 >
-                                    <div className="w-4 h-4 rounded-sm" style={{backgroundColor: data.colors[i]}} />
-                                    <span>{k}</span>
+                                    <div className="min-w-4 w-4 min-h-4 h-4 rounded-sm" style={{backgroundColor: data.colors[i]}} />
+                                    <span className="word-break-word">{k}</span>
                                 </div>
                             );
                         })}

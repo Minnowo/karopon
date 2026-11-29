@@ -61,7 +61,7 @@ export const TagChip = ({tag, color = 'var(--color-c-pink)', onRemove = undefine
 
     return (
         <span ref={spanRef} className="flex items-center min-h-8 rounded w-fit" style={style}>
-            <span className={`pl-3 ${showDeleteButton ? 'mr-2' : 'pr-3'} break-words`}>
+            <span className={`pl-3 ${showDeleteButton ? 'mr-2' : 'pr-3'} word-break-word`}>
                 {tag.namespace}:{tag.name}
             </span>
             {showDeleteButton && (
