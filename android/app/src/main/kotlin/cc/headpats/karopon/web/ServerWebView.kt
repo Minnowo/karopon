@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.children
+import cc.headpats.karopon.web.bridge.JsBridges
 
 // The web UI's logout endpoint; it redirects to the login page.
 private const val LOGOUT_PATH = "/api/logout"
@@ -39,7 +40,7 @@ private class WebHistory {
 @Composable
 fun ServerWebView(
     url: String?,
-    jsBridges: Map<String, Any>,
+    jsBridges: JsBridges,
     refreshTriggerDp: Int,
     backEnabled: Boolean,
     modifier: Modifier = Modifier,
@@ -61,7 +62,7 @@ fun ServerWebView(
             val webView = WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                jsBridges.forEach { (name, bridge) -> addJavascriptInterface(bridge, name) }
+                jsBridges.addTo(this)
                 webViewClient = object : WebViewClient() {
                     // onPageStarted only sees where the logout redirects to, so catch it here.
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {

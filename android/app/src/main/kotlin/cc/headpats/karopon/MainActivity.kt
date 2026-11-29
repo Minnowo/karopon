@@ -21,6 +21,7 @@ import cc.headpats.karopon.ui.KaroponApp
 import cc.headpats.karopon.ui.theme.KaroponTheme
 import cc.headpats.karopon.ui.theme.parseWebThemeColors
 import cc.headpats.karopon.web.bridge.AlarmJsBridge
+import cc.headpats.karopon.web.bridge.JsBridges
 import cc.headpats.karopon.web.bridge.ThemeJsBridge
 import cc.headpats.karopon.web.bridge.TtsJsBridge
 import java.util.concurrent.atomic.AtomicInteger
@@ -55,11 +56,10 @@ class MainActivity : ComponentActivity() {
         tts = TtsJsBridge(this)
         alarmScheduler = AlarmScheduler(this)
 
-        // Names must match src/ui/src/platform/android.ts. Bridge methods are called on a WebView thread.
-        val jsBridges = mapOf(
-            "AndroidAlarms" to AlarmJsBridge(alarmScheduler) { runOnUiThread { alarmPermissions.ensure() } },
-            "AndroidTts" to tts,
-            "AndroidTheme" to ThemeJsBridge { json -> runOnUiThread { setWebThemeColors(json) } },
+        val jsBridges = JsBridges(
+            alarms = AlarmJsBridge(alarmScheduler) { runOnUiThread { alarmPermissions.ensure() } },
+            tts = tts,
+            theme = ThemeJsBridge { json -> runOnUiThread { setWebThemeColors(json) } },
         )
 
         setContent {

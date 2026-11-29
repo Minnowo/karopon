@@ -40,6 +40,7 @@ import cc.headpats.karopon.data.AppSettings
 import cc.headpats.karopon.ui.home.HomeScreen
 import cc.headpats.karopon.ui.settings.SettingsScreen
 import cc.headpats.karopon.web.ServerWebView
+import cc.headpats.karopon.web.bridge.JsBridges
 import kotlinx.coroutines.launch
 
 /** App shell: top bar and drawer around the web UI, with native screens drawn over it. */
@@ -47,7 +48,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun KaroponApp(
     url: String?,
-    jsBridges: Map<String, Any>,
+    jsBridges: JsBridges,
     settings: AppSettings,
     onSaveSettings: (AppSettings) -> Unit,
 ) {
