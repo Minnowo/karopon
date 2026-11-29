@@ -147,7 +147,13 @@ export const AddTimerPanel = ({
 
             <label className="flex flex-col gap-1">
                 Note
-                <textarea rows={4} value={note ?? ''} placeholder={'Note'} onInput={(e) => setNote(e.currentTarget.value)} />
+                <textarea
+                    className="w-full"
+                    rows={4}
+                    value={note ?? ''}
+                    placeholder={'Note'}
+                    onInput={(e) => setNote(e.currentTarget.value)}
+                />
             </label>
 
             <ErrorDiv errorMsg={errorMsg} />

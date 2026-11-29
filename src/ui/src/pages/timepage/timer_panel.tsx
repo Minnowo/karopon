@@ -138,6 +138,7 @@ export const TimerPanel = ({
 
                 {!showEdit && showNote && (
                     <textarea
+                        className="w-full"
                         placeholder="Note"
                         aria-label="Note"
                         value={note ?? ''}
@@ -181,7 +182,12 @@ export const TimerPanel = ({
                     )}
                     <label className="flex flex-col gap-1">
                         Note
-                        <textarea rows={4} value={editNote} onInput={(e) => setEditNote(e.currentTarget.value)} />
+                        <textarea
+                            className="w-full"
+                            rows={4}
+                            value={editNote}
+                            onInput={(e) => setEditNote(e.currentTarget.value)}
+                        />
                     </label>
                     <ErrorDiv errorMsg={editError} />
                 </EditorDialog>
