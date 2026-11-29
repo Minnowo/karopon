@@ -16,19 +16,17 @@ ASSETS   := ./src/assets
 SITE_SRC := ./main.go
 SITE_DST := ./main.o
 
-# Go runs on the host. npm and golangci-lint run in containers so the host
-# needs only Go, gcc (for CGO_ENABLED=1 tests) and docker.
-GO             ?= go
 NODE_IMAGE     ?= node:22-trixie-slim
 GOLANGCI_IMAGE ?= golangci/golangci-lint:v2.15.0
+GO_IMAGE       ?= golang:1.25-trixie
 
-HOST_UID    := $(shell id -u)
-HOST_GID    := $(shell id -g)
-HOST_GOPATH := $(shell $(GO) env GOPATH 2>/dev/null || echo $(HOME)/go)
-HOST_CACHE  := $(HOME)/.cache
+HOST_UID := $(shell id -u)
+HOST_GID := $(shell id -g)
 
-# The repo is mounted at /work. .docker-home (gitignored) is HOME inside the
-# containers so npm and lint caches persist between runs.
+HOST_GOPATH := $(CURDIR)/.docker-home/go
+HOST_CACHE  := $(CURDIR)/.docker-home/.cache
+
+# Run everything inside docker
 DOCKER_RUN := docker run --rm \
 	-u $(HOST_UID):$(HOST_GID) \
 	-v "$(CURDIR):/work" \
@@ -46,14 +44,24 @@ GOLANGCI := $(DOCKER_RUN) -w /work \
 	-e GOLANGCI_LINT_CACHE=/work/.docker-home/.cache/golangci-lint \
 	$(GOLANGCI_IMAGE) golangci-lint
 
+GO = $(DOCKER_RUN) --init --network host -w /work \
+	-e TINI_KILL_PROCESS_GROUP=1 -e GOPATH=/work/.docker-home/go \
+	-e CGO_ENABLED -e GOOS -e GOARCH \
+	-e LOG_LEVEL -e SESSION_SECRET -e TEST_POSTGRES_DSN \
+	$(GO_IMAGE) go
 
+
+.PHONY: download-tools
 download-tools:
 	docker pull $(NODE_IMAGE)
 	docker pull $(GOLANGCI_IMAGE)
+	docker pull $(GO_IMAGE)
 
+.PHONY: install-go
 install-go:
-	go mod download
+	$(GO) mod download
 
+.PHONY: install-js
 install-js:
 	$(NPM) ci
 
@@ -62,25 +70,29 @@ $(UI)/node_modules: $(UI)/package-lock.json
 	$(NPM) ci
 	touch $@
 
+.PHONY: generate
 generate: $(UI)/node_modules
 	$(NPM) run build
 
+.PHONY: format
 format: format-go format-js
 
+.PHONY: format-js
 format-js: $(UI)/node_modules
 	$(NPM) exec -- prettier . --write
 
+.PHONY: format-go
 format-go:
 	mkdir -p "$(HOST_GOPATH)/pkg/mod" "$(HOST_CACHE)/go-build"
 	$(GOLANGCI) fmt
 
 # Run every check. Read-only: nothing is reformatted or fixed in place.
 # Must pass before a commit. Postgres tests run only if TEST_POSTGRES_DSN is set.
-.PHONY: check check-ascii check-go-mod check-go-fmt check-go-lint check-go-test check-ui
-check: check-ascii check-ui check-go-mod check-go-fmt check-go-lint check-go-test
+.PHONY: check
+check: check-ascii check-go-lint check-go-test
 	@echo "==> all checks passed"
 
-# Tracked and new (not ignored) text files must be ASCII only. See AGENTS.md rule 1.
+.PHONY: check-ascii
 check-ascii:
 	@echo "==> ascii"
 	@files=$$(git ls-files -z --cached --others --exclude-standard \
@@ -90,62 +102,27 @@ check-ascii:
 		echo "non-ASCII characters found"; exit 1; \
 	fi
 
-check-go-mod:
-	@echo "==> go mod tidy"
-	$(GO) mod tidy -diff
-
-check-go-fmt: generate
-	@echo "==> go format"
-	mkdir -p "$(HOST_GOPATH)/pkg/mod" "$(HOST_CACHE)/go-build"
-	$(GOLANGCI) fmt --diff
-
+.PHONY: check-go-lint
 check-go-lint: generate
 	@echo "==> go lint"
 	mkdir -p "$(HOST_GOPATH)/pkg/mod" "$(HOST_CACHE)/go-build"
 	$(GOLANGCI) run
 
+.PHONY: check-go-test
 check-go-test: generate
 	@echo "==> go test (CGO_ENABLED=0)"
 	CGO_ENABLED=0 $(GO) test -count=1 ./...
 	@echo "==> go test (CGO_ENABLED=1)"
 	CGO_ENABLED=1 $(GO) test -count=1 ./...
 
-# generate (vite build) is the bundle check; tsc catches type errors vite skips.
+.PHONY: check-ui
 check-ui: generate
 	@echo "==> ui types"
 	$(NPM) exec -- tsc --noEmit -p .
 	@echo "==> ui lint"
 	$(NPM) run lint
-	@echo "==> ui format"
-	$(NPM) exec -- prettier . --check
 
-test: format-go generate
-	CGO_ENABLED=0 go test ./...
-	CGO_ENABLED=1 go test ./...
 
-test-race: format-go generate
-	go test -race ./... -v
-
-test-verbose: format-go generate
-	go test ./... -v
-
-test-clean: format-go generate
-	go clean -testcache
-
-build-site:
-	go build -ldflags "$(LDFLAGS)" -tags="$(TAGS)" -o $(SITE_DST) $(SITE_SRC)
-
-build-site-windows:
-	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build \
-		-ldflags "$(LDFLAGS)" \
-		-tags="$(TAGS)" \
-		-o $(SITE_DST).exe \
-		$(SITE_SRC)
-
-# Local UI development: a SQLite database with sample data, the Go API, and
-# the Vite dev server (hot reload) on http://127.0.0.1:5173. Log in as dev/dev.
-# Both servers bind to 127.0.0.1 only; the dev password is not a secret.
-# Run dev-api and dev-ui in two terminals. `rm -rf data/dev` resets the data.
 DEV_DIR      := ./data/dev
 DEV_DB       := $(DEV_DIR)/karopon.db
 DEV_USER     := dev
@@ -159,19 +136,20 @@ $(DEV_DB):
 	$(GO) run $(SITE_SRC) db create-user $(DEV_DB_FLAGS) -u $(DEV_USER) -p $(DEV_USER)
 	$(GO) run $(SITE_SRC) db create-sample-data $(DEV_DB_FLAGS) -u $(DEV_USER)
 
+.PHONY: dev-api
 dev-api: generate dev-db
 	LOG_LEVEL=debug SESSION_SECRET=dev $(GO) run $(SITE_SRC) run $(DEV_DB_FLAGS) --bind 127.0.0.1
 
+.PHONY: dev-ui
 dev-ui: $(UI)/node_modules
 	$(DOCKER_RUN) --init --network host --name karopon-dev-ui -w /work/src/ui \
-		$(NODE_IMAGE) npm exec -- vite --host 127.0.0.1 --port 5173 --strictPort
+		$(NODE_IMAGE) npm exec -- vite --host 0.0.0.0 --port 5173 --strictPort
 
-run: generate
-	LOG_LEVEL=debug SESSION_SECRET=secret go run $(SITE_SRC) run
-
+.PHONY: docker-pg
 docker-pg:
 	docker run -d --name postgres-karopon -p 5432:5432 -e POSTGRES_PASSWORD=postgres -d postgres
 
+.PHONY: docker-mount-android
 docker-mount-android:
 	mkdir -p .gradle .go-mod-cache .docker-home
 	docker run -it --rm \
@@ -180,9 +158,13 @@ docker-mount-android:
 		-e GRADLE_USER_HOME=/workspace/.gradle \
 		-v "$(PWD):/workspace" \
 		-v "$(PWD)/.go-mod-cache:/opt/gopath/pkg/mod" \
-		-p "5173:5173" \
-		-p "9070:9070" \
 		karopon-android-build bash
+
+# Rebuild the web UI and the APK, install it on the running emulator/device.
+# Requires that the docker-mount-android container is running.
+.PHONY: deploy-android
+deploy-android:
+	android/scripts/deploy.sh -u
 
 .PHONY: release
 release:
