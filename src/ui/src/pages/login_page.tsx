@@ -2,21 +2,25 @@ import {Dispatch, StateUpdater, useId, useRef} from 'preact/hooks';
 import {GetApiBase, IsCrossOrigin, SetApiBase, SetAuthToken} from '../api/api';
 import {Problem, ProblemContentType} from '../api/types_problem';
 import {ErrorDiv, ErrorDivMsg} from '../components/error_div';
+import {NoServerMessage, UnreachableMessage} from '../utils/error';
 
-// loginFailureMessage returns the server's message for a failed login: the
-// problem detail when there is one, else the body text.
+// loginFailureMessage returns the message for a failed login
+// or a generatic message if the server returns an unexpected error.
 async function loginFailureMessage(res: Response): Promise<string> {
-    const text = await res.text();
-    if (!(res.headers.get('content-type') ?? '').trim().toLowerCase().startsWith(ProblemContentType)) {
-        return text;
+    const isProblem = (res.headers.get('content-type') ?? '').trim().toLowerCase().startsWith(ProblemContentType);
+    if (!isProblem) {
+        if (res.status === 502 || res.status === 503 || res.status === 504) {
+            return UnreachableMessage;
+        }
+        return NoServerMessage;
     }
     try {
-        const problem = JSON.parse(text) as Problem;
+        const problem = JSON.parse(await res.text()) as Problem;
         if (typeof problem.detail === 'string' && problem.detail !== '') {
             return problem.detail;
         }
     } catch {
-        return text;
+        return NoServerMessage;
     }
     return 'Logging in failed. Try again.';
 }

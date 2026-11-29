@@ -1,5 +1,8 @@
 import {ApiError} from '../api/api';
 
+// UnreachableMessage is shown when a proxy in front of the server reports it is down.
+export const UnreachableMessage = 'Could not reach the server. Check the server URL or try again later.';
+
 // NoServerMessage is shown for an API error that came without a message, e.g. a proxy's error page.
 export const NoServerMessage = 'The server returned an unexpected error. Try again.';
 
