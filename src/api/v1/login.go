@@ -95,9 +95,9 @@ func (a *APIV1) api_login(w http.ResponseWriter, r *http.Request) {
 
 		if errors.Is(err, userreg.ErrUserDoesNotExist) ||
 			errors.Is(err, userreg.ErrUserPasswordDoesNotMatch) {
-			api.WriteStatusProblem(w, http.StatusUnauthorized, "The user name or password is not right. Try again.")
+			api.WriteStatusProblem(w, http.StatusUnauthorized, "The user name or password is incorrect. Try again.")
 		} else {
-			api.WriteStatusProblem(w, http.StatusInternalServerError, "Logging in failed. Try again in a moment.")
+			api.WriteStatusProblem(w, http.StatusInternalServerError, "Logging in failed. Try again later.")
 		}
 
 		return
