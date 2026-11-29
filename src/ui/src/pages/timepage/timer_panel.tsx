@@ -114,7 +114,7 @@ export const TimerPanel = ({
                         }}
                     />
 
-                    <div className="flex flex-row sm:flex-col items-center font-mono justify-evenly">
+                    <div className="flex flex-row sm:flex-col flex-wrap items-center font-mono justify-evenly">
                         <div className="wsnw">
                             <span>{FormatTimerTimestamp(timer.timespan.start_time)}</span>
                             <span className="text-faded mx-2">{'-'}</span>
@@ -124,7 +124,7 @@ export const TimerPanel = ({
                                 <span>{FormatTimerTimestamp(timer.timespan.stop_time)}</span>
                             )}
                         </div>
-                        <div className="wsnw">
+                        <div className="wsnw px-2">
                             {running ? (
                                 <RunningDuration startTime={timer.timespan.start_time} />
                             ) : (
