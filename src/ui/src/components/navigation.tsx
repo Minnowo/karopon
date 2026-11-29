@@ -5,7 +5,7 @@
 // four pages and "More", which opens a bottom sheet with the other pages and
 // the account pages; the rail has every page and the account menu.
 
-import {useRef} from 'preact/hooks';
+import {useEffect, useRef} from 'preact/hooks';
 import {TblUser} from '../api/types';
 import {DropdownButton} from './drop_down_button';
 import {Icon, IconName} from './icons';
@@ -59,12 +59,13 @@ export function PageTitle(route: string): string {
 type NavItemProps = {
     page: NavPage;
     current: boolean;
+    rail: boolean;
 };
 
-function NavItem({page, current}: NavItemProps) {
+function NavItem({page, current, rail}: NavItemProps) {
     return (
         <a
-            className="nav-item"
+            className={rail ? 'nav-rail-item' : 'nav-bar-item'}
             href={page.href}
             aria-current={current ? 'page' : undefined}
             onClick={() => {
@@ -74,10 +75,12 @@ function NavItem({page, current}: NavItemProps) {
                 }
             }}
         >
-            <span className="nav-indicator">
+            <span className={rail ? 'flex items-center justify-center' : 'nav-bar-indicator'}>
                 <Icon name={page.icon} filled={current} />
             </span>
-            {page.label}
+            {/* The padding spaces neighbouring labels once they are wider than the
+                pill; on the label, so items with short labels stay pill-wide. */}
+            <span className={rail ? undefined : 'px-1'}>{page.label}</span>
         </a>
     );
 }
@@ -91,41 +94,59 @@ type NavigationProps = {
 export function Navigation({user, route}: NavigationProps) {
     const current = CurrentPage(route);
     const moreRef = useRef<HTMLDialogElement>(null);
+    const barListRef = useRef<HTMLUListElement>(null);
     const morePages = NAV_PAGES.filter((p) => !p.inBar);
     const moreIsCurrent = !NAV_PAGES.some((p) => p.inBar && p.href === current);
 
     const closeMore = () => moreRef.current?.close();
 
+    // The bar scrolls sideways when its labels don't fit (large system font);
+    // keep the current page's item in view.
+    useEffect(() => {
+        const item = barListRef.current?.querySelector('[aria-current="page"]');
+        item?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+    }, [current]);
+
     return (
         <>
-            {/* Phone and tablet: bottom bar. */}
-            <nav aria-label="Main" className="nav-bar">
-                <ul>
+            {/* Phone and tablet: bottom bar. With a large system font the labels
+                don't fit the width: then each item keeps its full label and the
+                bar scrolls sideways, the cut off item at the edge showing there is
+                more. When they fit, the items share the width equally. */}
+            <nav
+                aria-label="Main"
+                className="fixed inset-x-0 bottom-0 z-30 bg-c-surface-container-2 pb-[env(safe-area-inset-bottom)] expanded:hidden"
+            >
+                <ul ref={barListRef} className="flex overflow-x-auto [scrollbar-width:none]">
                     {NAV_PAGES.filter((p) => p.inBar).map((p) => (
-                        <li key={p.href}>
-                            <NavItem page={p} current={current === p.href} />
+                        <li key={p.href} className="flex shrink-0 grow basis-0">
+                            <NavItem page={p} current={current === p.href} rail={false} />
                         </li>
                     ))}
-                    <li>
+                    <li className="flex shrink-0 grow basis-0">
                         <button
                             type="button"
-                            className="nav-item"
+                            className="nav-bar-item"
                             aria-haspopup="dialog"
                             aria-current={moreIsCurrent ? 'page' : undefined}
                             onClick={() => moreRef.current?.showModal()}
                         >
-                            <span className="nav-indicator">
+                            <span className="nav-bar-indicator">
                                 <Icon name="moreHoriz" filled={moreIsCurrent} />
                             </span>
-                            More
+                            <span className="px-1">More</span>
                         </button>
                     </li>
                 </ul>
             </nav>
 
+            {/* The More sheet: a modal dialog anchored to the bottom of the window. */}
             <dialog
                 ref={moreRef}
-                className="nav-sheet"
+                className={
+                    'mx-0 mt-auto mb-0 max-h-[80vh] w-full max-w-none rounded-t-md bg-c-surface-container-1 px-3 pt-3 ' +
+                    'pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-c-on-surface backdrop:bg-black/40'
+                }
                 aria-labelledby="nav-sheet-title"
                 // A click on the backdrop lands on the dialog itself.
                 onClick={(e) => {
@@ -179,20 +200,26 @@ export function Navigation({user, route}: NavigationProps) {
                 </div>
             </dialog>
 
-            {/* Wide windows: rail with every page, the account menu at the bottom. */}
-            <nav aria-label="Main" className="nav-rail">
-                <ul>
+            {/* Wide windows: rail with every page, the account menu at the bottom.
+                A column of rows beside the page, not pinned to the window edge: it
+                scrolls with nothing and stays in view (sticky). */}
+            <nav
+                aria-label="Main"
+                className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col justify-between pt-12 pb-6 pl-4 expanded:flex"
+            >
+                <ul className="flex flex-col gap-1">
                     {NAV_PAGES.map((p) => (
                         <li key={p.href}>
-                            <NavItem page={p} current={current === p.href} />
+                            <NavItem page={p} current={current === p.href} rail={true} />
                         </li>
                     ))}
                 </ul>
+                {/* A row like the pages, full width, so it is as easy to hit. */}
                 <DropdownButton
                     className="w-full"
                     label={user.name}
                     icon={<Icon name="accountCircle" />}
-                    buttonClassName="nav-item nav-account"
+                    buttonClassName="nav-rail-item w-full"
                     actions={ACCOUNT_PAGES}
                 />
             </nav>

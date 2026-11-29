@@ -127,104 +127,45 @@ textarea[aria-invalid='true'],
 }
 
 /*
- * Navigation (components/navigation.tsx,
+ * Navigation items (components/navigation.tsx,
  * https://m3.material.io/components/navigation-bar/guidelines and
- * https://m3.material.io/components/navigation-rail/guidelines). In the phone bar an item is an icon in a box
- * with the label below; in the rail it is a full-width row, icon then label.
- * Corners are rounded-sm like ponkotsu buttons, not MD3 pills. The current
- * page gets a filled icon and the primary color (user's choice
- * over MD3's secondary-container).
+ * https://m3.material.io/components/navigation-rail/guidelines). Each class is
+ * shared by two elements there; the one-off styles are inline. In the phone
+ * bar an item is an icon in a pill with the label below; in the rail it is a
+ * full-width row, icon then label. Corners are rounded-sm like ponkotsu
+ * buttons, not MD3 pills. The current page gets a filled icon and the primary
+ * color (user's choice over MD3's secondary-container): the pill in the bar,
+ * the whole row in the rail.
  */
 @layer components {
-    .nav-bar {
-        @apply fixed inset-x-0 bottom-0 z-30 bg-c-surface-container-2 expanded:hidden;
-        padding-bottom: env(safe-area-inset-bottom);
-    }
-    .nav-bar ul {
-        @apply flex;
-    }
-    .nav-bar li {
-        @apply flex flex-1;
-    }
-
-    /* The rail is a column of list rows beside the page, not pinned to the
-       window edge: it scrolls with nothing and stays in view (sticky). */
-    .nav-rail {
-        @apply sticky top-0 hidden h-screen w-56 shrink-0 flex-col justify-between pt-12 pb-6 pl-4 expanded:flex;
-    }
-    .nav-rail ul {
-        @apply flex flex-col gap-1;
-    }
-
-    .nav-item {
+    /* no-underline without hover: (which Tailwind limits to devices that can
+       hover): a tapped link stays :hover on a phone, and the base a:hover
+       would underline it. */
+    .nav-bar-item {
         @apply flex flex-1 flex-col items-center gap-1 rounded-none border-0 bg-transparent px-0 pt-3 pb-4 text-sm
-            text-c-on-surface-variant;
-        box-shadow: none;
+            text-c-on-surface-variant no-underline shadow-none aria-[current=page]:text-c-on-surface;
     }
-    .nav-rail .nav-item {
-        @apply flex-row gap-3 rounded-sm px-4 py-3 text-base;
+    /* MD3's 64x32 in px: the icon inside is a fixed 24px, so a pill that grew
+       with the font would only widen every item and leave room for fewer. */
+    .nav-bar-indicator {
+        @apply flex h-[32px] w-[64px] items-center justify-center rounded-sm;
     }
-    .nav-rail .nav-item:hover {
+    .nav-bar-item:hover .nav-bar-indicator {
         @apply bg-c-on-surface-hover-tint;
     }
-    /* The account menu button at the bottom of the rail: a row like the
-       pages, full width, so it is as easy to hit. */
-    .nav-rail .nav-account {
-        @apply w-full;
-    }
-    .nav-rail .nav-indicator {
-        @apply h-auto w-auto bg-transparent;
-    }
-    .nav-item:hover {
-        text-decoration: none;
-        background: transparent;
-    }
-    .nav-item[aria-current='page'] {
-        @apply text-c-on-surface;
-    }
-
-    .nav-indicator {
-        @apply flex h-8 w-16 items-center justify-center rounded-sm;
-    }
-    .nav-bar .nav-item:hover .nav-indicator {
-        @apply bg-c-on-surface-hover-tint;
-    }
-    /* The current page is marked with the primary color: the icon pill in the
-       bar, the whole row in the rail. */
-    .nav-bar .nav-item[aria-current='page'] .nav-indicator,
-    .nav-rail .nav-item[aria-current='page'],
-    .nav-rail .nav-item[aria-current='page'] .nav-indicator {
+    .nav-bar-item[aria-current='page'] .nav-bar-indicator {
         @apply bg-c-primary text-c-on-primary;
     }
-    .nav-rail .nav-item[aria-current='page']:hover {
-        @apply bg-c-primary-hover;
-    }
-
-    /* The More sheet: a modal <dialog> anchored to the bottom of the window. */
-    /* Not surface-1: utilities beat this layer, so its rounded-md and p-3
-       would undo the square bottom edge. */
-    .nav-sheet {
-        @apply mx-0 mt-auto mb-0 max-h-[80vh] w-full max-w-none rounded-t-md bg-c-surface-container-1 px-3 pt-3 text-c-on-surface;
-        padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    }
-    .nav-sheet::backdrop {
-        @apply bg-black/40;
-    }
-    .nav-sheet-item {
-        @apply flex items-center gap-3 rounded-sm px-2 py-3 text-c-on-surface;
+    .nav-rail-item {
+        @apply flex items-center gap-3 rounded-sm border-0 bg-transparent px-4 py-3 text-base text-c-on-surface-variant
+            no-underline shadow-none hover:bg-c-on-surface-hover-tint aria-[current=page]:bg-c-primary
+            aria-[current=page]:text-c-on-primary aria-[current=page]:hover:bg-c-primary-hover;
     }
     /* List items show keyboard focus with the hover fill, not an outline. */
-    .nav-sheet-item:hover,
-    .nav-sheet-item:focus-visible {
-        @apply bg-c-on-surface-hover-tint outline-none;
-        text-decoration: none;
-    }
-    .nav-sheet-item[aria-current='page'] {
-        @apply bg-c-primary text-c-on-primary;
-    }
-    .nav-sheet-item[aria-current='page']:hover,
-    .nav-sheet-item[aria-current='page']:focus-visible {
-        @apply bg-c-primary-hover text-c-on-primary;
+    .nav-sheet-item {
+        @apply flex items-center gap-3 rounded-sm px-2 py-3 text-c-on-surface no-underline hover:bg-c-on-surface-hover-tint
+            focus-visible:bg-c-on-surface-hover-tint focus-visible:outline-none aria-[current=page]:bg-c-primary aria-[current=page]:text-c-on-primary
+            aria-[current=page]:hover:bg-c-primary-hover aria-[current=page]:focus-visible:bg-c-primary-hover;
     }
 
     /* Skip link: hidden until it gets keyboard focus. */
@@ -246,7 +187,8 @@ textarea[aria-invalid='true'],
  * https://m3.material.io/components/dialogs/guidelines):
  * full screen with a top bar (close, title, Save) on phones; from sm a
  * centered dialog 56px from the window edges with Cancel and Save at the
- * bottom. Background set directly, not with surface-1 (see .nav-sheet).
+ * bottom. Background set directly, not with surface-1: utilities beat this
+ * layer, so its rounded-md and p-3 would undo the full-screen layout.
  */
 @layer components {
     .editor-dialog {
