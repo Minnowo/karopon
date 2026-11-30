@@ -471,6 +471,7 @@ func (p *BaseMockDB) LoadUserWorkoutLogsN(
 	ctx context.Context,
 	userID int,
 	n int,
+	offset int,
 	out *[]database.WorkoutLogWithSteps,
 ) error {
 	panic("not implemented")

@@ -250,6 +250,7 @@ func (db *PGDatabase) LoadUserWorkoutLogsN(
 	ctx context.Context,
 	userID int,
 	n int,
+	offset int,
 	out *[]database.WorkoutLogWithSteps,
 ) error {
 
@@ -268,11 +269,11 @@ func (db *PGDatabase) LoadUserWorkoutLogsN(
 			SELECT ID, USER_ID, WORKOUT_ID, CREATED, NAME, START_TIME, STOP_TIME, PAUSED_MS, COMPLETED, NOTE
 			FROM PON.USER_WORKOUTLOG
 			WHERE USER_ID = $1
-			ORDER BY START_TIME DESC
-			LIMIT $2
+			ORDER BY START_TIME DESC, ID DESC
+			LIMIT $2 OFFSET $3
 		`
 
-		if err := tx.Select(&logs, query, userID, limit); err != nil {
+		if err := tx.Select(&logs, query, userID, limit, offset); err != nil {
 			return err
 		}
 
@@ -285,12 +286,13 @@ func (db *PGDatabase) LoadUserWorkoutLogsN(
 				ACTUAL_REPS, ACTUAL_WEIGHT, ACTUAL_DISTANCE, UNIT, ACTUAL_SECONDS
 			FROM PON.USER_WORKOUTLOG_STEP
 			WHERE USER_ID = $1 AND WORKOUTLOG_ID IN (
-				SELECT ID FROM PON.USER_WORKOUTLOG WHERE USER_ID = $1 ORDER BY START_TIME DESC LIMIT $2
+				SELECT ID FROM PON.USER_WORKOUTLOG WHERE USER_ID = $1
+				ORDER BY START_TIME DESC, ID DESC LIMIT $2 OFFSET $3
 			)
 			ORDER BY ID ASC
 		`
 
-		if err := tx.Select(&steps, query, userID, limit); err != nil {
+		if err := tx.Select(&steps, query, userID, limit, offset); err != nil {
 			return err
 		}
 

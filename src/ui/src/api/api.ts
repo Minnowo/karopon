@@ -720,8 +720,8 @@ export const ApiDeleteUserWorkout = (w: TblUserWorkout): Promise<void> => {
     });
 };
 
-export const ApiGetUserWorkoutLogs = (n = -1): Promise<WorkoutLogWithSteps[]> => {
-    return fetchJson(`${ApiBase}/api/workoutlogs?n=${n}`);
+export const ApiGetUserWorkoutLogs = (n = -1, offset = 0): Promise<WorkoutLogWithSteps[]> => {
+    return fetchJson(`${ApiBase}/api/workoutlogs?n=${n}&offset=${offset}`);
 };
 
 export const ApiNewUserWorkoutLog = (req: NewWorkoutLog): Promise<WorkoutLogWithSteps> => {

@@ -27,6 +27,7 @@ import {
     TblUserTagColor,
     ActivityWithTag,
     ReminderWithActivities,
+    WorkoutLogWithSteps,
 } from './api/types';
 import {
     ApiGetUserFoods,
@@ -39,6 +40,7 @@ import {
     ApiGetDataSources,
     ApiGetUserGoals,
     ApiGetUserTimespans,
+    ApiGetUserWorkoutLogs,
     ApiGetUserNamespaces,
     ApiGetDashboards,
     ApiGetUserTagColors,
@@ -58,7 +60,13 @@ import {TimespansPage} from './pages/timepage';
 import {DataExportPage} from './pages/exportpage';
 import {SessionsPage} from './pages/sessions_page';
 import {ActivityPage} from './pages/activitypage';
-import {WORKOUT_EXERCISES_ROUTE, WORKOUT_HISTORY_ROUTE, WORKOUT_ROUTE, WorkoutPage} from './pages/workoutpage';
+import {
+    WORKOUT_EXERCISES_ROUTE,
+    WORKOUT_HISTORY_FETCH_SIZE,
+    WORKOUT_HISTORY_ROUTE,
+    WORKOUT_ROUTE,
+    WorkoutPage,
+} from './pages/workoutpage';
 import {ReminderPromptPanel} from './pages/activitypage/reminder_prompt_panel';
 import {useSyncNativeAlarms} from './pages/activitypage/native_alarm_bridge';
 import {SyncAndroidTheme} from './platform/android';
@@ -81,6 +89,7 @@ export const App = () => {
     const [bodyMetrics, setBodyMetrics] = useState<TblUserBodyMetric[]>([]);
     const [namespaces, setNamespaces] = useState<string[]>([]);
     const [timespans, setTimespans] = useState<TaggedTimespan[]>([]);
+    const [workoutLogs, setWorkoutLogs] = useState<WorkoutLogWithSteps[]>([]);
     const [dashboards, setDashboards] = useState<TblUserDashboard[]>([]);
     const [tagColors, setTagColors] = useState<TblUserTagColor[]>([]);
     const [activities, setActivities] = useState<ActivityWithTag[]>([]);
@@ -169,6 +178,7 @@ export const App = () => {
                     ApiGetUserGoals().then(setGoals),
                     ApiGetUserNamespaces().then(setNamespaces),
                     ApiGetUserTimespans(me.timespan_history_fetch_limit).then(setTimespans),
+                    ApiGetUserWorkoutLogs(WORKOUT_HISTORY_FETCH_SIZE).then(setWorkoutLogs),
                     ApiGetDashboards().then(setDashboards),
                     ApiGetUserTagColors().then(setTagColors),
                     ApiGetUserActivities().then(setActivities),
@@ -491,6 +501,8 @@ export const App = () => {
                                     return (
                                         <WorkoutPage
                                             route={hashRoute}
+                                            workoutLogs={workoutLogs}
+                                            setWorkoutLogs={setWorkoutLogs}
                                             user={user}
                                             setUser={setUser}
                                             foods={foods}

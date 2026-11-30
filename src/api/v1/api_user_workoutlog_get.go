@@ -1,3 +1,5 @@
+// GET /api/workoutlogs: the user's workout logs with their steps, newest first, a page at a time.
+
 package v1
 
 import (
@@ -5,7 +7,6 @@ import (
 	"karopon/src/api/auth"
 	"karopon/src/database"
 	"net/http"
-	"strconv"
 
 	"github.com/rs/zerolog/log"
 )
@@ -19,27 +20,22 @@ func (a *APIV1) getUserWorkoutLogs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// No n or a negative n loads every log.
-	n := -1
+	// No n loads every log, for clients that don't page.
+	n, offset, err := parseListPage(r, -1)
 
-	if limit := r.URL.Query().Get("n"); limit != "" {
+	if err != nil {
+		api.WriteStatusProblem(
+			w,
+			http.StatusBadRequest,
+			"The request could not be read. Reload the page and try again.",
+		)
 
-		var err error
-
-		if n, err = strconv.Atoi(limit); err != nil {
-			api.WriteStatusProblem(
-				w,
-				http.StatusBadRequest,
-				"The request could not be read. Reload the page and try again.",
-			)
-
-			return
-		}
+		return
 	}
 
 	var out []database.WorkoutLogWithSteps
 
-	if err := a.Db.LoadUserWorkoutLogsN(r.Context(), user.ID, n, &out); err != nil {
+	if err := a.Db.LoadUserWorkoutLogsN(r.Context(), user.ID, n, offset, &out); err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to read user workout logs")
 		api.WriteStatusProblem(

@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'preact/hooks';
+import {Dispatch, StateUpdater, useCallback, useEffect, useState} from 'preact/hooks';
 import {BaseState} from '../../state/basestate';
 import {
     ApiDeleteUserExercise,
@@ -27,6 +27,10 @@ import {Runner} from './runner';
 import {WorkoutLogPanel} from './history_panel';
 import {LocalClearWorkoutRun, LocalGetWorkoutRun, LocalStoreWorkoutRun} from '../../utils/localstate';
 import {Tabs} from '../../components/tabs';
+import {LIST_PAGE_SIZE, LoadMore, useListPaging} from '../../components/load_more';
+
+// How many runs the app loads at login: one page, so each Load more fetches the next runs.
+export const WORKOUT_HISTORY_FETCH_SIZE = LIST_PAGE_SIZE;
 
 export const WORKOUT_ROUTE = '#workout';
 export const WORKOUT_EXERCISES_ROUTE = '#workout/exercises';
@@ -41,16 +45,19 @@ const WORKOUT_TABS = [
 type WorkoutPageProps = BaseState & {
     // The hash route that opened the page; picks the tab.
     route: string;
+    // The runs loaded so far, newest first. Held by the app so leaving the page keeps what Load
+    // more fetched, like the food log.
+    workoutLogs: WorkoutLogWithSteps[];
+    setWorkoutLogs: Dispatch<StateUpdater<WorkoutLogWithSteps[]>>;
 };
 
 const sortExercises = (e: TblUserExercise[]) => [...e].sort((a, b) => a.name.localeCompare(b.name));
 const sortWorkouts = (w: TblUserWorkout[]) => [...w].sort((a, b) => a.name.localeCompare(b.name));
 
-export function WorkoutPage({route, ...state}: WorkoutPageProps) {
+export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, ...state}: WorkoutPageProps) {
     const tab = WORKOUT_TABS.some((t) => t.href === route) ? route : WORKOUT_ROUTE;
     const [exercises, setExercises] = useState<TblUserExercise[]>([]);
     const [workouts, setWorkouts] = useState<TblUserWorkout[]>([]);
-    const [logs, setLogs] = useState<WorkoutLogWithSteps[]>([]);
     const [run, setRunState] = useState<RunState | null>(LocalGetWorkoutRun);
     const [showAddPanel, setShowAddPanel] = useState<boolean>(false);
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
@@ -61,12 +68,25 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const handleErr = useCallback(GetErrorHandler(setErrorMsg, state.doRefresh), [state.doRefresh]);
 
+    const paging = useListPaging({
+        total: logs.length,
+        firstFetchSize: WORKOUT_HISTORY_FETCH_SIZE,
+        onUnauthorized: state.doRefresh,
+        fetchOlder: (n: number) =>
+            ApiGetUserWorkoutLogs(n, logs.length).then((older: WorkoutLogWithSteps[]) => {
+                setLogs((ls) => {
+                    const have = new Set(ls.map((x) => x.workoutlog.id));
+                    return [...ls, ...older.filter((x) => !have.has(x.workoutlog.id))];
+                });
+                return older.length;
+            }),
+    });
+
     useEffect(() => {
-        Promise.all([ApiGetUserExercises(), ApiGetUserWorkouts(), ApiGetUserWorkoutLogs()])
-            .then(([e, w, l]) => {
+        Promise.all([ApiGetUserExercises(), ApiGetUserWorkouts()])
+            .then(([e, w]) => {
                 setExercises(sortExercises(e));
                 setWorkouts(sortWorkouts(w));
-                setLogs(l);
             })
             .catch(handleErr);
     }, [handleErr]);
@@ -284,16 +304,19 @@ export function WorkoutPage({route, ...state}: WorkoutPageProps) {
                         {logs.length === 0 ? (
                             <p>No workouts have been logged yet.</p>
                         ) : (
-                            logs.map((l) => (
-                                <WorkoutLogPanel
-                                    key={l.workoutlog.id}
-                                    log={l}
-                                    hour12={state.user.time_format === UserTimeFormat.Hour12}
-                                    updateLog={updateLog}
-                                    deleteLog={deleteLog}
-                                />
-                            ))
+                            <div ref={paging.listRef} className="contents">
+                                {logs.slice(0, paging.shown).map((l) => (
+                                    <WorkoutLogPanel
+                                        key={l.workoutlog.id}
+                                        log={l}
+                                        hour12={state.user.time_format === UserTimeFormat.Hour12}
+                                        updateLog={updateLog}
+                                        deleteLog={deleteLog}
+                                    />
+                                ))}
+                            </div>
                         )}
+                        <LoadMore paging={paging} itemsName="workouts" />
                     </div>
                 )}
             </Tabs>

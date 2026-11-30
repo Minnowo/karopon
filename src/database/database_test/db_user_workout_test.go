@@ -189,7 +189,7 @@ func testWorkoutLogLifecycle(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex
 	assert.Equal(t, []string{"work:other"}, tagNames(spans[0].Tags))
 
 	var logs []database.WorkoutLogWithSteps
-	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, &logs))
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, 0, &logs))
 	require.Len(t, logs, 1)
 
 	wl := logs[0].WorkoutLog
@@ -225,7 +225,7 @@ func testWorkoutLogLifecycle(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex
 	logs[0].Steps[2].Name = "ignored"
 	require.NoError(t, db.UpdateUserWorkoutLog(ctx, &logs[0]))
 
-	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, &logs))
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, 0, &logs))
 	assert.Equal(t, "better", logs[0].WorkoutLog.Note)
 	assert.Equal(t, "Legs", logs[0].WorkoutLog.Name)
 	assert.Equal(t, 6, logs[0].Steps[2].ActualReps)
@@ -235,14 +235,14 @@ func testWorkoutLogLifecycle(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex
 	// Deleting the exercise and workout keeps the log with null IDs.
 	require.NoError(t, db.DeleteUserExercise(ctx, userID, exID))
 	require.NoError(t, db.DeleteUserWorkout(ctx, userID, wID))
-	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, &logs))
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, 0, &logs))
 	require.Len(t, logs, 1)
 	assert.Nil(t, logs[0].WorkoutLog.WorkoutID)
 	assert.Nil(t, logs[0].Steps[0].ExerciseID)
 
 	// Deleting the log leaves other timespans alone.
 	require.NoError(t, db.DeleteUserWorkoutLog(ctx, userID, logID))
-	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, &logs))
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, 0, &logs))
 	assert.Empty(t, logs)
 
 	require.NoError(t, db.LoadUserTimespansWithTags(ctx, userID, &spans))
@@ -269,7 +269,7 @@ func testWorkoutLogLimitAndMissingRefs(t *testing.T, newTestDB NewTestDB, lock *
 	}
 
 	var logs []database.WorkoutLogWithSteps
-	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, 2, &logs))
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, 2, 0, &logs))
 	require.Len(t, logs, 2)
 	assert.Equal(t, int64(3_000_000), logs[0].WorkoutLog.StartTime.Time().UnixMilli())
 	assert.Nil(t, logs[0].WorkoutLog.WorkoutID)
@@ -278,6 +278,17 @@ func testWorkoutLogLimitAndMissingRefs(t *testing.T, newTestDB NewTestDB, lock *
 	for _, l := range logs {
 		assert.Len(t, l.Steps, 4)
 	}
+
+	// The next page holds only the oldest log, with its own steps.
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, 2, 2, &logs))
+	require.Len(t, logs, 1)
+	assert.Equal(t, int64(1_000_000), logs[0].WorkoutLog.StartTime.Time().UnixMilli())
+	assert.Len(t, logs[0].Steps, 4)
+
+	// All logs after the offset.
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, 1, &logs))
+	require.Len(t, logs, 2)
+	assert.Equal(t, int64(2_000_000), logs[0].WorkoutLog.StartTime.Time().UnixMilli())
 }
 
 func testWorkoutUserScoping(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
@@ -306,7 +317,7 @@ func testWorkoutUserScoping(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex)
 	assert.ErrorIs(t, err, database.ErrUserDoesNotHaveThisID)
 
 	var logs []database.WorkoutLogWithSteps
-	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, &logs))
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, 0, &logs))
 	stolen := logs[0]
 	stolen.WorkoutLog.UserID = otherID
 	stolen.WorkoutLog.Note = "x"
@@ -324,7 +335,7 @@ func testWorkoutUserScoping(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex)
 	require.NoError(t, err)
 
 	var otherLogs []database.WorkoutLogWithSteps
-	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, otherID, -1, &otherLogs))
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, otherID, -1, 0, &otherLogs))
 	require.Len(t, otherLogs, 1)
 	assert.Nil(t, otherLogs[0].WorkoutLog.WorkoutID)
 	assert.Nil(t, otherLogs[0].Steps[0].ExerciseID)
@@ -337,7 +348,7 @@ func testWorkoutUserScoping(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex)
 	require.NoError(t, db.LoadUserWorkouts(ctx, userID, &workouts))
 	assert.Len(t, workouts, 1)
 
-	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, &logs))
+	require.NoError(t, db.LoadUserWorkoutLogsN(ctx, userID, -1, 0, &logs))
 	require.Len(t, logs, 1)
 	assert.Equal(t, "good", logs[0].WorkoutLog.Note)
 

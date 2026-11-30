@@ -392,9 +392,10 @@ type DB interface {
 	// All rows are saved with the log's UserID. Does not edit the given struct.
 	AddUserWorkoutLog(ctx context.Context, log *NewWorkoutLog) (int, error)
 
-	// LoadUserWorkoutLogsN loads the user's n most recent workout logs with their steps.
-	// Steps are in the order they were saved. If n < 0, all logs are loaded.
-	LoadUserWorkoutLogsN(ctx context.Context, userID int, n int, out *[]WorkoutLogWithSteps) error
+	// LoadUserWorkoutLogsN loads up to n of the user's workout logs with their steps, newest first,
+	// after skipping the offset newest. Steps are in the order they were saved. If n < 0, all logs
+	// after offset are loaded.
+	LoadUserWorkoutLogsN(ctx context.Context, userID int, n int, offset int, out *[]WorkoutLogWithSteps) error
 
 	// LoadUserWorkoutLog loads one workout log with its steps.
 	// Returns ErrUserDoesNotHaveThisID if the user has no log with that ID.
@@ -491,7 +492,7 @@ type DB interface {
 	// for the given exercises, one series per exercise ID. Each step counts at its run's start
 	// time. measure picks the value (see ExerciseMeasureSQL); skipped steps (ACTUAL_SECONDS 0) and
 	// steps of kinds the measure doesn't apply to are left out.
-    // Returns ErrInvalidExerciseMeasure or ErrInvalidAggregation for bad input.
+	// Returns ErrInvalidExerciseMeasure or ErrInvalidAggregation for bad input.
 	LoadUserExerciseTimeData(
 		ctx context.Context,
 		userID int,
