@@ -16,6 +16,7 @@ import {ActiveTimerPanel} from './active_timers_panel';
 import {AddTimerPanel} from './add_timer_panel';
 import {NewTaggedTimespan} from '../../api/factories';
 import {LoadMore, useListPaging} from '../../components/load_more';
+import {ParseMiscSettings} from '../../utils/misc_settings';
 
 export function TimespansPage(state: BaseState) {
     const [showNewTimespan, setShowNewTimespan] = useState(false);
@@ -38,6 +39,10 @@ export function TimespansPage(state: BaseState) {
                 return older.length;
             }),
     });
+    const lockMs = useMemo(
+        () => ParseMiscSettings(state.user.misc_settings).lock_timers_after_hours * 60 * 60 * 1000,
+        [state.user.misc_settings]
+    );
     const tagColorMap = useMemo(() => {
         const m = new Map();
         for (const c of state.tagColors) {
@@ -213,6 +218,7 @@ export function TimespansPage(state: BaseState) {
                                 setNamespaces={state.setNamespaces}
                                 tagColors={tagColorMap}
                                 timer={ts}
+                                locked={lockMs > 0 && Date.now() - ts.timespan.stop_time > lockMs}
                                 updateTimespan={updateTimespan}
                                 updateTags={updateTags}
                                 continueTimer={continueTimer}

@@ -8,6 +8,7 @@ import {ApiError, ApiUpdateUser} from '../api/api';
 import {ErrorDiv, ErrorDivMsg} from '../components/error_div';
 import {FieldError} from '../components/field_error';
 import {RefreshOnUnauthorized} from '../utils/error';
+import {ParseMiscSettings, SetMiscSetting} from '../utils/misc_settings';
 
 // The settings numbers the server checks (api_user_settings_validate.go), in page order.
 const SETTINGS_NUMBERS = [
@@ -38,6 +39,7 @@ export function SettingsPage(state: BaseState) {
     const themeId = useId();
     const calorieMethodId = useId();
     const customCssId = useId();
+    const lockTimersId = useId();
     // One id per settings number, keyed by its JSON name.
     const numberIdBase = useId();
     const numberId = (field: string) => `${numberIdBase}-${field}`;
@@ -323,6 +325,27 @@ export function SettingsPage(state: BaseState) {
                 userRef.current.day_time_offset_seconds / (60 * 60),
                 (value) => updateNumber('day_time_offset_seconds', Math.round(value * 60 * 60))
             )}
+
+            <div className="flex flex-col gap-1">
+                <label htmlFor={lockTimersId}>Lock Timers After</label>
+                <NumberInput
+                    id={lockTimersId}
+                    className="w-full input-like"
+                    innerClassName="w-full text-left"
+                    label="hours"
+                    labelOnLeftSide={false}
+                    ariaLabel="Lock Timers After"
+                    min={0}
+                    value={ParseMiscSettings(userRef.current.misc_settings).lock_timers_after_hours}
+                    onValueChange={(value) =>
+                        update(
+                            'misc_settings',
+                            SetMiscSetting(userRef.current.misc_settings, 'lock_timers_after_hours', Math.max(0, value))
+                        )
+                    }
+                />
+                <small>Stopped timers older than this show their tags read-only. 0 never locks them.</small>
+            </div>
 
             <label className="flex items-center gap-2 cursor-pointer">
                 <input

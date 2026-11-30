@@ -1,6 +1,8 @@
 import {TaggedTimespan, TblUserTag, TblUserTimespan, UserTimeFormat} from '../../api/types';
 import {DropdownButton} from '../../components/drop_down_button';
 import {TagInput} from '../../components/tag_input';
+import {TagChip} from '../../components/tag_chip';
+import {FmtTagColor, TagToString} from '../../utils/tags';
 import {TimeInput} from '../../components/time_input';
 import {FormatTimerTimestamp} from '../../utils/date_utils';
 import {FormatDuration} from '../../utils/time';
@@ -23,6 +25,8 @@ type TimerPanelProps = {
     setNamespaces: Dispatch<StateUpdater<string[]>>;
     tagColors?: Map<string, string>;
     timer: TaggedTimespan;
+    // Shows the tags read-only, so an old timer's tags aren't changed by a stray click.
+    locked: boolean;
     updateTimespan: (timer: TblUserTimespan) => void;
     updateTags: (timer: TaggedTimespan) => void;
     stopTimer: (timer: TaggedTimespan) => void;
@@ -38,6 +42,7 @@ export const TimerPanel = ({
     setNamespaces,
     tagColors,
     timer,
+    locked,
     updateTimespan,
     updateTags,
     continueTimer,
@@ -100,19 +105,27 @@ export const TimerPanel = ({
         <div className="flex flex-row items-start sm:items-center surface-1">
             <div className="flex flex-1 flex-col gap-2">
                 <div className="flex flex-col gap-2 sm:flex-row">
-                    <TagInput
-                        namespaces={namespaces}
-                        setNamespaces={setNamespaces}
-                        tagColors={tagColors}
-                        thisTags={tags}
-                        onChange={(t: TblUserTag[]) => {
-                            setTags(t);
-                            updateTags({
-                                timespan: {...timer.timespan},
-                                tags: t,
-                            });
-                        }}
-                    />
+                    {locked ? (
+                        <div className="w-full flex flex-wrap items-center gap-1">
+                            {tags.map((tag) => (
+                                <TagChip key={TagToString(tag)} tag={tag} color={FmtTagColor(tagColors?.get(tag.namespace))} />
+                            ))}
+                        </div>
+                    ) : (
+                        <TagInput
+                            namespaces={namespaces}
+                            setNamespaces={setNamespaces}
+                            tagColors={tagColors}
+                            thisTags={tags}
+                            onChange={(t: TblUserTag[]) => {
+                                setTags(t);
+                                updateTags({
+                                    timespan: {...timer.timespan},
+                                    tags: t,
+                                });
+                            }}
+                        />
+                    )}
 
                     <div className="flex flex-row sm:flex-col flex-wrap items-center font-mono justify-evenly">
                         <div className="wsnw">

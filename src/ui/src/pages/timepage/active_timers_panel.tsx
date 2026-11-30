@@ -44,6 +44,7 @@ export const ActiveTimerPanel = ({
                     setNamespaces={setNamespaces}
                     tagColors={tagColors}
                     timer={ts}
+                    locked={false}
                     updateTimespan={updateTimespan}
                     updateTags={updateTags}
                     continueTimer={continueTimer}
