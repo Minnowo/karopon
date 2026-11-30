@@ -261,7 +261,7 @@ export const App = () => {
                 <main
                     id="main-content"
                     tabIndex={-1}
-                    className="pt-12 pb-28 px-4 sm:px-8 md:max-expanded:px-16 expanded:pb-16 expanded:min-w-0 expanded:max-w-[864px] expanded:flex-1"
+                    className="sm:pt-6 pb-28 px-4 sm:px-8 md:max-expanded:px-16 expanded:pb-16 expanded:min-w-0 expanded:max-w-[864px] expanded:flex-1"
                 >
                     <>
                         {/* need this inside a component to prevent a remount of the router when this changes */}
