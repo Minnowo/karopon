@@ -21,9 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -153,7 +150,6 @@ private sealed interface ChartState {
  * One chart with its controls (the web's DashboardCardComponent, minus editing). The range,
  * grouping, style and hidden series can be changed while looking, but aren't saved, like the web.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CardView(vm: StatsViewModel, card: DashboardCard) {
     val ranges = card.ranges
@@ -205,15 +201,14 @@ private fun CardView(vm: StatsViewModel, card: DashboardCard) {
                     )
                 }
             }
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                GraphStyle.entries.forEachIndexed { i, s ->
-                    SegmentedButton(
-                        selected = s == style,
-                        onClick = { style = s },
-                        shape = SegmentedButtonDefaults.itemShape(i, GraphStyle.entries.size),
-                    ) { Text(s.label) }
-                }
-            }
+            DropdownField(
+                label = "Chart",
+                options = GraphStyle.entries,
+                selected = style,
+                optionLabel = { it.label },
+                onSelect = { style = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             when (val s = state) {
                 ChartState.Loading -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
