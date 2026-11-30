@@ -1,6 +1,7 @@
 import {Fragment} from 'preact';
 import {useEffect, useRef, useState} from 'preact/hooks';
 import {StepKind, NewWorkoutLog} from '../../api/types';
+import {EditorDialog} from '../../components/editor_dialog';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {NumberInput} from '../../components/number_input';
 import {FormatDuration} from '../../utils/time';
@@ -110,15 +111,19 @@ function RunSummary(p: RunnerProps) {
     };
 
     return (
-        <div className="surface-1 flex flex-col gap-4">
-            <div>
-                <h1>{run.completed ? 'Workout complete' : 'Workout ended early'}</h1>
-                <small>
+        <EditorDialog
+            title={run.completed ? 'Workout complete' : 'Workout ended early'}
+            subtitle={
+                <>
                     {run.name} - {FormatDuration(activeMs)} - {done} of {total} steps done
                     {run.paused_ms > 0 ? ` - paused ${FormatDuration(run.paused_ms)}` : ''}
-                </small>
-            </div>
-
+                </>
+            }
+            saveLabel="Save Workout"
+            saving={saving}
+            onSave={save}
+            onClose={p.onDiscard}
+        >
             <div className="flex flex-col gap-2">
                 {shown.map((st, i) => {
                     if (st.between) {
@@ -146,16 +151,7 @@ function RunSummary(p: RunnerProps) {
             </label>
 
             <ErrorDiv errorMsg={errorMsg} />
-
-            <div className="flex justify-end gap-2">
-                <button className="btn-outlined-error" onClick={p.onDiscard}>
-                    Discard
-                </button>
-                <button className="btn-success" aria-disabled={saving || undefined} onClick={save}>
-                    Save
-                </button>
-            </div>
-        </div>
+        </EditorDialog>
     );
 }
 
