@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useId, useRef, useState} from 'preact/hooks';
 import {HoldButton} from './hold_button';
-import {DownArrow, UpArrow} from './svg';
+import {Icon} from './icons';
 
 type FloatInputProps = {
     className?: string;
@@ -141,25 +141,28 @@ export function NumberInput({
                 </label>
             )}
 
-            <div className={`flex flex-col justify-between ${buttonClassName}`}>
-                <HoldButton
-                    tabIndex={-1}
-                    disabled={disabled}
-                    onStep={() => stepBy(1)}
-                    className="h-full select-none px-1 pt-0.5 pb-0 leading-none border-none text-xs bg-transparent hover:bg-c-surface-container-5"
-                    ariaLabel={`Increase ${ariaLabel || label || 'value'}`}
-                >
-                    {UpArrow}
-                </HoldButton>
-                <HoldButton
-                    tabIndex={-1}
-                    disabled={disabled}
-                    onStep={() => stepBy(-1)}
-                    className="h-full select-none px-1 pt-0 pb-0.5 leading-none border-none text-xs bg-transparent hover:bg-c-surface-container-5"
-                    ariaLabel={`Decrease ${ariaLabel || label || 'value'}`}
-                >
-                    {DownArrow}
-                </HoldButton>
+            {/* Out of flow, so the steppers take the input's height instead of adding to it. */}
+            <div className={`relative w-6 shrink-0 ${buttonClassName}`}>
+                <div className="absolute inset-0 flex flex-col">
+                    <HoldButton
+                        tabIndex={-1}
+                        disabled={disabled}
+                        onStep={() => stepBy(1)}
+                        className="flex min-h-0 flex-1 select-none items-center justify-center overflow-hidden border-none bg-transparent p-0 hover:bg-c-surface-container-5"
+                        ariaLabel={`Increase ${ariaLabel || label || 'value'}`}
+                    >
+                        <Icon name="keyboardArrowUp" />
+                    </HoldButton>
+                    <HoldButton
+                        tabIndex={-1}
+                        disabled={disabled}
+                        onStep={() => stepBy(-1)}
+                        className="flex min-h-0 flex-1 select-none items-center justify-center overflow-hidden border-none bg-transparent p-0 hover:bg-c-surface-container-5"
+                        ariaLabel={`Decrease ${ariaLabel || label || 'value'}`}
+                    >
+                        <Icon name="keyboardArrowDown" />
+                    </HoldButton>
+                </div>
             </div>
         </div>
     );

@@ -2,7 +2,7 @@ import {useEffect, useId, useMemo, useRef, useState} from 'preact/hooks';
 import {RefObject} from 'preact';
 import {BarrelPicker} from './barrel_picker';
 import {DoRender} from '../hooks/doRender';
-import {StopWatchSvg} from './svg';
+import {Icon} from './icons';
 
 const THIS_YEAR = new Date().getFullYear();
 const YEARS_TO_ALLOW = 1000;
@@ -500,13 +500,13 @@ export const TimeInput = ({
                 <button
                     tabIndex={-1}
                     aria-label="Open time picker"
-                    className="h-full select-none ml-2 px-2 p-0 leading-none border-none bg-transparent hover:bg-c-surface-container-3"
+                    className="-my-1 flex select-none items-center self-stretch ml-2 px-2 p-0 leading-none border-none bg-transparent hover:bg-c-surface-container-3"
                     onClick={(e) => {
                         e.stopPropagation();
                         setDialogOpen(true);
                     }}
                 >
-                    {StopWatchSvg}
+                    <Icon name="schedule" size="1lh" />
                 </button>
             </div>
 

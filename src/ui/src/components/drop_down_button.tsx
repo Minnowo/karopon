@@ -3,7 +3,7 @@
 
 import {ComponentChildren} from 'preact';
 import {useEffect, useId, useLayoutEffect, useRef, useState} from 'preact/hooks';
-import {ThreeVertDots} from './svg';
+import {Icon} from './icons';
 
 // Space kept between the menu and the window edge, in CSS pixels.
 const EDGE_GAP = 8;
@@ -218,7 +218,9 @@ export function DropdownButton({
                 onKeyDown={onTriggerKeyDown}
             >
                 {label === undefined ? (
-                    ThreeVertDots
+                    <span className="flex items-center justify-center">
+                        <Icon name="moreVert" />
+                    </span>
                 ) : (
                     <>
                         {icon}

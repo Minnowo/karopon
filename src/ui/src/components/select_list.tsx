@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState, useCallback, useId} from 'preact/hooks';
 import {usePlacedList} from '../hooks/usePlacedList';
 import {useDebouncedCallback} from '../hooks/useDebounce';
-import {DownArrow} from './svg';
+import {Icon} from './icons';
 
 type FuzzySearchProps<T> = {
     data: T[];
@@ -280,7 +280,7 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
                         }
                     }}
                 >
-                    {DownArrow}
+                    <Icon name="arrowDropDown" size="1lh" />
                 </button>
             </div>
             {open && (

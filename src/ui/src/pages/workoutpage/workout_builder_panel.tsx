@@ -5,7 +5,6 @@ import {NumberInput} from '../../components/number_input';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
-import {DownArrow, UpArrow} from '../../components/svg';
 import {Icon} from '../../components/icons';
 import {FormatDuration} from '../../utils/time';
 import {StepExerciseField} from './step_exercise_field';
@@ -235,14 +234,14 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         aria-label="Move step up"
                         onClick={() => updateSet(setIdx, (b) => ({...b, steps: move(b.steps, stepIdx, -1)}))}
                     >
-                        {UpArrow}
+                        <Icon name="keyboardArrowUp" size="1lh" />
                     </button>
                     <button
                         disabled={stepIdx === count - 1}
                         aria-label="Move step down"
                         onClick={() => updateSet(setIdx, (b) => ({...b, steps: move(b.steps, stepIdx, 1)}))}
                     >
-                        {DownArrow}
+                        <Icon name="keyboardArrowDown" size="1lh" />
                     </button>
                 </div>
             </div>
@@ -318,14 +317,14 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                     Duplicate Set
                 </button>
                 <button disabled={setIdx === 0} aria-label="Move set up" onClick={() => updateSets((bs) => move(bs, setIdx, -1))}>
-                    {UpArrow}
+                    <Icon name="keyboardArrowUp" size="1lh" />
                 </button>
                 <button
                     disabled={setIdx === structure.sets.length - 1}
                     aria-label="Move set down"
                     onClick={() => updateSets((bs) => move(bs, setIdx, 1))}
                 >
-                    {DownArrow}
+                    <Icon name="keyboardArrowDown" size="1lh" />
                 </button>
             </div>
         </div>
