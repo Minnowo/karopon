@@ -2,12 +2,12 @@ import {useId, useMemo, useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
 import {StepKind, StepKindValues, TblUserExercise, TblUserWorkout} from '../../api/types';
 import {NumberInput} from '../../components/number_input';
-import {FuzzySearch} from '../../components/select_list';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
 import {DownArrow, UpArrow} from '../../components/svg';
 import {FormatDuration} from '../../utils/time';
+import {StepExerciseField} from './step_exercise_field';
 import {
     CueSettings,
     EmptyStructure,
@@ -81,7 +81,6 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
     const [structure, setStructure] = useState<WorkoutStructure>(() =>
         p.initial ? ParseStructure(p.initial.structure) : {...EmptyStructure(), sets: [NewWorkoutSet()]}
     );
-    const [queries, setQueries] = useState<string[]>([]);
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
     const [nameError, setNameError] = useState<string | undefined>(undefined);
     const [saving, setSaving] = useState<boolean>(false);
@@ -96,13 +95,6 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
 
     const updateStep = (setIdx: number, stepIdx: number, patch: Partial<WorkoutStep>) =>
         updateSet(setIdx, (b) => ({...b, steps: b.steps.map((st, j) => (j === stepIdx ? {...st, ...patch} : st))}));
-
-    const setQuery = (setIdx: number, q: string) =>
-        setQueries((qs) => {
-            const out = [...qs];
-            out[setIdx] = q;
-            return out;
-        });
 
     const onSaveClick = () => {
         if (saving) {
@@ -194,7 +186,13 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
         return (
             <div key={stepIdx} className="surface-3 flex flex-col gap-2">
                 <div className="flex items-start gap-2">
-                    <h3 className="flex-1 min-w-0 word-break-word">{ex ? ex.name : '(deleted exercise)'}</h3>
+                    <StepExerciseField
+                        exercises={p.exercises}
+                        currentName={ex ? ex.name : ''}
+                        ariaLabel={`Exercise for step ${stepIdx + 1} (set ${setIdx + 1})${ex ? '' : ', deleted exercise'}`}
+                        placeholder={ex ? 'Search exercises' : '(deleted exercise)'}
+                        onPick={(e) => updateStep(setIdx, stepIdx, {exercise_id: e.id})}
+                    />
                     <button
                         className="btn-outlined-error"
                         aria-label={ex ? `Remove ${ex.name}` : 'Remove step'}
@@ -298,31 +296,19 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 </div>
             </div>
 
-            {b.steps.length > 0 && (
-                <div className="flex flex-col gap-2">
-                    {b.steps.map((st, stepIdx) => renderStep(setIdx, stepIdx, st, b.steps.length))}
+            <div className="flex flex-col gap-2">
+                {b.steps.map((st, stepIdx) => renderStep(setIdx, stepIdx, st, b.steps.length))}
+                {/* Always-empty last row: picking an exercise here appends a step and a fresh empty row. */}
+                <div className="surface-3 flex">
+                    <StepExerciseField
+                        exercises={p.exercises}
+                        currentName=""
+                        ariaLabel={`Add exercise (set ${setIdx + 1})`}
+                        placeholder="Add exercise"
+                        onPick={(e) => updateSet(setIdx, (x) => ({...x, steps: [...x.steps, NewWorkoutStep(e.id)]}))}
+                    />
                 </div>
-            )}
-
-            <FuzzySearch<TblUserExercise>
-                label="Add Exercise"
-                ariaLabel={`Add Exercise (set ${setIdx + 1})`}
-                query={queries[setIdx] ?? ''}
-                onQueryChange={(q) => setQuery(setIdx, q)}
-                data={p.exercises}
-                dataDisplayStr={(e) => e.name}
-                dataSearchStr={(e) => e.name}
-                className="w-full"
-                placeholder="Search exercises"
-                noResultsText="No matching exercise"
-                onSelect={(e) => {
-                    if (!e) {
-                        return;
-                    }
-                    updateSet(setIdx, (x) => ({...x, steps: [...x.steps, NewWorkoutStep(e.id)]}));
-                    setQuery(setIdx, '');
-                }}
-            />
+            </div>
 
             <div className="flex justify-end gap-2">
                 <button

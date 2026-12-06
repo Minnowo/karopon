@@ -197,6 +197,9 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
                 aria-activedescendant={open && selectedIndex !== null ? optionId(selectedIndex) : undefined}
                 onInput={(e) => {
                     const val = (e.target as HTMLInputElement).value;
+                    // The shown matches are for the old text until the debounced search runs;
+                    // drop the selection so Enter cannot pick one of them.
+                    setSelectedIndex(null);
                     debounceSearch(val);
                     if (p.onQueryChange) {
                         p.onQueryChange(val);
