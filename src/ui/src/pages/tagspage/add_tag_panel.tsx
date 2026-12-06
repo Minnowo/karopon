@@ -19,7 +19,7 @@ export const AddTagPanel = ({
     initialNamespace = '',
     initialName = '',
     title = 'New Tag',
-    submitLabel = 'Create Tag',
+    submitLabel = 'Create',
     showMergeOption = false,
     onCreate,
     onCancel,

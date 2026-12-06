@@ -96,7 +96,7 @@ export function StatsPage(state: BaseState) {
                 <AddEditDashboardPanel
                     titleLabel="New View"
                     initialName=""
-                    confirmLabel="Create View"
+                    confirmLabel="Create"
                     saving={adding}
                     error={addError}
                     onConfirm={onAdd}

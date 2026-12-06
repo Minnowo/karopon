@@ -47,7 +47,7 @@ export function AddReminderPanel({
     activities,
     hour12,
     title = 'New Reminder',
-    submitLabel = 'Create Reminder',
+    submitLabel = 'Create',
     initial,
     onCreate,
     onCancel,

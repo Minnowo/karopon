@@ -110,7 +110,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
     return (
         <EditorDialog
             title={isEditing ? 'Edit Goal' : 'New Goal'}
-            saveLabel={isEditing ? 'Save' : 'Create Goal'}
+            saveLabel={isEditing ? 'Save' : 'Create'}
             saving={saving}
             onSave={doCreateOrUpdate}
             onClose={onCancel}

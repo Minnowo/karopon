@@ -43,7 +43,7 @@ export const AddBodyMetricPanel = ({onCreate, onCancel}: AddBodyMetricPanelProps
     };
 
     return (
-        <EditorDialog title="New Body Metric" saveLabel="Create Metric" saving={saving} onSave={handleSubmit} onClose={onCancel}>
+        <EditorDialog title="New Body Metric" saveLabel="Create" saving={saving} onSave={handleSubmit} onClose={onCancel}>
             <div className="flex flex-col sm:flex-row gap-2">
                 <div className="flex-1 flex flex-col gap-1">
                     <input

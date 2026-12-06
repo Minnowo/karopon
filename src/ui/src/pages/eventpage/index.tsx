@@ -142,7 +142,7 @@ export const EventsPage = (state: BaseState) => {
                     key={`e-${editEvent.eventlog.id}`}
                     copyDate={true}
                     dialogTitle={'Edit Event'}
-                    saveButtonTitle={'Update Event'}
+                    saveButtonTitle="Save"
                     user={state.user}
                     foods={state.foods}
                     events={state.events}

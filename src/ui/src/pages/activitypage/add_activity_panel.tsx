@@ -24,7 +24,7 @@ export function AddActivityPanel({
     setNamespaces,
     tagColors,
     title = 'New Break Activity',
-    submitLabel = 'Create Activity',
+    submitLabel = 'Create',
     initial,
     onCreate,
     onCancel,
