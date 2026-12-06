@@ -26,8 +26,11 @@ android {
         applicationId = "cc.headpats.karopon"
         minSdk = 27
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // Bump both for every release. The release workflow checks that versionName matches the
+        // tag and that versionCode is higher than the last release's, and reads them with a
+        // plain pattern, so keep them literal values on their own lines.
+        versionCode = 700
+        versionName = "0.7.0"
     }
 
     signingConfigs {
