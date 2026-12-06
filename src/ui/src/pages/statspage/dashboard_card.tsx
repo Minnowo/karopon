@@ -28,6 +28,8 @@ import {ParseRelativeTimeExpr} from '../../utils/timerange';
 import {DropdownButton} from '../../components/drop_down_button';
 import {DashboardCardEditor} from './dashboard_card_editor';
 import {FormatDuration} from '../../utils/time';
+import {CopyText} from '../../utils/clipboard';
+import {ChartText} from './chart_text';
 
 const EMPTY_CHART_DATA: ChartData = {labels: [], rows: [], colors: []};
 
@@ -572,6 +574,16 @@ export function DashboardCardComponent({
                     actions={[
                         {label: 'Edit', onClick: onStartEdit},
                         {label: 'Duplicate', onClick: onDuplicate},
+                        {
+                            label: 'Copy as Text',
+                            // The chart is not shown while it is being edited.
+                            disabled: editing,
+                            onClick: () => {
+                                if (thisRef.current) {
+                                    void CopyText(ChartText(card.title, thisRef.current));
+                                }
+                            },
+                        },
                         {label: 'Move Up', disabled: isFirst, onClick: handleMoveUP},
                         {label: 'Move Down', disabled: isLast, onClick: handleMoveDown},
                         {label: 'Delete', dangerous: true, onClick: onRemove},

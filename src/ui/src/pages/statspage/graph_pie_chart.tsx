@@ -118,18 +118,18 @@ export const PieChart = ({
                         </svg>
                         {hoverText && <div className="text-c-on-surface font-bold text-lg pb-2">{hoverText}</div>}
                     </div>
-                    <div className="flex gap-4 mt-4 flex-wrap">
+                    <ul className="flex gap-4 mt-4 flex-wrap">
                         {slices.map((slice, i) => (
-                            <div key={i} className="flex items-center gap-1">
+                            <li key={i} className="flex items-center gap-1">
                                 <div style={{backgroundColor: slice.color}} className="min-w-4 w-4 min-h-4 h-4 rounded-full" />
                                 <span className="text-sm word-break-word">
                                     {slice.label} {((slice.value / total) * 100).toFixed(1)}
                                     {'% '}{' '}
                                     {FormatWithUnit(formatValue?.(slice.value) ?? slice.value.toFixed(precision), slice.unit)}
                                 </span>
-                            </div>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 </>
             )}
         </div>
