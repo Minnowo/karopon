@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -26,7 +23,6 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,8 +39,10 @@ import cc.headpats.karopon.web.ServerWebView
 import cc.headpats.karopon.web.bridge.JsBridges
 import kotlinx.coroutines.launch
 
-/** App shell: top bar and drawer around the web UI, with native screens drawn over it. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * App shell: the web UI full height, with a drawer that opens on a swipe in from the left edge,
+ * and native screens drawn over it.
+ */
 @Composable
 fun KaroponApp(
     url: String?,
@@ -62,7 +60,8 @@ fun KaroponApp(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Swiping only closes the drawer, so horizontal swipes still reach the web UI.
+        // Swiping here only closes the drawer; it opens from the left edge (EdgeSwipeLayout), so
+        // other horizontal swipes still reach the web UI.
         ModalNavigationDrawer(
             drawerState = drawerState,
             gesturesEnabled = drawerState.isOpen,
@@ -97,24 +96,14 @@ fun KaroponApp(
                 }
             },
         ) {
-            Scaffold(
-                topBar = {
-                    TopAppBar(
-                        title = { Text("Karopon") },
-                        navigationIcon = {
-                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                Icon(Icons.Filled.Menu, contentDescription = "Menu")
-                            }
-                        },
-                    )
-                },
-            ) { padding ->
+            Scaffold { padding ->
                 ServerWebView(
                     url = url,
                     jsBridges = jsBridges,
                     refreshTriggerDp = settings.refreshTriggerDp,
                     // Whatever is drawn over the page gets Back first.
                     backEnabled = !drawerState.isOpen && !showSettings && !showNative,
+                    onOpenMenu = { scope.launch { drawerState.open() } },
                     // Edge-to-edge leaves resizing for the keyboard to us, or it would cover focused inputs.
                     modifier = Modifier
                         .padding(padding)

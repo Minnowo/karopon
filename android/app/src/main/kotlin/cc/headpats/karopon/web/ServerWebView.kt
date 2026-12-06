@@ -11,9 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import cc.headpats.karopon.web.bridge.JsBridges
 import cc.headpats.karopon.web.bridge.RefreshJsBridge
@@ -37,6 +39,8 @@ private class WebHistory {
  * @param refreshTriggerDp pull distance that triggers a reload, 0 disables pull-to-refresh.
  * @param backEnabled whether Back may go back in the page's history. False while something drawn
  *   over the page (drawer, native screen) should get Back instead.
+ * @param onOpenMenu opens the app drawer; called on a swipe in from the left edge, or from the
+ *   "Open app menu" accessibility action.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -45,8 +49,10 @@ fun ServerWebView(
     jsBridges: JsBridges,
     refreshTriggerDp: Int,
     backEnabled: Boolean,
+    onOpenMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val openMenu by rememberUpdatedState(onOpenMenu)
     val history = remember { WebHistory() }
     var canGoBack by remember { mutableStateOf(false) }
     var jsDialog by remember { mutableStateOf<JsDialog?>(null) }
@@ -104,9 +110,21 @@ fun ServerWebView(
                 ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
             )
             swipeRefresh.setOnRefreshListener { webView.reload() }
-            swipeRefresh
+            // There is no menu button, so screen reader users need another way to the drawer.
+            ViewCompat.addAccessibilityAction(webView, "Open app menu") { _, _ ->
+                openMenu()
+                true
+            }
+            val edgeSwipe = EdgeSwipeLayout(context)
+            edgeSwipe.onEdgeSwipe = { openMenu() }
+            edgeSwipe.addView(
+                swipeRefresh,
+                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+            )
+            edgeSwipe
         },
-        update = { swipeRefresh ->
+        update = { edgeSwipe ->
+            val swipeRefresh = edgeSwipe.getChildAt(0) as VerticalSwipeRefreshLayout
             // SwipeRefreshLayout adds its own spinner view as the first child.
             val webView = swipeRefresh.children.first { it is WebView } as WebView
 
