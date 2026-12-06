@@ -76,7 +76,8 @@ export function AddFoodlogPanelRow({
     return (
         <li className="surface-2 flex flex-col gap-1">
             <div className="flex flex-wrap items-start gap-2">
-                <div className="flex min-w-40 flex-1 flex-col gap-1">
+                {/* Grow 999 gives the name the free space; once the amount wraps, its group fills the line. */}
+                <div className="flex min-w-40 flex-[999_1_0%] flex-col gap-1">
                     <FuzzySearch<TblUserFood>
                         query={foodTemplate.current.name}
                         onQueryChange={(q) => {
@@ -114,7 +115,7 @@ export function AddFoodlogPanelRow({
                     />
                     <FieldError id={nameErrorId} message={nameError} />
                 </div>
-                <div className="flex items-start gap-2">
+                <div className="flex grow items-start justify-between gap-2">
                     {/* Sized for 4 digits and the unit: larger amounts are rare, and the name gets the room. */}
                     <div className="flex flex-col gap-1">
                         <NumberInput
@@ -149,7 +150,7 @@ export function AddFoodlogPanelRow({
                         aria-label={food.name ? `Remove ${food.name}` : 'Remove food row'}
                         onClick={() => deleteSelf()}
                     >
-                        <Icon name="close" />
+                        <Icon name="close" size="1lh" />
                     </button>
                 </div>
             </div>

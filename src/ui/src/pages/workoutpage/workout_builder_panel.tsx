@@ -199,7 +199,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         aria-label={ex ? `Remove ${ex.name}` : 'Remove step'}
                         onClick={() => updateSet(setIdx, (b) => ({...b, steps: b.steps.filter((_, j) => j !== stepIdx)}))}
                     >
-                        <Icon name="close" />
+                        <Icon name="close" size="1lh" />
                     </button>
                 </div>
 
@@ -267,7 +267,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         aria-label={`Delete set ${setIdx + 1}`}
                         onClick={() => updateSets((bs) => bs.filter((_, j) => j !== setIdx))}
                     >
-                        <Icon name="close" />
+                        <Icon name="close" size="1lh" />
                     </button>
                 </div>
                 <div className="flex items-end gap-2">

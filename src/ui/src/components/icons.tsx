@@ -60,8 +60,9 @@ export type IconName = keyof typeof ICONS;
 type IconProps = {
     name: IconName;
     filled?: boolean;
-    // Width and height in CSS pixels; 24 unless a small control needs less.
-    size?: number;
+    // Width and height: CSS pixels, or a CSS length. '1lh' matches the text line and, unlike em,
+    // also grows with Android's font scaling in the WebView.
+    size?: number | string;
 };
 
 // Icon draws a 24px icon in the current text color. It is decorative: the
