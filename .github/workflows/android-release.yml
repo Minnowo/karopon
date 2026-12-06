@@ -1,0 +1,229 @@
+# Builds signed release APKs and publishes them as a GitHub release. Run it by hand from the
+# Actions tab with a tag such as 0.6.0. If the tag exists, that commit is built; if not, the
+# commit of the branch picked in "Use workflow from" is built and the tag is created on it.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   ANDROID_KEYSTORE_BASE64    the keystore file, base64 encoded: base64 -w0 release.jks
+#   ANDROID_KEYSTORE_PASSWORD  the keystore password
+#   ANDROID_KEY_ALIAS          the key's alias in the keystore
+#   ANDROID_KEY_PASSWORD       the key's password
+
+name: Android Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, like 0.6.0 (created if it doesn't exist)"
+        required: true
+        type: string
+      prerelease:
+        description: "Mark the release as a pre-release"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+
+    env:
+      # Keep in sync with docker/Dockerfile.android.build and android.yml.
+      NDK_VERSION: "27.1.12297006"
+      GRADLE_VERSION: "8.9"
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Tags and history, to find an existing tag and for the release notes.
+          fetch-depth: 0
+
+      # Runs before the build, so a forgotten version bump fails in seconds. versionName must be
+      # the tag, and versionCode must be higher than the last release's, or Android won't install
+      # the new APK over the old one.
+      - name: Check the tag and the app version
+        run: |
+          if [[ ! "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' is not MAJOR.MINOR.PATCH (an optional leading v is allowed)."
+            exit 1
+          fi
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::A release for $TAG already exists. Delete it first or pick a new tag."
+            exit 1
+          fi
+
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            git checkout --detach "refs/tags/$TAG"
+            echo "Building existing tag $TAG"
+          else
+            echo "Tag $TAG does not exist; it will be created on $(git rev-parse --short HEAD)"
+          fi
+
+          gradle_file=android/app/build.gradle.kts
+
+          # field NAME prints the one literal value of NAME read from stdin, or fails.
+          field() {
+            local values
+            values=$(sed -nE "s/^[[:space:]]*$1 = \"?([^\"]*)\"?[[:space:]]*$/\1/p")
+            if [[ -z "$values" || "$values" == *$'\n'* ]]; then
+              return 1
+            fi
+            printf '%s' "$values"
+          }
+
+          if ! name=$(field versionName < "$gradle_file") || ! code=$(field versionCode < "$gradle_file"); then
+            echo "::error file=$gradle_file::Could not read one literal versionName and versionCode."
+            exit 1
+          fi
+          if [[ ! "$code" =~ ^[0-9]+$ ]]; then
+            echo "::error file=$gradle_file::versionCode '$code' is not a number."
+            exit 1
+          fi
+          echo "App version: $name ($code)"
+
+          if [[ "$name" != "${TAG#v}" ]]; then
+            echo "::error file=$gradle_file::versionName is '$name' but the tag is '$TAG'. Set versionName = \"${TAG#v}\" and bump versionCode."
+            exit 1
+          fi
+
+          # The newest published release, compared by what its tag's build.gradle.kts says.
+          prev=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [[ -z "$prev" ]]; then
+            echo "No earlier release to compare versionCode with."
+          elif ! prev_code=$(git show "refs/tags/$prev:$gradle_file" 2> /dev/null | field versionCode) ||
+            [[ ! "$prev_code" =~ ^[0-9]+$ ]]; then
+            echo "::warning::Could not read versionCode at $prev; skipping the versionCode check."
+          elif (( code <= prev_code )); then
+            echo "::error file=$gradle_file::versionCode is $code but release $prev already used $prev_code. Set versionCode to at least $((prev_code + 1))."
+            exit 1
+          else
+            echo "versionCode $code is above $prev_code from release $prev."
+          fi
+
+          {
+            echo "RELEASE_SHA=$(git rev-parse HEAD)"
+            echo "VERSION_NAME=$name"
+          } >> "$GITHUB_ENV"
+
+      # A release must never fall back to the debug key, which the build does when no keystore
+      # is given.
+      - name: Write the keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=()
+          [[ -n "$KEYSTORE_BASE64" ]] || missing+=(ANDROID_KEYSTORE_BASE64)
+          [[ -n "$KEYSTORE_PASSWORD" ]] || missing+=(ANDROID_KEYSTORE_PASSWORD)
+          [[ -n "$KEY_ALIAS" ]] || missing+=(ANDROID_KEY_ALIAS)
+          [[ -n "$KEY_PASSWORD" ]] || missing+=(ANDROID_KEY_PASSWORD)
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Missing repository secrets: ${missing[*]}"
+            exit 1
+          fi
+
+          keystore="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          echo "RELEASE_STORE_FILE=$keystore" >> "$GITHUB_ENV"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/ui/package-lock.json
+
+      # The Go server embeds src/ui/dist, which the app's native library is built from.
+      - name: Build UI
+        working-directory: src/ui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "ndk;$NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+          # A release build should not write caches that later builds reuse.
+          cache-read-only: true
+
+      - name: Build release APKs
+        working-directory: android
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle --console=plain :app:assembleRelease
+
+      - name: Check the signature and collect the APKs
+        run: |
+          build_tools=$(printf '%s\n' "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          mkdir -p dist
+
+          shopt -s nullglob
+          apks=(android/app/build/outputs/apk/release/app-*-release.apk)
+          if (( ${#apks[@]} == 0 )); then
+            echo "::error::The build produced no release APKs."
+            exit 1
+          fi
+
+          for apk in "${apks[@]}"; do
+            certs=$("$build_tools/apksigner" verify --print-certs "$apk")
+            if grep -q "CN=Android Debug" <<< "$certs"; then
+              echo "::error::$apk is signed with the debug key."
+              exit 1
+            fi
+
+            abi=$(basename "$apk" -release.apk)
+            abi=${abi#app-}
+            cp "$apk" "dist/karopon-$VERSION_NAME-$abi.apk"
+          done
+
+          cd dist
+          sha256sum -- *.apk > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish the release
+        env:
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          args=(--target "$RELEASE_SHA" --title "$TAG" --generate-notes)
+          if [[ "$PRERELEASE" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$TAG" "${args[@]}" dist/*
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"

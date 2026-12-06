@@ -49,6 +49,8 @@ Release builds are signed with the release keystore when these environment varia
 | `RELEASE_KEY_ALIAS` | Key alias |
 | `RELEASE_KEY_PASSWORD` | Key password |
 
+GitHub releases are built by the `Android Release` workflow (`.github/workflows/android-release.yml`): run it from the Actions tab with a tag. The header of that file lists the repository secrets it needs. Before a release, set `versionName` in `app/build.gradle.kts` to the tag (without a leading `v`) and raise `versionCode`; the workflow stops if either is off.
+
 ### Gradle wrapper
 
 The Gradle wrapper isn't committed. Generate it with the below command, using same version as `GRADLE_VERSION` in `docker/Dockerfile.android.build`:
