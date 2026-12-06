@@ -16,12 +16,18 @@ type AndroidThemeBridge = {
     setColors(colors: string): void;
 };
 
+// Whether the app's pull-to-refresh may reload the page.
+type AndroidRefreshBridge = {
+    setAllowed(allowed: boolean): void;
+};
+
 declare global {
     // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- global augmentation requires interface
     interface Window {
         AndroidAlarms?: AndroidAlarmsBridge;
         AndroidTts?: AndroidTtsBridge;
         AndroidTheme?: AndroidThemeBridge;
+        AndroidRefresh?: AndroidRefreshBridge;
     }
 }
 
@@ -96,4 +102,36 @@ export const SyncAndroidTheme = (): void => {
     }
 
     bridge.setColors(JSON.stringify(colors));
+};
+
+// Pages with their own unsaved edits; refresh stays off there even when nothing is edited.
+const NO_REFRESH_PAGES = ['#settings'];
+
+// WatchAndroidRefresh tells the app when its pull-to-refresh may reload the page: not while a
+// dialog is open or on a NO_REFRESH_PAGES page, where a reload would lose what the user typed.
+// Does nothing outside the Android app. Returns a function that stops watching.
+export const WatchAndroidRefresh = (): (() => void) | undefined => {
+    const bridge = window.AndroidRefresh;
+    if (!bridge) {
+        return undefined;
+    }
+
+    let last: boolean | null = null;
+    const update = () => {
+        const allowed = document.querySelector('dialog[open]') === null && !NO_REFRESH_PAGES.includes(location.hash);
+        if (allowed !== last) {
+            last = allowed;
+            bridge.setAllowed(allowed);
+        }
+    };
+
+    const observer = new MutationObserver(update);
+    observer.observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['open']});
+    window.addEventListener('hashchange', update);
+    update();
+
+    return () => {
+        observer.disconnect();
+        window.removeEventListener('hashchange', update);
+    };
 };

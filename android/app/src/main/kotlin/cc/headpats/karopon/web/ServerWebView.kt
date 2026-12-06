@@ -1,6 +1,7 @@
 package cc.headpats.karopon.web
 
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.children
 import cc.headpats.karopon.web.bridge.JsBridges
+import cc.headpats.karopon.web.bridge.RefreshJsBridge
 
 // The web UI's logout endpoint; it redirects to the login page.
 private const val LOGOUT_PATH = "/api/logout"
@@ -63,6 +65,8 @@ fun ServerWebView(
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 jsBridges.addTo(this)
+                // Name must match src/ui/src/platform/android.ts.
+                addJavascriptInterface(RefreshJsBridge { swipeRefresh.pageAllowsRefresh = it }, "AndroidRefresh")
                 webViewClient = object : WebViewClient() {
                     // onPageStarted only sees where the logout redirects to, so catch it here.
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -71,6 +75,11 @@ fun ServerWebView(
                             history.clearOnFinish = true
                         }
                         return false
+                    }
+
+                    // A page that never reports (e.g. an error page) can still be refreshed.
+                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                        swipeRefresh.pageAllowsRefresh = true
                     }
 
                     override fun onPageFinished(view: WebView, url: String?) {
