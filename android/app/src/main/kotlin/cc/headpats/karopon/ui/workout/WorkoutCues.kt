@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.media.ToneGenerator
 import cc.headpats.karopon.model.CueEvent
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.CueSettings
 import cc.headpats.karopon.model.RunStep
 import cc.headpats.karopon.model.StepKind
@@ -17,14 +18,14 @@ private const val TONE_MS = 200
  * Turns run events into speech and tones, as a workout's cue settings allow (the web's cues.ts).
  * Speaks through the same TextToSpeech wrapper the web UI uses, so other audio ducks the same way.
  */
-class WorkoutCues(context: Context) {
+class WorkoutCues(private val context: Context) {
     private val tts = TtsJsBridge(context)
     private val tones = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, TONE_VOLUME) }.getOrNull()
 
     fun play(e: CueEvent, cues: CueSettings) {
         when (e) {
             is CueEvent.Next -> if (cues.sayNext) {
-                tts.speak("Next, ${e.next.name}", true)
+                tts.speak(context.getString(R.string.workout_cue_next, e.next.name), true)
             }
             is CueEvent.Countdown -> {
                 if (cues.beeps) {
@@ -42,19 +43,19 @@ class WorkoutCues(context: Context) {
                 val next = if (e is CueEvent.Step) e.next else (e as CueEvent.Start).next
                 val lines = mutableListOf<String>()
                 if (e is CueEvent.Start && cues.sayStep) {
-                    lines += "Workout begin"
+                    lines += context.getString(R.string.workout_cue_begin)
                 }
                 if (e is CueEvent.Step && e.setEnded != null && cues.saySetEnd) {
-                    lines += "${e.setEnded.setTitle} complete"
+                    lines += context.getString(R.string.workout_cue_set_complete, e.setEnded.setTitle(context))
                 }
                 if (e is CueEvent.Step && e.setStarted && cues.saySetStart) {
-                    lines += "Starting ${step.setTitle}"
+                    lines += context.getString(R.string.workout_cue_set_starting, step.setTitle(context))
                 }
                 if (cues.sayStep) {
-                    lines += spokenStep(step)
+                    lines += spokenStep(context, step)
                 }
                 if (step.between && next != null && cues.sayNext) {
-                    lines += "Next, ${next.name}"
+                    lines += context.getString(R.string.workout_cue_next, next.name)
                 }
                 if (lines.isNotEmpty()) {
                     tts.speak(lines.joinToString(". "), true)
@@ -66,10 +67,10 @@ class WorkoutCues(context: Context) {
                 }
                 val lines = mutableListOf<String>()
                 if (cues.saySetEnd) {
-                    lines += "${e.last.setTitle} complete"
+                    lines += context.getString(R.string.workout_cue_set_complete, e.last.setTitle(context))
                 }
                 if (cues.sayDone) {
-                    lines += "Workout complete"
+                    lines += context.getString(R.string.workout_cue_done)
                 }
                 if (lines.isNotEmpty()) {
                     tts.speak(lines.joinToString(". "), true)
@@ -91,15 +92,17 @@ class WorkoutCues(context: Context) {
 }
 
 /** "Push-ups, 12 reps" or "Squat, 8 reps, 60 kg". */
-private fun spokenStep(st: RunStep): String {
+private fun spokenStep(context: Context, st: RunStep): String {
     val t = st.target
+    val res = context.resources
     if (st.between) {
-        return "${st.name} starts in ${t.seconds} seconds"
+        return res.getQuantityString(R.plurals.workout_cue_starts_in, t.seconds, st.name, t.seconds)
     }
     return when (st.kind) {
-        StepKind.TIMED -> "${st.name}, ${t.seconds} seconds"
-        StepKind.REPS -> "${st.name}, ${t.reps} reps"
-        StepKind.WEIGHTED -> "${st.name}, ${t.reps} reps, ${formatNumber(t.weight)} ${t.unit}".trim()
-        StepKind.DISTANCE -> "${st.name}, ${formatNumber(t.distance)} ${t.unit}".trim()
+        StepKind.TIMED -> res.getQuantityString(R.plurals.workout_cue_timed, t.seconds, st.name, t.seconds)
+        StepKind.REPS -> res.getQuantityString(R.plurals.workout_cue_reps, t.reps, st.name, t.reps)
+        StepKind.WEIGHTED ->
+            res.getQuantityString(R.plurals.workout_cue_weighted, t.reps, st.name, t.reps, formatNumber(t.weight), t.unit).trim()
+        StepKind.DISTANCE -> context.getString(R.string.workout_cue_distance, st.name, formatNumber(t.distance), t.unit).trim()
     }
 }

@@ -21,11 +21,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.model.Timespan
 import cc.headpats.karopon.ui.components.DateTimeFields
@@ -58,12 +61,13 @@ fun TimerEditorDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val timesInvalid = !isNew && !running && stop < start
 
     FullScreenDialog(
-        title = if (isNew) "New timer" else "Edit timer",
-        actionLabel = if (isNew) "Start" else "Save",
+        title = if (isNew) stringResource(R.string.time_timer_new) else stringResource(R.string.time_timer_edit),
+        actionLabel = if (isNew) stringResource(R.string.time_start) else stringResource(R.string.common_save),
         busy = saving,
         onDismiss = onDismiss,
         onAction = {
@@ -79,7 +83,7 @@ fun TimerEditorDialog(
                     onSave(span)
                     onDismiss()
                 } catch (e: Exception) {
-                    error = errorText(e)
+                    error = errorText(context, e)
                 } finally {
                     saving = false
                 }
@@ -100,19 +104,19 @@ fun TimerEditorDialog(
             }
             if (isNew) {
                 Text(
-                    "The timer starts when you tap Start, and runs until you stop it. Tags describe what it's tracking, e.g. project:karopon and work:development.",
+                    stringResource(R.string.time_timer_help),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                Text("Start", style = MaterialTheme.typography.labelLarge)
-                DateTimeFields(millis = start, onChange = { start = it }, label = "Start")
+                Text(stringResource(R.string.time_start_time), style = MaterialTheme.typography.labelLarge)
+                DateTimeFields(millis = start, onChange = { start = it }, label = stringResource(R.string.time_start_time))
                 if (!running) {
-                    Text("Stop", style = MaterialTheme.typography.labelLarge)
-                    DateTimeFields(millis = stop, onChange = { stop = it }, label = "Stop")
+                    Text(stringResource(R.string.time_stop_time), style = MaterialTheme.typography.labelLarge)
+                    DateTimeFields(millis = stop, onChange = { stop = it }, label = stringResource(R.string.time_stop_time))
                     if (timesInvalid) {
                         Text(
-                            "The stop time is before the start time",
+                            stringResource(R.string.time_stop_before_start),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -134,7 +138,7 @@ fun TimerEditorDialog(
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text("Note") },
+                label = { Text(stringResource(R.string.time_note)) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier
                     .fillMaxWidth()

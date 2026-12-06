@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
+import cc.headpats.karopon.R
 import cc.headpats.karopon.web.bridge.JsBridges
 import cc.headpats.karopon.web.bridge.RefreshJsBridge
 
@@ -111,7 +112,7 @@ fun ServerWebView(
             )
             swipeRefresh.setOnRefreshListener { webView.reload() }
             // There is no menu button, so screen reader users need another way to the drawer.
-            ViewCompat.addAccessibilityAction(webView, "Open app menu") { _, _ ->
+            ViewCompat.addAccessibilityAction(webView, context.getString(R.string.app_open_menu)) { _, _ ->
                 openMenu()
                 true
             }

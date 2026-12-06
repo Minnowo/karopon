@@ -26,12 +26,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.CalorieFormula
 import cc.headpats.karopon.model.DataSource
 import cc.headpats.karopon.model.Food
@@ -72,6 +75,7 @@ fun FoodEditorDialog(
     var saving by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val nameError = attempted && name.isBlank()
     val unitError = attempted && unit.isBlank()
@@ -104,7 +108,7 @@ fun FoodEditorDialog(
                     onSave(food)
                     onDismiss()
                 } catch (e: Exception) {
-                    error = errorText(e)
+                    error = errorText(context, e)
                 } finally {
                     saving = false
                 }
@@ -131,16 +135,16 @@ fun FoodEditorDialog(
             if (dataSources.isNotEmpty()) {
                 OutlinedButton(onClick = { searching = true }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                    Text("Search food database")
+                    Text(stringResource(R.string.food_search_database))
                 }
             }
 
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.food_name)) },
                 isError = nameError,
-                supportingText = if (nameError) ({ Text("Enter a name") }) else null,
+                supportingText = if (nameError) ({ Text(stringResource(R.string.food_name_error)) }) else null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
@@ -150,41 +154,41 @@ fun FoodEditorDialog(
                 DecimalField(
                     value = portion,
                     onValueChange = { portion = it },
-                    label = "Portion",
+                    label = stringResource(R.string.food_portion),
                     isError = portionError,
-                    supportingText = if (portionError) "Must be more than 0" else null,
+                    supportingText = if (portionError) stringResource(R.string.food_portion_error) else null,
                     modifier = Modifier.weight(1f),
                 )
                 OutlinedTextField(
                     value = unit,
                     onValueChange = { unit = it },
-                    label = { Text("Unit") },
-                    placeholder = { Text("g, bar, cup") },
+                    label = { Text(stringResource(R.string.food_unit)) },
+                    placeholder = { Text(stringResource(R.string.food_unit_placeholder)) },
                     isError = unitError,
-                    supportingText = if (unitError) ({ Text("Enter a unit") }) else null,
+                    supportingText = if (unitError) ({ Text(stringResource(R.string.food_unit_error)) }) else null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     modifier = Modifier.weight(1f),
                 )
             }
             Text(
-                "Enter the nutrition for this portion, as on the label. Example: 1 bar (45 g) is portion 45, unit g, or portion 1, unit bar.",
+                stringResource(R.string.food_nutrition_help),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DecimalField(fat, { fat = it }, "Fat", suffix = "g", modifier = Modifier.weight(1f))
-                DecimalField(carb, { carb = it }, "Carbs", suffix = "g", modifier = Modifier.weight(1f))
+                DecimalField(fat, { fat = it }, stringResource(R.string.food_fat), suffix = "g", modifier = Modifier.weight(1f))
+                DecimalField(carb, { carb = it }, stringResource(R.string.food_carbs), suffix = "g", modifier = Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DecimalField(fibre, { fibre = it }, "Fibre", suffix = "g", modifier = Modifier.weight(1f))
-                DecimalField(protein, { protein = it }, "Protein", suffix = "g", imeAction = ImeAction.Done, modifier = Modifier.weight(1f))
+                DecimalField(fibre, { fibre = it }, stringResource(R.string.food_fibre), suffix = "g", modifier = Modifier.weight(1f))
+                DecimalField(protein, { protein = it }, stringResource(R.string.food_protein), suffix = "g", imeAction = ImeAction.Done, modifier = Modifier.weight(1f))
             }
 
             val macros = food.macros
             Text(
-                "${formatCalories(macros.calories(calorieFormula))} kcal, ${formatAmount(macros.netCarbs)} g net carbs",
+                stringResource(R.string.food_summary_net_carbs, formatCalories(macros.calories(calorieFormula)), formatAmount(macros.netCarbs)),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 8.dp),
             )

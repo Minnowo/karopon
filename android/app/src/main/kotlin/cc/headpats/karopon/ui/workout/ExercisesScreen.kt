@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Exercise
 import cc.headpats.karopon.model.asText
 import cc.headpats.karopon.ui.components.ConfirmDialog
@@ -69,6 +71,7 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
     val vm = workoutViewModel(baseUrl)
     LaunchedEffect(vm) { vm.refreshIfStale() }
     val context = LocalContext.current
+    val newExercise = stringResource(R.string.exercise_new)
 
     var edit by remember { mutableStateOf<ExerciseEdit?>(null) }
     var deleting by remember { mutableStateOf<Exercise?>(null) }
@@ -80,7 +83,7 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
             try {
                 action()
             } catch (e: Exception) {
-                snackbar.showSnackbar(errorText(e))
+                snackbar.showSnackbar(errorText(context, e))
             }
         }
     }
@@ -88,10 +91,10 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Exercises") },
+                title = { Text(stringResource(R.string.exercise_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
             )
@@ -99,10 +102,10 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
         floatingActionButton = {
             if (vm.loaded) {
                 ExtendedFloatingActionButton(
-                    text = { Text("New exercise") },
+                    text = { Text(newExercise) },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     onClick = { edit = ExerciseEdit(Exercise(0, "", ""), isNew = true) },
-                    modifier = Modifier.semantics { contentDescription = "New exercise" },
+                    modifier = Modifier.semantics { contentDescription = newExercise },
                 )
             }
         },
@@ -110,14 +113,14 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
     ) { padding ->
         val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
         when {
-            !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(vm.loadError!!), onRetry = vm::refresh, modifier = modifier)
+            !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(context, vm.loadError!!), onRetry = vm::refresh, modifier = modifier)
             !vm.loaded -> Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
             else -> LazyColumn(modifier = modifier, contentPadding = PaddingValues(bottom = 88.dp)) {
                 item {
                     Text(
-                        "Steps in a workout are exercises.",
+                        stringResource(R.string.exercise_steps_help),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -126,13 +129,13 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
                 if (!vm.hasRest) {
                     item {
                         OutlinedButton(onClick = { run { vm.addRest() } }, modifier = Modifier.padding(horizontal = 16.dp)) {
-                            Text("Add Rest exercise")
+                            Text(stringResource(R.string.exercise_add_rest))
                         }
                     }
                 }
                 if (vm.exercises.isEmpty()) {
                     item {
-                        Text("No exercises yet.", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
+                        Text(stringResource(R.string.exercise_none_yet), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
                     }
                 }
                 items(vm.exercises, key = { it.id }) { exercise ->
@@ -140,9 +143,11 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
                         exercise = exercise,
                         onEdit = { edit = ExerciseEdit(exercise, isNew = false) },
                         actions = listOf(
-                            MenuAction("Edit") { edit = ExerciseEdit(exercise, isNew = false) },
-                            MenuAction("Share as text") { shareText(context, exercise.name, exercise.asText()) },
-                            MenuAction("Delete", destructive = true) { deleting = exercise },
+                            MenuAction(stringResource(R.string.common_edit)) { edit = ExerciseEdit(exercise, isNew = false) },
+                            MenuAction(stringResource(R.string.exercise_share_as_text)) {
+                                shareText(context, exercise.name, exercise.asText(context))
+                            },
+                            MenuAction(stringResource(R.string.common_delete), destructive = true) { deleting = exercise },
                         ),
                     )
                 }
@@ -152,8 +157,8 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
 
     edit?.let { current ->
         ExerciseEditorDialog(
-            title = if (current.isNew) "New exercise" else "Edit exercise",
-            actionLabel = if (current.isNew) "Create" else "Save",
+            title = if (current.isNew) newExercise else stringResource(R.string.exercise_edit_title),
+            actionLabel = stringResource(if (current.isNew) R.string.food_create else R.string.common_save),
             initial = current.exercise,
             onSave = { if (current.isNew) vm.createExercise(it) else vm.updateExercise(it) },
             onDismiss = { edit = null },
@@ -161,14 +166,14 @@ fun ExercisesScreen(baseUrl: String, onBack: () -> Unit) {
     }
     deleting?.let { exercise ->
         val used = vm.workoutsUsing(exercise)
-        val warning = when (used) {
-            0 -> ""
-            1 -> " It's used in 1 workout, which will skip it."
-            else -> " It's used in $used workouts, which will skip it."
+        val message = if (used == 0) {
+            context.getString(R.string.exercise_delete_unused, exercise.name)
+        } else {
+            context.resources.getQuantityString(R.plurals.exercise_delete_used, used, exercise.name, used)
         }
         ConfirmDialog(
-            message = "Delete exercise \"${exercise.name}\"?$warning",
-            confirmLabel = "Delete",
+            message = message,
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 deleting = null
                 run { vm.deleteExercise(exercise) }
@@ -183,8 +188,8 @@ private fun ExerciseItem(exercise: Exercise, onEdit: () -> Unit, actions: List<M
     ListItem(
         headlineContent = { Text(exercise.name) },
         supportingContent = if (exercise.note.isEmpty()) null else ({ Text(exercise.note, maxLines = 2) }),
-        trailingContent = { OverflowMenu("Actions for ${exercise.name}", actions) },
-        modifier = Modifier.clickable(onClickLabel = "Edit", onClick = onEdit),
+        trailingContent = { OverflowMenu(stringResource(R.string.exercise_actions_for, exercise.name), actions) },
+        modifier = Modifier.clickable(onClickLabel = stringResource(R.string.common_edit), onClick = onEdit),
     )
 }
 
@@ -197,6 +202,7 @@ fun ExerciseEditorDialog(
     onSave: suspend (Exercise) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     var name by remember { mutableStateOf(initial.name) }
     var note by remember { mutableStateOf(initial.note) }
     var attempted by remember { mutableStateOf(false) }
@@ -222,7 +228,7 @@ fun ExerciseEditorDialog(
                     onSave(initial.copy(name = name.trim(), note = note.trim()))
                     onDismiss()
                 } catch (e: Exception) {
-                    error = errorText(e)
+                    error = errorText(context, e)
                 } finally {
                     saving = false
                 }
@@ -244,10 +250,10 @@ fun ExerciseEditorDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Name") },
-                placeholder = { Text("Squats") },
+                label = { Text(stringResource(R.string.food_name)) },
+                placeholder = { Text(stringResource(R.string.exercise_name_placeholder)) },
                 isError = nameError,
-                supportingText = if (nameError) ({ Text("Enter a name") }) else null,
+                supportingText = if (nameError) ({ Text(stringResource(R.string.food_name_error)) }) else null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
@@ -255,7 +261,7 @@ fun ExerciseEditorDialog(
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text("Note (optional)") },
+                label = { Text(stringResource(R.string.workout_note_optional)) },
                 minLines = 2,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),

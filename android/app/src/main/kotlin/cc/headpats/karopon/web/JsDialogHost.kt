@@ -4,6 +4,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import cc.headpats.karopon.R
 
 /** Material 3 dialog for a page's alert() or confirm(). [onDone] is called once the dialog is answered. */
 @Composable
@@ -23,11 +25,11 @@ fun JsDialogHost(dialog: JsDialog, onDone: () -> Unit) {
                     onDone()
                 },
             ) {
-                Text("OK")
+                Text(stringResource(R.string.common_ok))
             }
         },
         dismissButton = if (dialog.isConfirm) {
-            { TextButton(onClick = cancel) { Text("Cancel") } }
+            { TextButton(onClick = cancel) { Text(stringResource(R.string.common_cancel)) } }
         } else {
             null
         },

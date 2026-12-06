@@ -186,12 +186,12 @@ fun exerciseRows(points: List<ExercisePoint>, exerciseIds: List<Long>, measure: 
  * Series names for an exercise card, like the web's ExerciseLabels: labels key the legend and the
  * hidden series, so a deleted exercise, or a name used twice, gets its ID added.
  */
-fun exerciseLabels(exerciseIds: List<Long>, names: Map<Long, String>): List<String> {
+fun exerciseLabels(exerciseIds: List<Long>, names: Map<Long, String>, deletedLabel: (Long) -> String): List<String> {
     val counts = exerciseIds.mapNotNull { names[it] }.groupingBy { it }.eachCount()
     return exerciseIds.map { id ->
         val name = names[id]
         when {
-            name == null -> "(deleted exercise #$id)"
+            name == null -> deletedLabel(id)
             (counts[name] ?: 0) > 1 -> "$name (#$id)"
             else -> name
         }

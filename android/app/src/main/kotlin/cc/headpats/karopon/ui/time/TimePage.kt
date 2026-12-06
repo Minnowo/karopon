@@ -1,5 +1,6 @@
 package cc.headpats.karopon.ui.time
 
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,11 +43,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cc.headpats.karopon.R
 import cc.headpats.karopon.api.ApiClient
 import cc.headpats.karopon.model.Timespan
 import cc.headpats.karopon.ui.components.ConfirmDialog
@@ -79,7 +83,7 @@ private data class TimerEdit(val original: Timespan?)
 @Composable
 fun TimePage(baseUrl: String?, modifier: Modifier = Modifier) {
     if (baseUrl == null) {
-        PageStatus("Starting the server...", modifier)
+        PageStatus(stringResource(R.string.time_starting_server), modifier)
         return
     }
     val vm = timeViewModel(baseUrl)
@@ -90,11 +94,12 @@ fun TimePage(baseUrl: String?, modifier: Modifier = Modifier) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val colors = vm.colorMap
+    val context = LocalContext.current
 
     LaunchedEffect(vm.loadError) {
         val error = vm.loadError
         if (error != null && vm.loaded) {
-            snackbar.showSnackbar(errorText(error))
+            snackbar.showSnackbar(errorText(context, error))
         }
     }
 
@@ -103,22 +108,22 @@ fun TimePage(baseUrl: String?, modifier: Modifier = Modifier) {
             try {
                 action()
             } catch (e: Exception) {
-                snackbar.showSnackbar(errorText(e))
+                snackbar.showSnackbar(errorText(context, e))
             }
         }
     }
 
     fun actions(span: Timespan) = listOf(
-        MenuAction("Continue") { run { vm.continueTimer(span) } },
-        MenuAction("Edit") { edit = TimerEdit(span) },
-        MenuAction("Delete", destructive = true) { deleting = span },
+        MenuAction(context.getString(R.string.time_continue)) { run { vm.continueTimer(span) } },
+        MenuAction(context.getString(R.string.common_edit)) { edit = TimerEdit(span) },
+        MenuAction(context.getString(R.string.common_delete), destructive = true) { deleting = span },
     )
 
     Box(modifier = modifier.fillMaxSize()) {
         PullToRefreshBox(isRefreshing = vm.refreshing && vm.loaded, onRefresh = vm::refresh) {
             when {
-                !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(vm.loadError!!), onRetry = vm::refresh)
-                !vm.loaded -> PageStatus("Loading...", showProgress = true)
+                !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(context, vm.loadError!!), onRetry = vm::refresh)
+                !vm.loaded -> PageStatus(stringResource(R.string.time_loading), showProgress = true)
                 else -> {
                     val (running, finished) = vm.timespans.partition { it.isRunning }
                     LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
@@ -128,11 +133,11 @@ fun TimePage(baseUrl: String?, modifier: Modifier = Modifier) {
                                 modifier = Modifier.padding(start = 16.dp, top = 8.dp),
                             ) {
                                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                                Text("New timer with tags")
+                                Text(stringResource(R.string.time_new_timer_with_tags))
                             }
                         }
                         if (running.isNotEmpty()) {
-                            item { SectionHeader("Running") }
+                            item { SectionHeader(stringResource(R.string.time_section_running)) }
                             items(running, key = { it.id }) { span ->
                                 RunningTimer(
                                     span = span,
@@ -143,11 +148,11 @@ fun TimePage(baseUrl: String?, modifier: Modifier = Modifier) {
                                 )
                             }
                         }
-                        item { SectionHeader("History") }
+                        item { SectionHeader(stringResource(R.string.time_section_history)) }
                         if (finished.isEmpty()) {
                             item {
                                 Text(
-                                    "No finished timers yet.",
+                                    stringResource(R.string.time_no_finished),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -164,14 +169,14 @@ fun TimePage(baseUrl: String?, modifier: Modifier = Modifier) {
 
         if (vm.loaded) {
             ExtendedFloatingActionButton(
-                text = { Text("Start timer") },
+                text = { Text(stringResource(R.string.time_start_timer)) },
                 icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
                 onClick = { run { vm.startTimer(emptyList(), null) } },
                 // The label doesn't reach the accessibility tree on its own, so name the button.
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
-                    .semantics { contentDescription = "Start timer" },
+                    .semantics { contentDescription = context.getString(R.string.time_start_timer) },
             )
         }
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
@@ -193,8 +198,8 @@ fun TimePage(baseUrl: String?, modifier: Modifier = Modifier) {
     }
     deleting?.let { span ->
         ConfirmDialog(
-            message = "Delete this timer?",
-            confirmLabel = "Delete",
+            message = stringResource(R.string.time_delete_message),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 deleting = null
                 run { vm.deleteTimer(span) }
@@ -208,7 +213,7 @@ fun TimePage(baseUrl: String?, modifier: Modifier = Modifier) {
 @Composable
 private fun Tags(span: Timespan, colors: Map<String, String>) {
     if (span.tags.isEmpty()) {
-        Text("No tags", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.time_no_tags), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             span.tags.forEach { TagChip(it, colors) }
@@ -218,6 +223,7 @@ private fun Tags(span: Timespan, colors: Map<String, String>) {
 
 @Composable
 private fun RunningTimer(span: Timespan, colors: Map<String, String>, onStop: () -> Unit, onEdit: () -> Unit, actions: List<MenuAction>) {
+    val context = LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(span.id) {
         while (true) {
@@ -236,18 +242,20 @@ private fun RunningTimer(span: Timespan, colors: Map<String, String>, onStop: ()
         Column(modifier = Modifier.padding(start = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f).padding(top = 16.dp)) { Tags(span, colors) }
-                OverflowMenu("Actions for timer started ${formatTime(span.startTime)}", actions)
+                OverflowMenu(stringResource(R.string.time_actions_for, formatTime(context, span.startTime)), actions)
             }
             span.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             Text(
                 formatClock(now - span.startTime),
                 style = MaterialTheme.typography.displaySmall,
                 // Read once as a duration rather than ticking digits.
-                modifier = Modifier.semantics { contentDescription = "Running for ${formatDuration(now - span.startTime)}" },
+                modifier = Modifier.semantics {
+                    contentDescription = context.getString(R.string.time_running_for, formatDuration(now - span.startTime))
+                },
             )
             Row(modifier = Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Since ${formatTime(span.startTime)}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                Button(onClick = onStop) { Text("Stop") }
+                Text(stringResource(R.string.time_since, formatTime(context, span.startTime)), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Button(onClick = onStop) { Text(stringResource(R.string.time_stop)) }
             }
         }
     }
@@ -255,32 +263,33 @@ private fun RunningTimer(span: Timespan, colors: Map<String, String>, onStop: ()
 
 @Composable
 private fun FinishedTimer(span: Timespan, colors: Map<String, String>, onEdit: () -> Unit, actions: List<MenuAction>) {
+    val context = LocalContext.current
     ListItem(
         headlineContent = { Tags(span, colors) },
         supportingContent = {
             Column {
-                Text("${formatTime(span.startTime)} - ${stopText(span)}")
+                Text(stringResource(R.string.time_span, formatTime(context, span.startTime), stopText(context, span)))
                 span.note?.let { Text(it, maxLines = 2) }
             }
         },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(formatDuration(span.stopTime - span.startTime), style = MaterialTheme.typography.labelLarge)
-                OverflowMenu("Actions for timer started ${formatTime(span.startTime)}", actions)
+                OverflowMenu(stringResource(R.string.time_actions_for, formatTime(context, span.startTime)), actions)
             }
         },
-        modifier = Modifier.clickable(onClickLabel = "Edit", onClick = onEdit),
+        modifier = Modifier.clickable(onClickLabel = stringResource(R.string.common_edit), onClick = onEdit),
     )
 }
 
 /** The stop time, without the date when it's the same day as the start. */
-private fun stopText(span: Timespan): String {
+private fun stopText(context: Context, span: Timespan): String {
     val zone = ZoneId.systemDefault()
     val start = Instant.ofEpochMilli(span.startTime).atZone(zone)
     val stop = Instant.ofEpochMilli(span.stopTime).atZone(zone)
     return if (start.toLocalDate() == stop.toLocalDate()) {
         stop.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
     } else {
-        formatTime(span.stopTime)
+        formatTime(context, span.stopTime)
     }
 }

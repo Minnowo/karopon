@@ -3,6 +3,7 @@ package cc.headpats.karopon.alarm
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
+import cc.headpats.karopon.R
 import cc.headpats.karopon.api.ApiClient
 import cc.headpats.karopon.data.AppSettings
 import cc.headpats.karopon.data.ServerMode
@@ -54,7 +55,7 @@ object ReminderSkip {
             } catch (e: Exception) {
                 Log.e(TAG, "couldn't skip reminder $reminderID", e)
                 fallback()
-                Toast.makeText(app, "Couldn't reach Karopon to skip; snoozed instead", Toast.LENGTH_LONG).show()
+                Toast.makeText(app, app.getString(R.string.alarm_skip_failed), Toast.LENGTH_LONG).show()
             }
         }
     }

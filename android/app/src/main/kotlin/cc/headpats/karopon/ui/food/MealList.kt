@@ -26,9 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.EventLog
 import cc.headpats.karopon.model.Macros
 import cc.headpats.karopon.model.UserSettings
@@ -62,7 +65,7 @@ fun MealList(
         if (logs.isEmpty()) {
             item {
                 Text(
-                    "Nothing logged yet. Add an event to start.",
+                    stringResource(R.string.food_nothing_logged),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 32.dp),
@@ -78,17 +81,17 @@ fun MealList(
 @Composable
 private fun DaySummary(total: Macros, user: UserSettings) {
     Column(modifier = Modifier.padding(top = 8.dp)) {
-        Text("Today", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.food_today), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Stat("Calories", formatCalories(total.calories(user.calorieFormula)))
-            Stat("Net carbs", "${formatAmount(total.netCarbs)} g")
-            Stat("Protein", "${formatAmount(total.protein)} g")
-            Stat("Fat", "${formatAmount(total.fat)} g")
+            Stat(stringResource(R.string.food_calories), formatCalories(total.calories(user.calorieFormula)))
+            Stat(stringResource(R.string.food_net_carbs), "${formatAmount(total.netCarbs)} g")
+            Stat(stringResource(R.string.food_protein), "${formatAmount(total.protein)} g")
+            Stat(stringResource(R.string.food_fat), "${formatAmount(total.fat)} g")
         }
     }
 }
@@ -103,24 +106,30 @@ private fun Stat(label: String, value: String) {
 
 @Composable
 private fun EventCard(log: EventLog, user: UserSettings, onEdit: () -> Unit, onCopy: () -> Unit, onDelete: () -> Unit) {
+    val context = LocalContext.current
     val total = log.macros
     OutlinedCard(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(start = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f).padding(top = 12.dp)) {
                     Text(log.event, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-                    Text(formatTime(log.userTime), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(formatTime(context, log.userTime), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                ActionsMenu("Actions for ${log.event}", onEdit, onCopy, onDelete)
+                ActionsMenu(stringResource(R.string.food_actions_for, log.event), onEdit, onCopy, onDelete)
             }
             Text(
-                "${formatCalories(total.calories(user.calorieFormula))} kcal, ${formatAmount(total.netCarbs)} g net carbs",
+                stringResource(R.string.food_summary_net_carbs, formatCalories(total.calories(user.calorieFormula)), formatAmount(total.netCarbs)),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (user.showDiabetes) {
                 Text(
-                    "Blood sugar ${formatAmount(log.bloodGlucose)}, ratio ${formatAmount(log.insulinToCarbRatio)}, " +
-                        "insulin ${formatAmount(log.actualInsulinTaken)} u of ${formatAmount(log.recommendedInsulinAmount)} u calculated",
+                    stringResource(
+                        R.string.food_insulin_summary,
+                        formatAmount(log.bloodGlucose),
+                        formatAmount(log.insulinToCarbRatio),
+                        formatAmount(log.actualInsulinTaken),
+                        formatAmount(log.recommendedInsulinAmount),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 16.dp),
@@ -130,7 +139,7 @@ private fun EventCard(log: EventLog, user: UserSettings, onEdit: () -> Unit, onC
                 HorizontalDivider(modifier = Modifier.padding(top = 8.dp, bottom = 4.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 log.foods.forEach { food ->
                     Row(modifier = Modifier.fillMaxWidth().padding(end = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${food.name}, ${formatAmount(food.portion)} ${food.unit}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.food_event_food, food.name, formatAmount(food.portion), food.unit), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                         Text("${formatAmount(food.macros.netCarbs)} g", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -148,12 +157,12 @@ fun ActionsMenu(description: String, onEdit: (() -> Unit)?, onCopy: () -> Unit, 
             Icon(Icons.Filled.MoreVert, contentDescription = description)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text("Copy") }, onClick = { open = false; onCopy() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.food_copy)) }, onClick = { open = false; onCopy() })
             onEdit?.let { edit ->
-                DropdownMenuItem(text = { Text("Edit") }, onClick = { open = false; edit() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.common_edit)) }, onClick = { open = false; edit() })
             }
             DropdownMenuItem(
-                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) },
                 onClick = { open = false; onDelete() },
             )
         }

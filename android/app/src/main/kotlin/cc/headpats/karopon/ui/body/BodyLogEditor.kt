@@ -18,11 +18,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.BodyLog
 import cc.headpats.karopon.model.BodyMetric
 import cc.headpats.karopon.ui.components.DateTimeFields
@@ -54,6 +57,7 @@ fun BodyLogEditorDialog(
     onSave: suspend (BodyLog) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     var userTime by remember { mutableStateOf(initial.userTime) }
     // Only metrics that still exist, so a copy of an old log doesn't send deleted ones.
     val values = remember {
@@ -84,7 +88,7 @@ fun BodyLogEditorDialog(
                     onSave(initial.copy(userTime = userTime, values = recorded))
                     onDismiss()
                 } catch (e: Exception) {
-                    error = errorText(e)
+                    error = errorText(context, e)
                 } finally {
                     saving = false
                 }
@@ -100,10 +104,10 @@ fun BodyLogEditorDialog(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            (error ?: if (empty) "Enter at least one measurement" else null)?.let {
+            (error ?: if (empty) stringResource(R.string.body_enter_measurement) else null)?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
-            DateTimeFields(millis = userTime, onChange = { userTime = it }, label = "Measured")
+            DateTimeFields(millis = userTime, onChange = { userTime = it }, label = stringResource(R.string.body_measured))
             metrics.forEachIndexed { index, metric ->
                 DecimalField(
                     value = values[metric.id] ?: 0.0,

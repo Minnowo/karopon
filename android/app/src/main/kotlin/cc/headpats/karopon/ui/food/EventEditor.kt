@@ -27,17 +27,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Event
 import cc.headpats.karopon.model.EventLog
 import cc.headpats.karopon.model.Food
 import cc.headpats.karopon.model.UserSettings
-import cc.headpats.karopon.model.injectionSite
+import cc.headpats.karopon.model.injectionSiteRes
 import cc.headpats.karopon.ui.components.AutocompleteField
 import cc.headpats.karopon.ui.components.DateTimeFields
 import cc.headpats.karopon.ui.components.DecimalField
@@ -70,12 +73,13 @@ fun EventEditorDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val nameError = attempted && draft.event.isBlank()
 
     FullScreenDialog(
-        title = if (mode == EventEditMode.EDIT) "Edit event" else "New event",
-        actionLabel = if (mode == EventEditMode.EDIT) "Save" else "Create",
+        title = if (mode == EventEditMode.EDIT) stringResource(R.string.event_edit) else stringResource(R.string.event_new),
+        actionLabel = if (mode == EventEditMode.EDIT) stringResource(R.string.common_save) else stringResource(R.string.event_create),
         busy = saving,
         onDismiss = onDismiss,
         onAction = {
@@ -90,7 +94,7 @@ fun EventEditorDialog(
                     onSave(draft.toEventLog(if (mode == EventEditMode.EDIT) initial?.id ?: 0 else 0))
                     onDismiss()
                 } catch (e: Exception) {
-                    error = errorText(e)
+                    error = errorText(context, e)
                 } finally {
                     saving = false
                 }
@@ -116,20 +120,20 @@ fun EventEditorDialog(
                 options = events,
                 searchText = { it.name },
                 onSelect = { draft.selectEvent(it.name, eventLogs) },
-                label = "Event",
+                label = stringResource(R.string.event_event),
                 isError = nameError,
-                supportingText = if (nameError) "Enter an event name" else null,
+                supportingText = if (nameError) stringResource(R.string.event_name_error) else null,
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            DateTimeFields(millis = draft.time, onChange = { draft.time = it }, label = "Event")
+            DateTimeFields(millis = draft.time, onChange = { draft.time = it }, label = stringResource(R.string.event_event))
 
             if (user.showDiabetes) {
-                DecimalField(draft.bloodSugar, { draft.bloodSugar = it }, "Blood sugar", modifier = Modifier.fillMaxWidth())
+                DecimalField(draft.bloodSugar, { draft.bloodSugar = it }, stringResource(R.string.event_blood_sugar), modifier = Modifier.fillMaxWidth())
             }
 
             Text(
-                "Foods",
+                stringResource(R.string.event_foods),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -149,13 +153,13 @@ fun EventEditorDialog(
                     DecimalField(
                         draft.insulinToCarbRatio,
                         { draft.insulinToCarbRatio = it },
-                        "Insulin to carb ratio",
+                        stringResource(R.string.event_insulin_to_carb_ratio),
                         modifier = Modifier.weight(1f),
                     )
                     DecimalField(
                         draft.insulinTaken,
                         { draft.insulinTaken = it },
-                        "Insulin taken",
+                        stringResource(R.string.event_insulin_taken),
                         suffix = "u",
                         imeAction = ImeAction.Done,
                         modifier = Modifier.weight(1f),
@@ -177,12 +181,12 @@ private fun FoodRowEditor(row: FoodRow, draft: EventDraft, foods: List<Food>, us
                 searchText = { it.name },
                 displayText = { "${it.name} (${it.unit})" },
                 onSelect = { draft.select(row, it) },
-                label = "Food",
+                label = stringResource(R.string.event_food),
                 modifier = Modifier.weight(1f),
             )
             if (!row.isBlank) {
                 IconButton(onClick = { draft.remove(row) }) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Remove ${row.name}")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.event_remove_food, row.name))
                 }
             }
         }
@@ -191,15 +195,21 @@ private fun FoodRowEditor(row: FoodRow, draft: EventDraft, foods: List<Food>, us
                 DecimalField(
                     value = row.portion,
                     onValueChange = { draft.setPortion(row, it) },
-                    label = "Amount",
+                    label = stringResource(R.string.event_amount),
                     suffix = row.unit.ifBlank { null },
                     modifier = Modifier.width(150.dp),
                 )
                 val m = row.macros
                 Text(
-                    "${formatCalories(m.calories(user.calorieFormula))} kcal, ${formatAmount(m.netCarbs)} g net carbs\n" +
-                        "Fat ${formatAmount(m.fat)}, carbs ${formatAmount(m.carb)}, fibre ${formatAmount(m.fibre)}, " +
-                        "protein ${formatAmount(m.protein)}",
+                    stringResource(
+                        R.string.event_food_nutrition,
+                        formatCalories(m.calories(user.calorieFormula)),
+                        formatAmount(m.netCarbs),
+                        formatAmount(m.fat),
+                        formatAmount(m.carb),
+                        formatAmount(m.fibre),
+                        formatAmount(m.protein),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
@@ -224,12 +234,12 @@ private fun Summary(draft: EventDraft, user: UserSettings) {
                 .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            SummaryStat("Calories", formatCalories(totals.calories(user.calorieFormula)))
-            SummaryStat("Net carbs", "${formatAmount(totals.netCarbs)} g")
+            SummaryStat(stringResource(R.string.event_calories), formatCalories(totals.calories(user.calorieFormula)))
+            SummaryStat(stringResource(R.string.event_net_carbs), "${formatAmount(totals.netCarbs)} g")
             if (user.showDiabetes) {
-                SummaryStat("Insulin calc", "${formatAmount(draft.recommendedInsulin)} u")
+                SummaryStat(stringResource(R.string.event_insulin_calc), "${formatAmount(draft.recommendedInsulin)} u")
                 // Injection and finger-prick site, rotating daily.
-                SummaryStat("Site", injectionSite(draft.time))
+                SummaryStat(stringResource(R.string.event_site), stringResource(injectionSiteRes(draft.time)))
             }
         }
     }

@@ -58,7 +58,11 @@ private val PALETTE = listOf("", "l-", "d-").flatMap { tier -> listOf("red", "ye
  * stats endpoints; the rest are built from the logs loaded here, within the same fetch limits
  * the web uses.
  */
-class StatsViewModel(private val api: ApiClient) : ViewModel() {
+class StatsViewModel(
+    private val api: ApiClient,
+    // The series name of an exercise that no longer exists, from its ID.
+    private val deletedExerciseLabel: (Long) -> String,
+) : ViewModel() {
 
     var dashboards by mutableStateOf<List<Dashboard>>(emptyList())
         private set
@@ -205,7 +209,7 @@ class StatsViewModel(private val api: ApiClient) : ViewModel() {
         if (ids.isEmpty()) {
             return ChartData.Empty
         }
-        val labels = exerciseLabels(ids, exercises.associate { it.id to it.name })
+        val labels = exerciseLabels(ids, exercises.associate { it.id to it.name }, deletedExerciseLabel)
         val colors = labels.indices.map { PALETTE[it % PALETTE.size] }
         val unit = if (card.showsTime) card.timeUnit.abbr else card.exerciseMeasure.unit
         val units = labels.map { unit }

@@ -21,10 +21,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.model.hasNamespace
 import cc.headpats.karopon.model.isValidTag
@@ -34,22 +36,23 @@ import kotlinx.coroutines.delay
 private const val SEARCH_DELAY_MS = 300L
 
 private sealed interface Suggestion {
-    val label: String
+    @Composable
+    fun label(): String
 
     data class PickNamespace(val namespace: String) : Suggestion {
-        override val label get() = "$namespace:"
+        @Composable override fun label() = "$namespace:"
     }
 
     data class NewNamespace(val namespace: String) : Suggestion {
-        override val label get() = "New namespace \"$namespace\""
+        @Composable override fun label() = stringResource(R.string.component_tag_new_namespace, namespace)
     }
 
     data class Existing(val tag: Tag) : Suggestion {
-        override val label get() = tag.toString()
+        @Composable override fun label() = tag.toString()
     }
 
     data class NewTag(val tag: Tag) : Suggestion {
-        override val label get() = "Add new tag \"$tag\""
+        @Composable override fun label() = stringResource(R.string.component_tag_add_new, tag)
     }
 }
 
@@ -71,7 +74,7 @@ fun TagField(
     colors: Map<String, String>,
     search: suspend (namespace: String, query: String) -> List<Tag>,
     modifier: Modifier = Modifier,
-    label: String = "Add tag",
+    label: String = stringResource(R.string.component_tag_add),
 ) {
     var input by remember { mutableStateOf(TextFieldValue("")) }
     var expanded by remember { mutableStateOf(false) }
@@ -162,7 +165,7 @@ fun TagField(
             ExposedDropdownMenu(expanded = showMenu, onDismissRequest = { expanded = false }) {
                 suggestions.forEach { suggestion ->
                     DropdownMenuItem(
-                        text = { Text(suggestion.label) },
+                        text = { Text(suggestion.label()) },
                         onClick = { choose(suggestion) },
                         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                     )

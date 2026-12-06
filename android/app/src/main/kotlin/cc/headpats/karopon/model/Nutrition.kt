@@ -1,5 +1,7 @@
 package cc.headpats.karopon.model
 
+import androidx.annotation.StringRes
+import cc.headpats.karopon.R
 import java.util.TimeZone
 
 // Same formulas as the web UI (src/ui/src/utils/netcarbs.ts, calories.ts, insulin.ts).
@@ -65,13 +67,20 @@ fun calcInsulin(
 private const val DAY_MS = 24 * 60 * 60 * 1000L
 
 /**
- * Where to inject and prick on the given day, e.g. "Left-Upper". Rotates daily so the same
- * spot isn't used every day: left/right alternates each day, upper/lower every two days.
+ * Where to inject and prick on the given day, as a string resource such as "Left-Upper". Rotates
+ * daily so the same spot isn't used every day: left/right alternates each day, upper/lower every
+ * two days.
  */
-fun injectionSite(timeMillis: Long): String {
+@StringRes
+fun injectionSiteRes(timeMillis: Long): Int {
     val localMillis = timeMillis + TimeZone.getDefault().getOffset(timeMillis)
     val days = Math.floorDiv(localMillis, DAY_MS)
-    val side = if (days % 2 == 0L) "Left" else "Right"
-    val height = if (Math.floorMod(days, 4L) <= 1) "Upper" else "Lower"
-    return "$side-$height"
+    val left = days % 2 == 0L
+    val upper = Math.floorMod(days, 4L) <= 1
+    return when {
+        left && upper -> R.string.food_injection_left_upper
+        left -> R.string.food_injection_left_lower
+        upper -> R.string.food_injection_right_upper
+        else -> R.string.food_injection_right_lower
+    }
 }

@@ -38,12 +38,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cc.headpats.karopon.R
 import cc.headpats.karopon.api.ApiClient
 import cc.headpats.karopon.model.BodyLog
 import cc.headpats.karopon.model.BodyMetric
@@ -72,8 +75,9 @@ private data class LogEdit(val log: BodyLog, val isNew: Boolean)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BodyPage(baseUrl: String?, onManageMetrics: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     if (baseUrl == null) {
-        PageStatus("Starting the server...", modifier)
+        PageStatus(stringResource(R.string.food_starting_server), modifier)
         return
     }
     val vm = bodyViewModel(baseUrl)
@@ -83,11 +87,15 @@ fun BodyPage(baseUrl: String?, onManageMetrics: () -> Unit, modifier: Modifier =
     var deleting by remember { mutableStateOf<BodyLog?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val newLogLabel = stringResource(R.string.body_new_log)
+    val copyLabel = stringResource(R.string.food_copy)
+    val editLabel = stringResource(R.string.common_edit)
+    val deleteLabel = stringResource(R.string.common_delete)
 
     LaunchedEffect(vm.loadError) {
         val error = vm.loadError
         if (error != null && vm.loaded) {
-            snackbar.showSnackbar(errorText(error))
+            snackbar.showSnackbar(errorText(context, error))
         }
     }
 
@@ -98,25 +106,25 @@ fun BodyPage(baseUrl: String?, onManageMetrics: () -> Unit, modifier: Modifier =
     Box(modifier = modifier.fillMaxSize()) {
         PullToRefreshBox(isRefreshing = vm.refreshing && vm.loaded, onRefresh = vm::refresh) {
             when {
-                !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(vm.loadError!!), onRetry = vm::refresh)
-                !vm.loaded -> PageStatus("Loading...", showProgress = true)
+                !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(context, vm.loadError!!), onRetry = vm::refresh)
+                !vm.loaded -> PageStatus(stringResource(R.string.food_loading), showProgress = true)
                 vm.metrics.isEmpty() -> NoMetrics(onManageMetrics)
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
                     item {
                         OutlinedButton(onClick = onManageMetrics, modifier = Modifier.padding(start = 16.dp, top = 8.dp)) {
                             Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                            Text("Body metrics")
+                            Text(stringResource(R.string.home_menu_body_metrics))
                         }
                     }
                     if (vm.logs.isNotEmpty()) {
-                        item { SectionHeader("Latest") }
+                        item { SectionHeader(stringResource(R.string.body_latest)) }
                         item { LatestCards(vm.metrics, vm.logs) }
                     }
-                    item { SectionHeader("History") }
+                    item { SectionHeader(stringResource(R.string.time_section_history)) }
                     if (vm.logs.isEmpty()) {
                         item {
                             Text(
-                                "Nothing measured yet.",
+                                stringResource(R.string.body_none_yet),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -129,9 +137,9 @@ fun BodyPage(baseUrl: String?, onManageMetrics: () -> Unit, modifier: Modifier =
                             metrics = vm.metrics,
                             onEdit = { edit = LogEdit(log, isNew = false) },
                             actions = listOf(
-                                MenuAction("Copy") { newLog(from = log) },
-                                MenuAction("Edit") { edit = LogEdit(log, isNew = false) },
-                                MenuAction("Delete", destructive = true) { deleting = log },
+                                MenuAction(copyLabel) { newLog(from = log) },
+                                MenuAction(editLabel) { edit = LogEdit(log, isNew = false) },
+                                MenuAction(deleteLabel, destructive = true) { deleting = log },
                             ),
                         )
                     }
@@ -141,13 +149,13 @@ fun BodyPage(baseUrl: String?, onManageMetrics: () -> Unit, modifier: Modifier =
 
         if (vm.loaded && vm.metrics.isNotEmpty()) {
             ExtendedFloatingActionButton(
-                text = { Text("New body log") },
+                text = { Text(newLogLabel) },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 onClick = { newLog() },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
-                    .semantics { contentDescription = "New body log" },
+                    .semantics { contentDescription = newLogLabel },
             )
         }
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
@@ -155,8 +163,8 @@ fun BodyPage(baseUrl: String?, onManageMetrics: () -> Unit, modifier: Modifier =
 
     edit?.let { current ->
         BodyLogEditorDialog(
-            title = if (current.isNew) "New body log" else "Edit body log",
-            actionLabel = if (current.isNew) "Create" else "Save",
+            title = if (current.isNew) newLogLabel else stringResource(R.string.body_edit_log),
+            actionLabel = if (current.isNew) stringResource(R.string.food_create) else stringResource(R.string.common_save),
             initial = current.log,
             metrics = vm.metrics,
             onSave = { if (current.isNew) vm.createLog(it) else vm.updateLog(it) },
@@ -165,15 +173,15 @@ fun BodyPage(baseUrl: String?, onManageMetrics: () -> Unit, modifier: Modifier =
     }
     deleting?.let { log ->
         ConfirmDialog(
-            message = "Delete the body log from ${formatTime(log.userTime)}?",
-            confirmLabel = "Delete",
+            message = stringResource(R.string.body_delete_log_message, formatTime(context, log.userTime)),
+            confirmLabel = deleteLabel,
             onConfirm = {
                 deleting = null
                 scope.launch {
                     try {
                         vm.deleteLog(log)
                     } catch (e: Exception) {
-                        snackbar.showSnackbar(errorText(e))
+                        snackbar.showSnackbar(errorText(context, e))
                     }
                 }
             },
@@ -194,11 +202,11 @@ private fun NoMetrics(onManageMetrics: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Text(
-            "Choose what to measure first, like weight or waist size.",
+            stringResource(R.string.body_choose_metrics),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
-        Button(onClick = onManageMetrics) { Text("Add body metrics") }
+        Button(onClick = onManageMetrics) { Text(stringResource(R.string.body_add_metrics)) }
     }
 }
 
@@ -224,22 +232,21 @@ private fun LatestCards(metrics: List<BodyMetric>, logs: List<BodyLog>) {
 
 @Composable
 private fun MetricCard(metric: BodyMetric, latest: Double, previous: Double?, modifier: Modifier) {
+    val context = LocalContext.current
     // Rounded like the values, so float noise doesn't show as "+0".
     val change = previous?.let { Math.round((latest - it) * 1000) / 1000.0 }
     val changeText = when {
         change == null -> null
-        change == 0.0 -> "No change"
+        change == 0.0 -> context.getString(R.string.body_change_none)
         change > 0 -> "+${formatMeasurement(change, metric)}"
         else -> formatMeasurement(change, metric)
     }
-    val spoken = buildString {
-        append("${metric.name}, ${formatMeasurement(latest, metric)}")
-        when {
-            change == null -> {}
-            change == 0.0 -> append(", no change")
-            change > 0 -> append(", up ${formatMeasurement(change, metric)}")
-            else -> append(", down ${formatMeasurement(abs(change), metric)}")
-        }
+    val latestText = formatMeasurement(latest, metric)
+    val spoken = when {
+        change == null -> context.getString(R.string.body_spoken_value, metric.name, latestText)
+        change == 0.0 -> context.getString(R.string.body_spoken_no_change, metric.name, latestText)
+        change > 0 -> context.getString(R.string.body_spoken_up, metric.name, latestText, formatMeasurement(change, metric))
+        else -> context.getString(R.string.body_spoken_down, metric.name, latestText, formatMeasurement(abs(change), metric))
     }
 
     OutlinedCard(modifier = modifier.clearAndSetSemantics { contentDescription = spoken }) {
@@ -257,7 +264,7 @@ private fun MetricCard(metric: BodyMetric, latest: Double, previous: Double?, mo
                 }
             }
             Text(
-                changeText ?: "First entry",
+                changeText ?: stringResource(R.string.body_first_entry),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -267,12 +274,13 @@ private fun MetricCard(metric: BodyMetric, latest: Double, previous: Double?, mo
 
 @Composable
 private fun BodyLogItem(log: BodyLog, metrics: List<BodyMetric>, onEdit: () -> Unit, actions: List<MenuAction>) {
+    val context = LocalContext.current
     val rows = metrics.mapNotNull { m -> log.values[m.id]?.let { m to it } }
     ListItem(
-        headlineContent = { Text(formatTime(log.userTime)) },
+        headlineContent = { Text(formatTime(context, log.userTime)) },
         supportingContent = {
             if (rows.isEmpty()) {
-                Text("No metrics recorded")
+                Text(stringResource(R.string.body_no_metrics_recorded))
             } else {
                 Column {
                     rows.forEach { (metric, value) ->
@@ -284,7 +292,7 @@ private fun BodyLogItem(log: BodyLog, metrics: List<BodyMetric>, onEdit: () -> U
                 }
             }
         },
-        trailingContent = { OverflowMenu("Actions for body log ${formatTime(log.userTime)}", actions) },
-        modifier = Modifier.clickable(onClickLabel = "Edit", onClick = onEdit),
+        trailingContent = { OverflowMenu(stringResource(R.string.body_log_actions_for, formatTime(context, log.userTime)), actions) },
+        modifier = Modifier.clickable(onClickLabel = stringResource(R.string.common_edit), onClick = onEdit),
     )
 }

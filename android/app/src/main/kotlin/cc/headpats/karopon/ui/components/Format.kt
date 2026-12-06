@@ -1,5 +1,8 @@
 package cc.headpats.karopon.ui.components
 
+import android.content.Context
+import android.text.format.DateFormat
+import cc.headpats.karopon.R
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -9,23 +12,27 @@ import java.util.Locale
 import kotlin.math.roundToLong
 
 private val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-private val dateFormat = DateTimeFormatter.ofPattern("EEE d MMM")
 
 private fun localDate(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
 
-/** "14:05", or "Yesterday 14:05" / "Mon 3 Oct 14:05" for older times. */
-fun formatTime(millis: Long): String {
-    val time = localDate(millis)
-    val today = LocalDate.now()
-    val day = when (time.toLocalDate()) {
-        today -> ""
-        today.minusDays(1) -> "Yesterday "
-        else -> time.format(dateFormat) + " "
-    }
-    return day + time.format(timeFormat)
+/** The day-and-month pattern for the app's language, in the order that language uses. */
+private fun dateFormat(context: Context): DateTimeFormatter {
+    val locale = context.resources.configuration.locales[0]
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"))
 }
 
-fun formatDate(millis: Long): String = localDate(millis).format(dateFormat)
+/** "14:05", or "Yesterday 14:05" / "Mon 3 Oct 14:05" for older times. */
+fun formatTime(context: Context, millis: Long): String {
+    val time = localDate(millis)
+    val clock = time.format(timeFormat)
+    return when (time.toLocalDate()) {
+        LocalDate.now() -> clock
+        LocalDate.now().minusDays(1) -> context.getString(R.string.component_time_yesterday, clock)
+        else -> context.getString(R.string.component_date_time, time.format(dateFormat(context)), clock)
+    }
+}
+
+fun formatDate(context: Context, millis: Long): String = localDate(millis).format(dateFormat(context))
 
 /** "1h 05m", "12m", or "45s" for under a minute. */
 fun formatDuration(millis: Long): String {

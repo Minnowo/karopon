@@ -14,9 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.ui.theme.LocalWebColors
 
@@ -74,6 +76,7 @@ fun TagChip(tag: Tag, colors: Map<String, String>, modifier: Modifier = Modifier
 fun RemovableTagChip(tag: Tag, colors: Map<String, String>, onRemove: () -> Unit) {
     val bg = tagColor(tag.namespace, colors)
     val fg = contentColorOn(bg)
+    val removeLabel = stringResource(R.string.component_tag_remove)
     InputChip(
         selected = false,
         onClick = onRemove,
@@ -83,7 +86,7 @@ fun RemovableTagChip(tag: Tag, colors: Map<String, String>, onRemove: () -> Unit
         border = null,
         // Tapping removes it; say so instead of the generic "activate".
         modifier = Modifier.semantics {
-            onClick(label = "Remove") {
+            onClick(label = removeLabel) {
                 onRemove()
                 true
             }

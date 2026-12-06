@@ -37,10 +37,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.ui.components.ConfirmDialog
 import cc.headpats.karopon.ui.components.MenuAction
@@ -57,6 +60,7 @@ private data class TagEdit(val original: Tag?)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TagsScreen(baseUrl: String, onBack: () -> Unit) {
+    val context = LocalContext.current
     val vm = timeViewModel(baseUrl)
     LaunchedEffect(vm) { vm.loadTags() }
 
@@ -67,27 +71,28 @@ fun TagsScreen(baseUrl: String, onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val colors = vm.colorMap
+    val newTag = stringResource(R.string.tags_new_tag)
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Tags") },
+                title = { Text(stringResource(R.string.tags_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
-                    TextButton(onClick = { editingColors = true }) { Text("Colors") }
+                    TextButton(onClick = { editingColors = true }) { Text(stringResource(R.string.tags_colors)) }
                 },
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                text = { Text("New tag") },
+                text = { Text(newTag) },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 onClick = { edit = TagEdit(null) },
-                modifier = Modifier.semantics { contentDescription = "New tag" },
+                modifier = Modifier.semantics { contentDescription = newTag },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -110,7 +115,7 @@ fun TagsScreen(baseUrl: String, onBack: () -> Unit) {
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
-                    label = { Text("Search tags") },
+                    label = { Text(stringResource(R.string.tags_search)) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -120,7 +125,11 @@ fun TagsScreen(baseUrl: String, onBack: () -> Unit) {
             if (shown.isEmpty()) {
                 item {
                     Text(
-                        if (all.isEmpty()) "No tags yet." else "No tags match \"${search.trim()}\"",
+                        if (all.isEmpty()) {
+                            stringResource(R.string.tags_empty)
+                        } else {
+                            stringResource(R.string.tags_no_match, search.trim())
+                        },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp),
@@ -132,10 +141,10 @@ fun TagsScreen(baseUrl: String, onBack: () -> Unit) {
                     headlineContent = { TagChip(tag, colors) },
                     trailingContent = {
                         OverflowMenu(
-                            "Actions for $tag",
+                            stringResource(R.string.tags_actions, tag),
                             listOf(
-                                MenuAction("Edit") { edit = TagEdit(tag) },
-                                MenuAction("Delete", destructive = true) { deleting = tag },
+                                MenuAction(stringResource(R.string.common_edit)) { edit = TagEdit(tag) },
+                                MenuAction(stringResource(R.string.common_delete), destructive = true) { deleting = tag },
                             ),
                         )
                     },
@@ -157,15 +166,15 @@ fun TagsScreen(baseUrl: String, onBack: () -> Unit) {
     }
     deleting?.let { tag ->
         ConfirmDialog(
-            message = "Delete tag \"$tag\"? It's removed from everything that uses it.",
-            confirmLabel = "Delete",
+            message = stringResource(R.string.tags_delete_message, tag),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 deleting = null
                 scope.launch {
                     try {
                         vm.deleteTag(tag)
                     } catch (e: Exception) {
-                        snackbar.showSnackbar(errorText(e))
+                        snackbar.showSnackbar(errorText(context, e))
                     }
                 }
             },

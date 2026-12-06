@@ -23,8 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 
 /**
  * Full-screen ringing alarm: what it's for, Snooze and Skip (both ring again later), and one
@@ -87,7 +89,7 @@ fun RingScreen(
                         .weight(1f)
                         .heightIn(min = 56.dp),
                 ) {
-                    Text("Snooze ${snoozeMinutes}m", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.alarm_snooze, snoozeMinutes), style = MaterialTheme.typography.titleMedium)
                 }
                 // Restarts the reminder's interval, as Skip in the app's reminder prompt does.
                 OutlinedButton(
@@ -96,7 +98,7 @@ fun RingScreen(
                         .weight(1f)
                         .heightIn(min = 56.dp),
                 ) {
-                    Text("Skip", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.alarm_skip), style = MaterialTheme.typography.titleMedium)
                 }
             }
 
@@ -110,7 +112,7 @@ fun RingScreen(
                     .widthIn(max = 480.dp)
                     .heightIn(min = 56.dp),
             ) {
-                Text("Dismiss", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.alarm_dismiss), style = MaterialTheme.typography.titleMedium)
             }
         }
     }

@@ -209,8 +209,8 @@ class WorkoutViewModel(private val api: ApiClient, context: Context, baseUrl: St
     // Running
 
     /** Opens a run of [w], waiting for Start. False when it has no steps to run. */
-    fun start(w: Workout): Boolean {
-        val s = startRun(w, exercises, System.currentTimeMillis()) ?: return false
+    fun start(context: Context, w: Workout): Boolean {
+        val s = startRun(context, w, exercises, System.currentTimeMillis()) ?: return false
         lastRun = s
         lastAt = System.currentTimeMillis()
         storeRun(s)

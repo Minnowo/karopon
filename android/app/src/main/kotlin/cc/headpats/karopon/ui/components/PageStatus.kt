@@ -13,8 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 
 // Whole-page states for pages that load from the server. They fill the page and scroll, so
 // pull-to-refresh works on them too.
@@ -49,6 +51,6 @@ fun PageLoadFailed(message: String, onRetry: () -> Unit, modifier: Modifier = Mo
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-        Button(onClick = onRetry) { Text("Try again") }
+        Button(onClick = onRetry) { Text(stringResource(R.string.component_try_again)) }
     }
 }

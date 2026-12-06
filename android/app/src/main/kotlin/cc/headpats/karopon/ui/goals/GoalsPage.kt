@@ -36,11 +36,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cc.headpats.karopon.R
 import cc.headpats.karopon.api.ApiClient
 import cc.headpats.karopon.model.Goal
 import cc.headpats.karopon.model.GoalComparison
@@ -68,8 +72,9 @@ private data class GoalEdit(val goal: Goal, val isNew: Boolean)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GoalsPage(baseUrl: String?, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     if (baseUrl == null) {
-        PageStatus("Starting the server...", modifier)
+        PageStatus(stringResource(R.string.food_starting_server), modifier)
         return
     }
     val vm: GoalsViewModel = viewModel(key = "goals:$baseUrl") { GoalsViewModel(ApiClient(baseUrl)) }
@@ -79,6 +84,9 @@ fun GoalsPage(baseUrl: String?, modifier: Modifier = Modifier) {
     var deleting by remember { mutableStateOf<Goal?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val newGoalLabel = stringResource(R.string.goal_new)
+    val editLabel = stringResource(R.string.common_edit)
+    val deleteLabel = stringResource(R.string.common_delete)
 
     // For the time left in each period; minutes are as fine as it's shown.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -92,15 +100,15 @@ fun GoalsPage(baseUrl: String?, modifier: Modifier = Modifier) {
     LaunchedEffect(vm.loadError) {
         val error = vm.loadError
         if (error != null && vm.loaded) {
-            snackbar.showSnackbar(errorText(error))
+            snackbar.showSnackbar(errorText(context, error))
         }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
         PullToRefreshBox(isRefreshing = vm.refreshing && vm.loaded, onRefresh = vm::refresh) {
             when {
-                !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(vm.loadError!!), onRetry = vm::refresh)
-                !vm.loaded -> PageStatus("Loading...", showProgress = true)
+                !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(context, vm.loadError!!), onRetry = vm::refresh)
+                !vm.loaded -> PageStatus(stringResource(R.string.food_loading), showProgress = true)
                 vm.goals.isEmpty() -> NoGoals(onCreate = { edit = GoalEdit(NewGoal, isNew = true) })
                 else -> LazyColumn(
                     contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
@@ -115,8 +123,8 @@ fun GoalsPage(baseUrl: String?, modifier: Modifier = Modifier) {
                             timeLeft = goalPeriodEnd(goal.timeExpr, vm.dayOffsetSeconds, now) - now,
                             onEdit = { edit = GoalEdit(goal, isNew = false) },
                             actions = listOf(
-                                MenuAction("Edit") { edit = GoalEdit(goal, isNew = false) },
-                                MenuAction("Delete", destructive = true) { deleting = goal },
+                                MenuAction(editLabel) { edit = GoalEdit(goal, isNew = false) },
+                                MenuAction(deleteLabel, destructive = true) { deleting = goal },
                             ),
                         )
                     }
@@ -126,13 +134,13 @@ fun GoalsPage(baseUrl: String?, modifier: Modifier = Modifier) {
 
         if (vm.loaded && vm.goals.isNotEmpty()) {
             ExtendedFloatingActionButton(
-                text = { Text("New goal") },
+                text = { Text(newGoalLabel) },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 onClick = { edit = GoalEdit(NewGoal, isNew = true) },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
-                    .semantics { contentDescription = "New goal" },
+                    .semantics { contentDescription = newGoalLabel },
             )
         }
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
@@ -140,8 +148,8 @@ fun GoalsPage(baseUrl: String?, modifier: Modifier = Modifier) {
 
     edit?.let { current ->
         GoalEditorDialog(
-            title = if (current.isNew) "New goal" else "Edit goal",
-            actionLabel = if (current.isNew) "Create" else "Save",
+            title = if (current.isNew) newGoalLabel else stringResource(R.string.goal_edit),
+            actionLabel = if (current.isNew) stringResource(R.string.food_create) else stringResource(R.string.common_save),
             initial = current.goal,
             bodyMetrics = vm.bodyMetrics,
             namespaces = vm.namespaces,
@@ -154,15 +162,15 @@ fun GoalsPage(baseUrl: String?, modifier: Modifier = Modifier) {
     }
     deleting?.let { goal ->
         ConfirmDialog(
-            message = "Delete goal \"${goal.name}\"?",
-            confirmLabel = "Delete",
+            message = stringResource(R.string.goal_delete_message, goal.name),
+            confirmLabel = deleteLabel,
             onConfirm = {
                 deleting = null
                 scope.launch {
                     try {
                         vm.deleteGoal(goal)
                     } catch (e: Exception) {
-                        snackbar.showSnackbar(errorText(e))
+                        snackbar.showSnackbar(errorText(context, e))
                     }
                 }
             },
@@ -182,11 +190,11 @@ private fun NoGoals(onCreate: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Text(
-            "No goals yet. A goal tracks one thing over a day, week or other period, like at least 120 g of protein a day.",
+            stringResource(R.string.goal_none_yet),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
-        Button(onClick = onCreate) { Text("New goal") }
+        Button(onClick = onCreate) { Text(stringResource(R.string.goal_new)) }
     }
 }
 
@@ -205,15 +213,18 @@ private fun barColor(targetCol: GoalTargetColumn): Color {
 }
 
 /** Where the goal stands, worded for which way it points. */
-private fun statusText(goal: Goal, current: Double): String {
+@StringRes
+private fun goalStatusRes(goal: Goal, current: Double): Int {
     val met = goal.isMet(current)
     return when (goal.comparison) {
-        GoalComparison.LESS_THAN, GoalComparison.LESS_THAN_OR_EQUAL_TO -> if (met) "Within goal" else "Over goal"
-        GoalComparison.GREATER_THAN, GoalComparison.GREATER_THAN_OR_EQUAL_TO -> if (met) "Goal met" else "Not met yet"
+        GoalComparison.LESS_THAN, GoalComparison.LESS_THAN_OR_EQUAL_TO ->
+            if (met) R.string.goal_status_within else R.string.goal_status_over
+        GoalComparison.GREATER_THAN, GoalComparison.GREATER_THAN_OR_EQUAL_TO ->
+            if (met) R.string.goal_status_met else R.string.goal_status_not_met
         GoalComparison.EQUAL_TO -> when {
-            met -> "Goal met"
-            current < goal.targetValue -> "Below target"
-            else -> "Above target"
+            met -> R.string.goal_status_met
+            current < goal.targetValue -> R.string.goal_status_below_target
+            else -> R.string.goal_status_above_target
         }
     }
 }
@@ -227,21 +238,22 @@ private fun GoalCard(
     onEdit: () -> Unit,
     actions: List<MenuAction>,
 ) {
-    val subject = goalSubject(goal.targetCol, goal.targetMetric, decodeGoalTags(goal.targetMetric).takeIf { goal.targetCol == GoalTargetColumn.TIME }.orEmpty())
-    val sentence = goalSentence(goal.timeExpr, goal.aggregation, subject, goal.comparison, goal.targetValue, unit)
+    val context = LocalContext.current
+    val subject = goalSubject(context, goal.targetCol, goal.targetMetric, decodeGoalTags(goal.targetMetric).takeIf { goal.targetCol == GoalTargetColumn.TIME }.orEmpty())
+    val sentence = goalSentence(context, goal.timeExpr, goal.aggregation, subject, goal.comparison, goal.targetValue, unit)
 
     OutlinedCard(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(start = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(goal.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(top = 12.dp))
-                OverflowMenu("Actions for ${goal.name}", actions)
+                OverflowMenu(stringResource(R.string.food_actions_for, goal.name), actions)
             }
             Column(modifier = Modifier.padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(sentence, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 when (progress) {
-                    GoalProgress.Loading -> Text("Loading progress...", style = MaterialTheme.typography.bodyMedium)
+                    GoalProgress.Loading -> Text(stringResource(R.string.goal_progress_loading), style = MaterialTheme.typography.bodyMedium)
                     is GoalProgress.Failed -> Text(
-                        "Couldn't load progress: ${errorText(progress.error)}",
+                        stringResource(R.string.goal_progress_failed, errorText(context, progress.error)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -259,8 +271,9 @@ private fun Progress(goal: Goal, unit: String, current: Double, timeLeft: Long) 
         current > 0 -> 1f
         else -> 0f
     }
-    val status = statusText(goal, current)
-    val over = status == "Over goal" || status == "Above target"
+    val statusRes = goalStatusRes(goal, current)
+    val over = statusRes == R.string.goal_status_over || statusRes == R.string.goal_status_above_target
+    val valueDescription = stringResource(R.string.goal_of, withUnit(current, unit), withUnit(goal.targetValue, unit))
 
     Row(verticalAlignment = Alignment.Bottom) {
         Text(
@@ -268,10 +281,10 @@ private fun Progress(goal: Goal, unit: String, current: Double, timeLeft: Long) 
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier
                 .weight(1f)
-                .semantics { contentDescription = "${withUnit(current, unit)} of ${withUnit(goal.targetValue, unit)}" },
+                .semantics { contentDescription = valueDescription },
         )
         Text(
-            status,
+            stringResource(statusRes),
             style = MaterialTheme.typography.labelLarge,
             color = when {
                 over -> MaterialTheme.colorScheme.error
@@ -286,7 +299,7 @@ private fun Progress(goal: Goal, unit: String, current: Double, timeLeft: Long) 
         modifier = Modifier.fillMaxWidth(),
     )
     Text(
-        "Resets in ${formatTimeLeft(timeLeft.coerceAtLeast(0))}",
+        stringResource(R.string.goal_resets_in, formatTimeLeft(timeLeft.coerceAtLeast(0))),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

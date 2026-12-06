@@ -35,12 +35,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.data.AppSettings
 import cc.headpats.karopon.data.ServerMode
 import cc.headpats.karopon.data.normalizeRemoteUrl
@@ -69,10 +71,10 @@ fun SettingsScreen(settings: AppSettings, onSave: (AppSettings) -> Unit, onBack:
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -88,18 +90,18 @@ fun SettingsScreen(settings: AppSettings, onSave: (AppSettings) -> Unit, onBack:
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = ContentPadding),
         ) {
-            SectionHeader("Server")
+            SectionHeader(stringResource(R.string.settings_section_server))
 
             Column(modifier = Modifier.selectableGroup()) {
                 ServerModeOption(
-                    title = "Local",
-                    description = "Run the server on this device",
+                    title = stringResource(R.string.settings_mode_local),
+                    description = stringResource(R.string.settings_mode_local_description),
                     selected = mode == ServerMode.LOCAL,
                     onClick = { mode = ServerMode.LOCAL },
                 )
                 ServerModeOption(
-                    title = "Remote",
-                    description = "Connect to a server at the URL below",
+                    title = stringResource(R.string.settings_mode_remote),
+                    description = stringResource(R.string.settings_mode_remote_description),
                     selected = mode == ServerMode.REMOTE,
                     onClick = { mode = ServerMode.REMOTE },
                 )
@@ -108,9 +110,9 @@ fun SettingsScreen(settings: AppSettings, onSave: (AppSettings) -> Unit, onBack:
             OutlinedTextField(
                 value = remoteUrl,
                 onValueChange = { remoteUrl = it },
-                label = { Text("Remote URL") },
+                label = { Text(stringResource(R.string.settings_remote_url)) },
                 placeholder = { Text("https://example.com") },
-                supportingText = { Text("Must be an https:// URL") },
+                supportingText = { Text(stringResource(R.string.settings_remote_url_help)) },
                 singleLine = true,
                 enabled = mode == ServerMode.REMOTE,
                 isError = urlError,
@@ -120,9 +122,14 @@ fun SettingsScreen(settings: AppSettings, onSave: (AppSettings) -> Unit, onBack:
                     .padding(horizontal = ContentPadding),
             )
 
-            SectionHeader("Pull to refresh")
+            SectionHeader(stringResource(R.string.settings_section_refresh))
 
-            val refreshTriggerText = if (refreshTriggerDp == 0) "Off" else "Pull distance: $refreshTriggerDp dp"
+            val refreshTriggerText = if (refreshTriggerDp == 0) {
+                stringResource(R.string.settings_refresh_off)
+            } else {
+                stringResource(R.string.settings_refresh_distance, refreshTriggerDp)
+            }
+            val refreshDistanceLabel = stringResource(R.string.settings_refresh_distance_description)
             Text(
                 refreshTriggerText,
                 style = MaterialTheme.typography.bodyMedium,
@@ -137,7 +144,7 @@ fun SettingsScreen(settings: AppSettings, onSave: (AppSettings) -> Unit, onBack:
                 modifier = Modifier
                     .padding(horizontal = ContentPadding)
                     .semantics {
-                        contentDescription = "Pull to refresh distance"
+                        contentDescription = refreshDistanceLabel
                         stateDescription = refreshTriggerText
                     },
             )
@@ -149,7 +156,7 @@ fun SettingsScreen(settings: AppSettings, onSave: (AppSettings) -> Unit, onBack:
                     .align(Alignment.End)
                     .padding(horizontal = ContentPadding, vertical = 8.dp),
             ) {
-                Text("Save")
+                Text(stringResource(R.string.common_save))
             }
         }
     }

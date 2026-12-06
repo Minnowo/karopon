@@ -1,5 +1,7 @@
 package cc.headpats.karopon.model
 
+import android.content.Context
+import cc.headpats.karopon.R
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -23,8 +25,9 @@ data class RunStep(
     // A wait before a set or round, not part of the workout and not logged. Before a set, round is -1.
     val between: Boolean,
 ) {
-    val title get() = "$name - ${target.targetText()}"
-    val setTitle get() = setName.ifEmpty { "Set ${set + 1}" }
+    fun title(context: Context): String = context.getString(R.string.workout_step_title, name, target.targetText(context))
+
+    fun setTitle(context: Context): String = setName.ifEmpty { context.getString(R.string.workout_set_number, set + 1) }
 }
 
 data class StepProgress(
@@ -75,14 +78,18 @@ sealed interface CueEvent {
 }
 
 /** A run of [workout], waiting to start. Null when it has no runnable steps. */
-fun startRun(workout: Workout, exercises: List<Exercise>, now: Long): RunState? {
+fun startRun(context: Context, workout: Workout, exercises: List<Exercise>, now: Long): RunState? {
     val byId = exercises.associateBy { it.id }
     val steps = mutableListOf<RunStep>()
     val structure = workout.structure
 
     fun gap(set: WorkoutSet, setIdx: Int, round: Int, seconds: Int) = RunStep(
         exerciseId = 0,
-        name = if (round < 0) set.name.ifEmpty { "Set ${setIdx + 1}" } else "Round ${round + 1} of ${set.rounds}",
+        name = if (round < 0) {
+            set.name.ifEmpty { context.getString(R.string.workout_set_number, setIdx + 1) }
+        } else {
+            context.getString(R.string.workout_round_of, round + 1, set.rounds)
+        },
         kind = StepKind.TIMED,
         set = setIdx,
         setName = set.name,

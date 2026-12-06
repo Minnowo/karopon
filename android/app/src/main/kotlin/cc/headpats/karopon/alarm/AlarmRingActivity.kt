@@ -16,6 +16,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import cc.headpats.karopon.MainActivity
+import cc.headpats.karopon.R
 import cc.headpats.karopon.data.loadThemeColorsJson
 import cc.headpats.karopon.ui.alarm.RingScreen
 import cc.headpats.karopon.ui.theme.KaroponTheme
@@ -41,7 +42,7 @@ class AlarmRingActivity : ComponentActivity() {
         setTurnScreenOn(true)
 
         reminderID = intent.getIntExtra(EXTRA_REMINDER_ID, 0)
-        title = intent.getStringExtra(EXTRA_TITLE) ?: "Alarm"
+        title = intent.getStringExtra(EXTRA_TITLE) ?: getString(R.string.alarm_default_title)
         body = intent.getStringExtra(EXTRA_BODY) ?: ""
         sound = intent.getStringExtra(EXTRA_SOUND) ?: ""
 

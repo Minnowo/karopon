@@ -1,15 +1,18 @@
 package cc.headpats.karopon.model
 
+import android.content.Context
+import androidx.annotation.StringRes
+import cc.headpats.karopon.R
 import kotlin.math.roundToLong
 
 // Workouts, ported from the web (src/ui/src/pages/workoutpage/structure.ts).
 
 /** How a step is done and measured. Serialized lowercase, as the server stores it. */
-enum class StepKind(val json: String, val label: String) {
-    TIMED("timed", "Timed"),
-    REPS("reps", "Reps"),
-    WEIGHTED("weighted", "Weighted reps"),
-    DISTANCE("distance", "Distance"),
+enum class StepKind(val json: String, @StringRes val labelRes: Int) {
+    TIMED("timed", R.string.workout_kind_timed),
+    REPS("reps", R.string.workout_kind_reps),
+    WEIGHTED("weighted", R.string.workout_kind_weighted),
+    DISTANCE("distance", R.string.workout_kind_distance),
     ;
 
     companion object {
@@ -116,20 +119,28 @@ fun formatNumber(value: Double): String =
     if (value % 1.0 == 0.0) value.roundToLong().toString() else value.toString()
 
 /** Short text for a target: "20s", "10 reps", "8 x 60 kg", "5 km". */
-fun targetText(kind: StepKind, seconds: Int, reps: Int, weight: Double, distance: Double, unit: String): String = when (kind) {
+fun targetText(
+    context: Context,
+    kind: StepKind,
+    seconds: Int,
+    reps: Int,
+    weight: Double,
+    distance: Double,
+    unit: String,
+): String = when (kind) {
     StepKind.TIMED -> "${seconds}s"
-    StepKind.REPS -> "$reps reps"
-    StepKind.WEIGHTED -> "$reps x ${formatNumber(weight)} $unit".trim()
+    StepKind.REPS -> context.resources.getQuantityString(R.plurals.workout_target_reps, reps, reps)
+    StepKind.WEIGHTED -> context.getString(R.string.workout_target_weighted, reps, formatNumber(weight), unit).trim()
     StepKind.DISTANCE -> "${formatNumber(distance)} $unit".trim()
 }
 
-fun WorkoutStep.targetText() = targetText(kind, seconds, reps, weight, distance, unit)
+fun WorkoutStep.targetText(context: Context) = targetText(context, kind, seconds, reps, weight, distance, unit)
 
-fun WorkoutStepLog.targetText() = targetText(kind, targetSeconds, targetReps, targetWeight, targetDistance, unit)
+fun WorkoutStepLog.targetText(context: Context) = targetText(context, kind, targetSeconds, targetReps, targetWeight, targetDistance, unit)
 
 /** What was done, for steps that aren't timed: "12 reps". Empty for timed steps. */
-fun WorkoutStepLog.actualText() =
-    if (kind == StepKind.TIMED) "" else targetText(kind, 0, actualReps, actualWeight, actualDistance, unit)
+fun WorkoutStepLog.actualText(context: Context) =
+    if (kind == StepKind.TIMED) "" else targetText(context, kind, 0, actualReps, actualWeight, actualDistance, unit)
 
 /** Step count with rounds, and the time of the timed steps and waits, in millis. */
 fun WorkoutStructure.totals(): Pair<Int, Long> {
@@ -153,18 +164,20 @@ fun WorkoutStructure.totals(): Pair<Int, Long> {
 }
 
 /** For sharing, like the web's "Copy as Text". */
-fun Exercise.asText(): String =
-    listOfNotNull(name, note.ifEmpty { null }?.let { "Note: $it" }).joinToString("\n")
+fun Exercise.asText(context: Context): String =
+    listOfNotNull(name, note.ifEmpty { null }?.let { context.getString(R.string.workout_share_note, it) }).joinToString("\n")
 
 /** For sharing, like the web's "Copy as Text". */
-fun Workout.asText(exercises: List<Exercise>): String {
+fun Workout.asText(context: Context, exercises: List<Exercise>): String {
     val byId = exercises.associateBy { it.id }
-    val lines = listOfNotNull(name, note.ifEmpty { null }?.let { "Note: $it" }).toMutableList()
+    val lines = listOfNotNull(name, note.ifEmpty { null }?.let { context.getString(R.string.workout_share_note, it) }).toMutableList()
     structure.sets.forEachIndexed { i, set ->
         lines += ""
-        lines += set.name.ifEmpty { "Set ${i + 1}" } + if (set.rounds > 1) " (x${set.rounds})" else ""
+        val setName = set.name.ifEmpty { context.getString(R.string.workout_set_number, i + 1) }
+        lines += setName + if (set.rounds > 1) " " + context.getString(R.string.workout_share_rounds, set.rounds) else ""
         for (step in set.steps) {
-            lines += "  ${byId[step.exerciseId]?.name ?: "(deleted exercise)"} - ${step.targetText()}"
+            val exerciseName = byId[step.exerciseId]?.name ?: context.getString(R.string.workout_deleted_exercise)
+            lines += "  " + context.getString(R.string.workout_step_title, exerciseName, step.targetText(context))
         }
     }
     return lines.joinToString("\n")

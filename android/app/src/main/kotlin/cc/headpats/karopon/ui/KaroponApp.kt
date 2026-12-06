@@ -31,7 +31,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.data.AppSettings
 import cc.headpats.karopon.ui.home.HomeScreen
 import cc.headpats.karopon.ui.settings.SettingsScreen
@@ -68,13 +70,13 @@ fun KaroponApp(
             drawerContent = {
                 ModalDrawerSheet {
                     Text(
-                        "Karopon",
+                        stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge,
                         // Lines up with the item icons (12dp sheet inset + 16dp item padding).
                         modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp),
                     )
                     NavigationDrawerItem(
-                        label = { Text("Native app (preview)") },
+                        label = { Text(stringResource(R.string.app_menu_native_preview)) },
                         icon = { Icon(Icons.Filled.Home, contentDescription = null) },
                         selected = false,
                         onClick = {
@@ -84,7 +86,7 @@ fun KaroponApp(
                         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
                     )
                     NavigationDrawerItem(
-                        label = { Text("Settings") },
+                        label = { Text(stringResource(R.string.app_menu_settings)) },
                         icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
                         selected = false,
                         onClick = {

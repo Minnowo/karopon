@@ -19,8 +19,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Food
 import cc.headpats.karopon.model.UserSettings
 import cc.headpats.karopon.model.macros
@@ -44,7 +46,7 @@ fun FoodList(
             OutlinedTextField(
                 value = search,
                 onValueChange = { search = it },
-                label = { Text("Search foods") },
+                label = { Text(stringResource(R.string.food_search_foods)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -56,7 +58,7 @@ fun FoodList(
         if (shown.isEmpty()) {
             item {
                 Text(
-                    if (foods.isEmpty()) "No foods yet. Add one to start." else "No foods match \"${search.trim()}\"",
+                    if (foods.isEmpty()) stringResource(R.string.food_no_foods) else stringResource(R.string.food_no_match, search.trim()),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
@@ -70,12 +72,19 @@ fun FoodList(
                 headlineContent = { Text(food.name) },
                 supportingContent = {
                     Text(
-                        "Per ${formatAmount(portion)} ${food.unit}: ${formatCalories(m.calories(user.calorieFormula))} kcal, " +
-                            "${formatAmount(m.netCarbs)} g net carbs, ${formatAmount(m.protein)} g protein, ${formatAmount(m.fat)} g fat",
+                        stringResource(
+                            R.string.food_per_portion,
+                            formatAmount(portion),
+                            food.unit,
+                            formatCalories(m.calories(user.calorieFormula)),
+                            formatAmount(m.netCarbs),
+                            formatAmount(m.protein),
+                            formatAmount(m.fat),
+                        ),
                     )
                 },
-                trailingContent = { ActionsMenu("Actions for ${food.name}", onEdit = null, onCopy = { onCopy(food) }, onDelete = { onDelete(food) }) },
-                modifier = Modifier.clickable(onClickLabel = "Edit") { onEdit(food) },
+                trailingContent = { ActionsMenu(stringResource(R.string.food_actions_for, food.name), onEdit = null, onCopy = { onCopy(food) }, onDelete = { onDelete(food) }) },
+                modifier = Modifier.clickable(onClickLabel = stringResource(R.string.common_edit)) { onEdit(food) },
             )
         }
     }

@@ -1,5 +1,7 @@
 package cc.headpats.karopon.ui.goals
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -19,12 +21,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Aggregation
 import cc.headpats.karopon.model.BodyMetric
 import cc.headpats.karopon.model.Goal
@@ -54,39 +59,43 @@ val NewGoal = Goal(
     timeExpr = GoalTimeExpr.DAILY,
 )
 
-fun GoalTargetColumn.label() = when (this) {
-    GoalTargetColumn.CALORIES -> "Calories"
-    GoalTargetColumn.NET_CARBS -> "Net carbs"
-    GoalTargetColumn.FAT -> "Fat"
-    GoalTargetColumn.CARBS -> "Carbs"
-    GoalTargetColumn.FIBRE -> "Fibre"
-    GoalTargetColumn.PROTEIN -> "Protein"
-    GoalTargetColumn.BLOOD_SUGAR -> "Blood sugar"
-    GoalTargetColumn.BODY_METRIC -> "Body metric"
-    GoalTargetColumn.TIME -> "Time on tags"
+@StringRes
+fun GoalTargetColumn.labelRes(): Int = when (this) {
+    GoalTargetColumn.CALORIES -> R.string.food_calories
+    GoalTargetColumn.NET_CARBS -> R.string.food_net_carbs
+    GoalTargetColumn.FAT -> R.string.food_fat
+    GoalTargetColumn.CARBS -> R.string.food_carbs
+    GoalTargetColumn.FIBRE -> R.string.food_fibre
+    GoalTargetColumn.PROTEIN -> R.string.food_protein
+    GoalTargetColumn.BLOOD_SUGAR -> R.string.event_blood_sugar
+    GoalTargetColumn.BODY_METRIC -> R.string.goal_target_body_metric
+    GoalTargetColumn.TIME -> R.string.goal_target_time
 }
 
-fun Aggregation.label() = when (this) {
-    Aggregation.SUM -> "Total"
-    Aggregation.AVG -> "Average"
-    Aggregation.MIN -> "Lowest"
-    Aggregation.MAX -> "Highest"
+@StringRes
+fun Aggregation.labelRes(): Int = when (this) {
+    Aggregation.SUM -> R.string.goal_aggregation_sum
+    Aggregation.AVG -> R.string.goal_aggregation_avg
+    Aggregation.MIN -> R.string.goal_aggregation_min
+    Aggregation.MAX -> R.string.goal_aggregation_max
 }
 
-fun GoalComparison.label() = when (this) {
-    GoalComparison.EQUAL_TO -> "Exactly"
-    GoalComparison.LESS_THAN -> "Less than"
-    GoalComparison.GREATER_THAN -> "More than"
-    GoalComparison.LESS_THAN_OR_EQUAL_TO -> "At most"
-    GoalComparison.GREATER_THAN_OR_EQUAL_TO -> "At least"
+@StringRes
+fun GoalComparison.labelRes(): Int = when (this) {
+    GoalComparison.EQUAL_TO -> R.string.goal_comparison_equal
+    GoalComparison.LESS_THAN -> R.string.goal_comparison_less
+    GoalComparison.GREATER_THAN -> R.string.goal_comparison_greater
+    GoalComparison.LESS_THAN_OR_EQUAL_TO -> R.string.goal_comparison_at_most
+    GoalComparison.GREATER_THAN_OR_EQUAL_TO -> R.string.goal_comparison_at_least
 }
 
-fun GoalTimeExpr.label() = when (this) {
-    GoalTimeExpr.HOURLY -> "Hourly"
-    GoalTimeExpr.DAILY -> "Daily"
-    GoalTimeExpr.WEEKLY -> "Weekly"
-    GoalTimeExpr.MONTHLY -> "Monthly"
-    GoalTimeExpr.YEARLY -> "Yearly"
+@StringRes
+fun GoalTimeExpr.labelRes(): Int = when (this) {
+    GoalTimeExpr.HOURLY -> R.string.goal_time_hourly
+    GoalTimeExpr.DAILY -> R.string.goal_time_daily
+    GoalTimeExpr.WEEKLY -> R.string.goal_time_weekly
+    GoalTimeExpr.MONTHLY -> R.string.goal_time_monthly
+    GoalTimeExpr.YEARLY -> R.string.goal_time_yearly
 }
 
 /** The unit a goal's values are in; empty when there isn't one (blood sugar, unitless metrics). */
@@ -102,10 +111,10 @@ fun goalUnit(targetCol: GoalTargetColumn, metricUnit: String?): String = when (t
 fun withUnit(value: Double, unit: String) = if (unit.isEmpty()) formatAmount(value) else "${formatAmount(value)} $unit"
 
 /** What the goal tracks: "protein", "Weight", "work:deep, work:email". */
-fun goalSubject(targetCol: GoalTargetColumn, metric: String, tags: List<Tag>): String = when (targetCol) {
-    GoalTargetColumn.BODY_METRIC -> metric.ifEmpty { "..." }
-    GoalTargetColumn.TIME -> tags.joinToString(", ").ifEmpty { "..." }
-    else -> targetCol.label().lowercase()
+fun goalSubject(context: Context, targetCol: GoalTargetColumn, metric: String, tags: List<Tag>): String = when (targetCol) {
+    GoalTargetColumn.BODY_METRIC -> metric.ifEmpty { context.getString(R.string.goal_subject_empty) }
+    GoalTargetColumn.TIME -> tags.joinToString(", ").ifEmpty { context.getString(R.string.goal_subject_empty) }
+    else -> context.getString(targetCol.labelRes()).lowercase()
 }
 
 /**
@@ -113,14 +122,21 @@ fun goalSubject(targetCol: GoalTargetColumn, metric: String, tags: List<Tag>): S
  * sentence is "My Daily goal is for the Sum of my Protein to be Greater Than Or Equal To 120".
  */
 fun goalSentence(
+    context: Context,
     timeExpr: GoalTimeExpr,
     aggregation: Aggregation,
     subject: String,
     comparison: GoalComparison,
     target: Double,
     unit: String,
-): String = "${timeExpr.label()} ${aggregation.label().lowercase()} of $subject: " +
-    "${comparison.label().lowercase()} ${withUnit(target, unit)}"
+): String = context.getString(
+    R.string.goal_sentence,
+    context.getString(timeExpr.labelRes()),
+    context.getString(aggregation.labelRes()).lowercase(),
+    subject,
+    context.getString(comparison.labelRes()).lowercase(),
+    withUnit(target, unit),
+)
 
 /** Creates or edits a goal (the web's GoalCreationPanel). */
 @Composable
@@ -136,6 +152,7 @@ fun GoalEditorDialog(
     onSave: suspend (Goal) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     var name by remember { mutableStateOf(initial.name) }
     var targetCol by remember { mutableStateOf(initial.targetCol) }
     var aggregation by remember { mutableStateOf(initial.aggregation) }
@@ -192,7 +209,7 @@ fun GoalEditorDialog(
                     onSave(goal)
                     onDismiss()
                 } catch (e: Exception) {
-                    error = errorText(e)
+                    error = errorText(context, e)
                 } finally {
                     saving = false
                 }
@@ -214,33 +231,33 @@ fun GoalEditorDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.food_name)) },
                 isError = nameError,
-                supportingText = if (nameError) ({ Text("Enter a name") }) else null,
+                supportingText = if (nameError) ({ Text(stringResource(R.string.food_name_error)) }) else null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )
             DropdownField(
-                label = "Tracks",
+                label = stringResource(R.string.goal_tracks),
                 options = GoalTargetColumn.entries,
                 selected = targetCol,
-                optionLabel = { it.label() },
+                optionLabel = { context.getString(it.labelRes()) },
                 onSelect = { targetCol = it },
                 modifier = Modifier.fillMaxWidth(),
             )
             when (targetCol) {
                 GoalTargetColumn.BODY_METRIC -> DropdownField(
-                    label = "Body metric",
+                    label = stringResource(R.string.goal_target_body_metric),
                     options = bodyMetrics,
                     selected = bodyMetrics.firstOrNull { it.name == metric },
                     optionLabel = { if (it.unit.isEmpty()) it.name else "${it.name} (${it.unit})" },
                     onSelect = { metric = it.name },
-                    placeholder = if (bodyMetrics.isEmpty()) "No body metrics yet" else null,
+                    placeholder = if (bodyMetrics.isEmpty()) stringResource(R.string.goal_no_body_metrics) else null,
                     isError = metricError,
                     supportingText = when {
-                        bodyMetrics.isEmpty() -> "Add body metrics from the Body page first"
-                        metricError -> "Choose a body metric"
+                        bodyMetrics.isEmpty() -> stringResource(R.string.goal_add_body_metrics_first)
+                        metricError -> stringResource(R.string.goal_choose_body_metric)
                         else -> null
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -256,7 +273,7 @@ fun GoalEditorDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        if (tagsError) "Add at least one tag" else "Time on these tags is added together.",
+                        if (tagsError) stringResource(R.string.goal_tags_required) else stringResource(R.string.goal_tags_help),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (tagsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -265,40 +282,40 @@ fun GoalEditorDialog(
                 else -> {}
             }
             DropdownField(
-                label = "Repeats",
+                label = stringResource(R.string.goal_repeats),
                 options = GoalTimeExpr.entries,
                 selected = timeExpr,
-                optionLabel = { it.label() },
+                optionLabel = { context.getString(it.labelRes()) },
                 onSelect = { timeExpr = it },
                 modifier = Modifier.fillMaxWidth(),
             )
             DropdownField(
-                label = "Count as",
+                label = stringResource(R.string.goal_count_as),
                 options = Aggregation.entries,
                 selected = aggregation,
-                optionLabel = { it.label() },
+                optionLabel = { context.getString(it.labelRes()) },
                 onSelect = { aggregation = it },
-                supportingText = "How the values in each period are combined",
+                supportingText = stringResource(R.string.goal_aggregation_help),
                 modifier = Modifier.fillMaxWidth(),
             )
             DropdownField(
-                label = "Should be",
+                label = stringResource(R.string.goal_should_be),
                 options = GoalComparison.entries,
                 selected = comparison,
-                optionLabel = { it.label() },
+                optionLabel = { context.getString(it.labelRes()) },
                 onSelect = { comparison = it },
                 modifier = Modifier.fillMaxWidth(),
             )
             DecimalField(
                 value = targetValue,
                 onValueChange = { targetValue = it },
-                label = "Target",
+                label = stringResource(R.string.goal_target),
                 suffix = unit.ifEmpty { null },
                 imeAction = ImeAction.Done,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                goalSentence(timeExpr, aggregation, goalSubject(targetCol, metric, tags), comparison, targetValue, unit),
+                goalSentence(context, timeExpr, aggregation, goalSubject(context, targetCol, metric, tags), comparison, targetValue, unit),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(top = 8.dp),
             )

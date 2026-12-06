@@ -30,11 +30,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cc.headpats.karopon.R
 import cc.headpats.karopon.api.ApiClient
 import cc.headpats.karopon.model.EventLog
 import cc.headpats.karopon.model.Food
@@ -57,7 +60,7 @@ private data class EventEdit(val mode: EventEditMode, val initial: EventLog?)
 @Composable
 fun FoodPage(baseUrl: String?, modifier: Modifier = Modifier) {
     if (baseUrl == null) {
-        PageStatus("Starting the server...", modifier)
+        PageStatus(stringResource(R.string.food_starting_server), modifier)
         return
     }
     val vm: FoodViewModel = viewModel(key = "food:$baseUrl") { FoodViewModel(ApiClient(baseUrl)) }
@@ -71,12 +74,13 @@ fun FoodPage(baseUrl: String?, modifier: Modifier = Modifier) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val user = vm.user
+    val context = LocalContext.current
 
     // Failures after the first load keep showing the old data, with a message.
     LaunchedEffect(vm.loadError) {
         val error = vm.loadError
         if (error != null && user != null) {
-            snackbar.showSnackbar(errorText(error))
+            snackbar.showSnackbar(errorText(context, error))
         }
     }
 
@@ -85,18 +89,18 @@ fun FoodPage(baseUrl: String?, modifier: Modifier = Modifier) {
             try {
                 action()
             } catch (e: Exception) {
-                snackbar.showSnackbar(errorText(e))
+                snackbar.showSnackbar(errorText(context, e))
             }
         }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column {
-            SegmentedSwitch(listOf("Meals", "Foods"), view, onSelect = { view = it })
+            SegmentedSwitch(listOf(stringResource(R.string.food_view_meals), stringResource(R.string.food_view_foods)), view, onSelect = { view = it })
             PullToRefreshBox(isRefreshing = vm.refreshing && user != null, onRefresh = vm::refresh, modifier = Modifier.weight(1f)) {
                 when {
-                    user == null && vm.loadError != null -> PageLoadFailed(errorText(vm.loadError!!), onRetry = vm::refresh)
-                    user == null -> PageStatus("Loading...", showProgress = true)
+                    user == null && vm.loadError != null -> PageLoadFailed(errorText(context, vm.loadError!!), onRetry = vm::refresh)
+                    user == null -> PageStatus(stringResource(R.string.food_loading), showProgress = true)
                     view == 0 -> MealList(
                         logs = vm.eventLogs,
                         user = user,
@@ -116,7 +120,7 @@ fun FoodPage(baseUrl: String?, modifier: Modifier = Modifier) {
         }
 
         if (user != null) {
-            val fabLabel = if (view == 0) "New event" else "New food"
+            val fabLabel = if (view == 0) stringResource(R.string.food_new_event) else stringResource(R.string.food_new_food)
             ExtendedFloatingActionButton(
                 text = { Text(fabLabel) },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
@@ -141,8 +145,8 @@ fun FoodPage(baseUrl: String?, modifier: Modifier = Modifier) {
         foodEdit?.let { edit ->
             FoodEditorDialog(
                 initial = edit.initial,
-                title = if (edit.isNew) "New food" else "Edit food",
-                actionLabel = if (edit.isNew) "Create" else "Save",
+                title = if (edit.isNew) stringResource(R.string.food_new_food) else stringResource(R.string.food_edit_food),
+                actionLabel = if (edit.isNew) stringResource(R.string.food_create) else stringResource(R.string.common_save),
                 calorieFormula = user.calorieFormula,
                 dataSources = vm.dataSources,
                 onSearch = vm::searchDataSource,
@@ -166,8 +170,8 @@ fun FoodPage(baseUrl: String?, modifier: Modifier = Modifier) {
 
     deleteLog?.let { log ->
         ConfirmDialog(
-            message = "Delete this event?",
-            confirmLabel = "Delete",
+            message = stringResource(R.string.food_delete_event_message),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 deleteLog = null
                 runAction { vm.deleteEventLog(log) }
@@ -177,8 +181,8 @@ fun FoodPage(baseUrl: String?, modifier: Modifier = Modifier) {
     }
     deleteFood?.let { food ->
         ConfirmDialog(
-            message = "Delete ${food.name}?",
-            confirmLabel = "Delete",
+            message = stringResource(R.string.food_delete_food_message, food.name),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 deleteFood = null
                 runAction { vm.deleteFood(food) }

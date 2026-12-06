@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -52,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cc.headpats.karopon.R
 import cc.headpats.karopon.api.ApiClient
 import cc.headpats.karopon.model.Actuals
 import cc.headpats.karopon.model.Exercise
@@ -99,12 +101,13 @@ private data class WorkoutEdit(val workout: Workout, val isNew: Boolean)
 @Composable
 fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: () -> Unit, modifier: Modifier = Modifier) {
     if (baseUrl == null) {
-        PageStatus("Starting the server...", modifier)
+        PageStatus(stringResource(R.string.food_starting_server), modifier)
         return
     }
     val vm = workoutViewModel(baseUrl)
     LaunchedEffect(vm) { vm.refreshIfStale() }
     val context = LocalContext.current
+    val newWorkout = stringResource(R.string.workout_new)
 
     var edit by remember { mutableStateOf<WorkoutEdit?>(null) }
     var deleting by remember { mutableStateOf<Workout?>(null) }
@@ -116,7 +119,7 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
     LaunchedEffect(vm.loadError) {
         val error = vm.loadError
         if (error != null && vm.loaded) {
-            snackbar.showSnackbar(errorText(error))
+            snackbar.showSnackbar(errorText(context, error))
         }
     }
 
@@ -125,7 +128,7 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
             try {
                 action()
             } catch (e: Exception) {
-                snackbar.showSnackbar(errorText(e))
+                snackbar.showSnackbar(errorText(context, e))
             }
         }
     }
@@ -133,33 +136,35 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
     fun start(w: Workout) {
         if (vm.run != null) {
             onOpenRunner()
-        } else if (vm.start(w)) {
+        } else if (vm.start(context, w)) {
             onOpenRunner()
         } else {
-            scope.launch { snackbar.showSnackbar("This workout has no steps") }
+            scope.launch { snackbar.showSnackbar(context.getString(R.string.workout_no_steps)) }
         }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
         PullToRefreshBox(isRefreshing = vm.refreshing && vm.loaded, onRefresh = vm::refresh) {
             when {
-                !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(vm.loadError!!), onRetry = vm::refresh)
-                !vm.loaded -> PageStatus("Loading...", showProgress = true)
+                !vm.loaded && vm.loadError != null -> PageLoadFailed(errorText(context, vm.loadError!!), onRetry = vm::refresh)
+                !vm.loaded -> PageStatus(stringResource(R.string.food_loading), showProgress = true)
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
                     vm.run?.let { current ->
                         item { RunInProgress(current.name, finished = !current.running, onOpen = onOpenRunner) }
                     }
                     item {
                         OutlinedButton(onClick = onOpenExercises, modifier = Modifier.padding(start = 16.dp, top = 8.dp)) {
-                            Text("Exercises")
+                            Text(stringResource(R.string.home_menu_exercises))
                         }
                     }
-                    item { SectionHeader("Workouts") }
+                    item { SectionHeader(stringResource(R.string.activity_view_workouts)) }
                     if (vm.workouts.isEmpty()) {
                         item {
                             Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("No workouts yet.", style = MaterialTheme.typography.bodyLarge)
-                                OutlinedButton(onClick = { run { vm.addSample() } }) { Text("Add sample workout") }
+                                Text(stringResource(R.string.workout_none_yet), style = MaterialTheme.typography.bodyLarge)
+                                OutlinedButton(onClick = { run { vm.addSample() } }) {
+                                    Text(stringResource(R.string.workout_add_sample))
+                                }
                             }
                         }
                     }
@@ -169,18 +174,23 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
                             onStart = { start(workout) },
                             onEdit = { edit = WorkoutEdit(workout, isNew = false) },
                             actions = listOf(
-                                MenuAction("Edit") { edit = WorkoutEdit(workout, isNew = false) },
-                                MenuAction("Copy") { edit = WorkoutEdit(workout.copy(id = 0, name = "${workout.name} (copy)"), isNew = true) },
-                                MenuAction("Share as text") { shareText(context, workout.name, workout.asText(vm.exercises)) },
-                                MenuAction("Delete", destructive = true) { deleting = workout },
+                                MenuAction(stringResource(R.string.common_edit)) { edit = WorkoutEdit(workout, isNew = false) },
+                                MenuAction(stringResource(R.string.food_copy)) {
+                                    val copyName = context.getString(R.string.workout_copy_name, workout.name)
+                                    edit = WorkoutEdit(workout.copy(id = 0, name = copyName), isNew = true)
+                                },
+                                MenuAction(stringResource(R.string.workout_share_as_text)) {
+                                    shareText(context, workout.name, workout.asText(context, vm.exercises))
+                                },
+                                MenuAction(stringResource(R.string.common_delete), destructive = true) { deleting = workout },
                             ),
                         )
                     }
-                    item { SectionHeader("History") }
+                    item { SectionHeader(stringResource(R.string.time_section_history)) }
                     if (vm.logs.isEmpty()) {
                         item {
                             Text(
-                                "No workouts logged yet.",
+                                stringResource(R.string.workout_no_logs),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -192,8 +202,8 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
                             log = log,
                             onOpen = { editingLog = log },
                             actions = listOf(
-                                MenuAction("Edit") { editingLog = log },
-                                MenuAction("Delete", destructive = true) { deletingLog = log },
+                                MenuAction(stringResource(R.string.common_edit)) { editingLog = log },
+                                MenuAction(stringResource(R.string.common_delete), destructive = true) { deletingLog = log },
                             ),
                         )
                     }
@@ -203,13 +213,13 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
 
         if (vm.loaded) {
             ExtendedFloatingActionButton(
-                text = { Text("New workout") },
+                text = { Text(newWorkout) },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 onClick = { edit = WorkoutEdit(NewWorkout, isNew = true) },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
-                    .semantics { contentDescription = "New workout" },
+                    .semantics { contentDescription = newWorkout },
             )
         }
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
@@ -218,11 +228,11 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
     edit?.let { current ->
         WorkoutBuilderDialog(
             title = when {
-                !current.isNew -> "Edit workout"
-                current.workout.name.isEmpty() -> "New workout"
-                else -> "Copy workout"
+                !current.isNew -> stringResource(R.string.workout_edit_title)
+                current.workout.name.isEmpty() -> newWorkout
+                else -> stringResource(R.string.workout_copy_title)
             },
-            actionLabel = if (current.isNew) "Create" else "Save",
+            actionLabel = stringResource(if (current.isNew) R.string.food_create else R.string.common_save),
             initial = current.workout,
             exercises = vm.exercises,
             onCreateExercise = { vm.createExercise(Exercise(0, it, "")) },
@@ -232,8 +242,8 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
     }
     deleting?.let { workout ->
         ConfirmDialog(
-            message = "Delete workout \"${workout.name}\"? Its logs are kept.",
-            confirmLabel = "Delete",
+            message = stringResource(R.string.workout_delete_message, workout.name),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 deleting = null
                 run { vm.deleteWorkout(workout) }
@@ -246,8 +256,8 @@ fun WorkoutsView(baseUrl: String?, onOpenExercises: () -> Unit, onOpenRunner: ()
     }
     deletingLog?.let { log ->
         ConfirmDialog(
-            message = "Delete the \"${log.name}\" log from ${formatTime(log.startTime)}?",
-            confirmLabel = "Delete",
+            message = stringResource(R.string.workout_delete_log_message, log.name, formatTime(context, log.startTime)),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 deletingLog = null
                 run { vm.deleteLog(log) }
@@ -268,21 +278,24 @@ private fun RunInProgress(name: String, finished: Boolean, onOpen: () -> Unit) {
     ) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(if (finished) "Finished, not saved yet" else "Workout in progress", style = MaterialTheme.typography.labelLarge)
+                val status = if (finished) R.string.workout_run_finished else R.string.workout_run_in_progress
+                Text(stringResource(status), style = MaterialTheme.typography.labelLarge)
                 Text(name, style = MaterialTheme.typography.titleMedium)
             }
-            Button(onClick = onOpen) { Text(if (finished) "Review" else "Open") }
+            Button(onClick = onOpen) { Text(stringResource(if (finished) R.string.workout_review else R.string.workout_open)) }
         }
     }
 }
 
 @Composable
 private fun WorkoutItem(workout: Workout, onStart: () -> Unit, onEdit: () -> Unit, actions: List<MenuAction>) {
+    val context = LocalContext.current
+    val startDescription = stringResource(R.string.workout_start_description, workout.name)
     ListItem(
         headlineContent = { Text(workout.name) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(summaryText(workout.structure))
+                Text(summaryText(context, workout.structure))
                 if (workout.note.isNotEmpty()) {
                     Text(workout.note, maxLines = 2)
                 }
@@ -290,31 +303,35 @@ private fun WorkoutItem(workout: Workout, onStart: () -> Unit, onEdit: () -> Uni
         },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalButton(onClick = onStart, modifier = Modifier.semantics { contentDescription = "Start ${workout.name}" }) {
-                    Text("Start")
+                FilledTonalButton(onClick = onStart, modifier = Modifier.semantics { contentDescription = startDescription }) {
+                    Text(stringResource(R.string.time_start))
                 }
-                OverflowMenu("Actions for ${workout.name}", actions)
+                OverflowMenu(stringResource(R.string.workout_actions_for, workout.name), actions)
             }
         },
-        modifier = Modifier.clickable(onClickLabel = "Edit", onClick = onEdit),
+        modifier = Modifier.clickable(onClickLabel = stringResource(R.string.common_edit), onClick = onEdit),
     )
 }
 
 @Composable
 private fun LogItem(log: WorkoutLog, onOpen: () -> Unit, actions: List<MenuAction>) {
+    val context = LocalContext.current
+    val status = stringResource(if (log.completed) R.string.workout_status_completed else R.string.workout_status_ended_early)
+    val time = formatTime(context, log.startTime)
     ListItem(
         headlineContent = { Text(log.name) },
         supportingContent = {
-            Text("${formatTime(log.startTime)}\n${formatDuration(log.activeMs)}, ${if (log.completed) "completed" else "ended early"}")
+            Text(stringResource(R.string.workout_log_list, time, formatDuration(log.activeMs), status))
         },
-        trailingContent = { OverflowMenu("Actions for ${log.name} log from ${formatTime(log.startTime)}", actions) },
-        modifier = Modifier.clickable(onClickLabel = "Open", onClick = onOpen),
+        trailingContent = { OverflowMenu(stringResource(R.string.workout_log_actions, log.name, time), actions) },
+        modifier = Modifier.clickable(onClickLabel = stringResource(R.string.workout_open), onClick = onOpen),
     )
 }
 
 /** A past run's steps, with what was done and the note editable (the web's WorkoutLogPanel). */
 @Composable
 private fun WorkoutLogDialog(log: WorkoutLog, onSave: suspend (WorkoutLog) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
     var draft by remember { mutableStateOf(log) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
@@ -322,7 +339,7 @@ private fun WorkoutLogDialog(log: WorkoutLog, onSave: suspend (WorkoutLog) -> Un
 
     FullScreenDialog(
         title = log.name,
-        actionLabel = "Save",
+        actionLabel = stringResource(R.string.common_save),
         busy = saving,
         onDismiss = onDismiss,
         onAction = {
@@ -333,7 +350,7 @@ private fun WorkoutLogDialog(log: WorkoutLog, onSave: suspend (WorkoutLog) -> Un
                     onSave(draft)
                     onDismiss()
                 } catch (e: Exception) {
-                    error = errorText(e)
+                    error = errorText(context, e)
                 } finally {
                     saving = false
                 }
@@ -352,9 +369,15 @@ private fun WorkoutLogDialog(log: WorkoutLog, onSave: suspend (WorkoutLog) -> Un
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
+            val time = formatTime(context, log.startTime)
+            val duration = formatDuration(log.activeMs)
+            val status = stringResource(if (log.completed) R.string.workout_status_completed else R.string.workout_status_ended_early)
             Text(
-                "${formatTime(log.startTime)}, ${formatDuration(log.activeMs)}, ${if (log.completed) "completed" else "ended early"}" +
-                    if (log.pausedMs > 0) ", paused ${formatDuration(log.pausedMs)}" else "",
+                if (log.pausedMs > 0) {
+                    stringResource(R.string.workout_log_details_paused, time, duration, status, formatDuration(log.pausedMs))
+                } else {
+                    stringResource(R.string.workout_log_details, time, duration, status)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -362,8 +385,17 @@ private fun WorkoutLogDialog(log: WorkoutLog, onSave: suspend (WorkoutLog) -> Un
                 val skipped = s.actualSeconds == 0
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(modifier = Modifier.semantics(mergeDescendants = true) {}) {
-                        Text("${s.name} - ${s.targetText()}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        Text(if (skipped) "skipped" else formatDuration(s.actualSeconds * 1000L), style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            stringResource(R.string.workout_step_title, s.name, s.targetText(context)),
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        val stepStatus = if (skipped) {
+                            stringResource(R.string.workout_status_skipped)
+                        } else {
+                            formatDuration(s.actualSeconds * 1000L)
+                        }
+                        Text(stepStatus, style = MaterialTheme.typography.labelLarge)
                     }
                     if (!skipped && s.kind != StepKind.TIMED) {
                         ActualInputs(
@@ -384,7 +416,7 @@ private fun WorkoutLogDialog(log: WorkoutLog, onSave: suspend (WorkoutLog) -> Un
             OutlinedTextField(
                 value = draft.note,
                 onValueChange = { draft = draft.copy(note = it) },
-                label = { Text("Note") },
+                label = { Text(stringResource(R.string.time_note)) },
                 minLines = 2,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),

@@ -1,5 +1,7 @@
 package cc.headpats.karopon.ui.stats
 
+import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -32,6 +34,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +47,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.ChartData
 import cc.headpats.karopon.model.StatsGroupBy
 import cc.headpats.karopon.model.seriesName
@@ -86,19 +91,20 @@ fun commonUnit(data: ChartData, cols: List<Int>): String {
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 private val TIME_SECONDS = DateTimeFormatter.ofPattern("HH:mm:ss")
-private val DAY = DateTimeFormatter.ofPattern("MMM dd")
-private val MONTH = DateTimeFormatter.ofPattern("MMM yyyy")
+// Day and month labels use the language's own order, such as "Dec 05" or "12月5日".
+private val DAY = localizedPattern("MMMdd")
+private val MONTH = localizedPattern("MMMyyyy")
 private val YEAR = DateTimeFormatter.ofPattern("yyyy")
 
 /** A bucket's label: "14:05", "Oct 06", "Oct 06 - Oct 13", "Oct 2026" (the web's FormatXLabel). */
-fun xLabel(x: Long, groupBy: StatsGroupBy): String {
+fun xLabel(context: Context, x: Long, groupBy: StatsGroupBy): String {
     val t = Instant.ofEpochMilli(x).atZone(ZoneId.systemDefault())
     return when (groupBy) {
-        StatsGroupBy.ONE -> "All"
+        StatsGroupBy.ONE -> context.getString(R.string.chart_all)
         StatsGroupBy.SECOND -> t.format(TIME_SECONDS)
         StatsGroupBy.MINUTE, StatsGroupBy.HOUR -> t.format(TIME)
         StatsGroupBy.DAY -> t.format(DAY)
-        StatsGroupBy.WEEK -> "${t.format(DAY)} - ${t.plusDays(7).format(DAY)}"
+        StatsGroupBy.WEEK -> context.getString(R.string.chart_week_range, t.format(DAY), t.plusDays(7).format(DAY))
         StatsGroupBy.MONTH -> t.format(MONTH)
         StatsGroupBy.YEAR -> t.format(YEAR)
     }
@@ -155,6 +161,7 @@ private fun DrawScope.yAxis(measurer: TextMeasurer, style: TextStyle, color: Col
 /** What a tapped point or bar shows under the chart. */
 @Composable
 private fun Details(data: ChartData, cols: List<Int>, index: Int, groupBy: StatsGroupBy, fmt: ValueFormat, withTotal: Boolean) {
+    val context = LocalContext.current
     val row = data.rows[index]
     val colors = seriesColors(data)
     val total = cols.sumOf { row.y[it] }
@@ -166,13 +173,18 @@ private fun Details(data: ChartData, cols: List<Int>, index: Int, groupBy: Stats
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(xLabel(row.x, groupBy), style = MaterialTheme.typography.labelLarge)
+        Text(xLabel(context, row.x, groupBy), style = MaterialTheme.typography.labelLarge)
         cols.filter { !withTotal || row.y[it] > 0 }.forEach { k ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
                 Box(Modifier.size(10.dp).background(colors[k], CircleShape))
                 val pct = if (withTotal && total > 0) " (${String.format(Locale.getDefault(), "%.1f", row.y[k] / total * 100)}%)" else ""
                 Text(
-                    "${seriesName(data.labels[k])}: ${withUnit(fmt.format(row.y[k]), data.units.getOrNull(k).orEmpty())}$pct",
+                    stringResource(
+                        R.string.chart_series_value,
+                        seriesName(context, data.labels[k]),
+                        withUnit(fmt.format(row.y[k]), data.units.getOrNull(k).orEmpty()),
+                        pct,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(start = 8.dp),
                 )
@@ -180,7 +192,7 @@ private fun Details(data: ChartData, cols: List<Int>, index: Int, groupBy: Stats
         }
         if (withTotal) {
             Text(
-                "Total: ${withUnit(fmt.format(total), commonUnit(data, cols))}",
+                stringResource(R.string.chart_total, withUnit(fmt.format(total), commonUnit(data, cols))),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -192,6 +204,7 @@ private fun Details(data: ChartData, cols: List<Int>, index: Int, groupBy: Stats
 @Composable
 fun LineChart(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt: ValueFormat, options: ChartOptions, summary: String) {
     val measurer = rememberTextMeasurer()
+    val context = LocalContext.current
     val colors = seriesColors(data)
     val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
     val small = MaterialTheme.typography.labelSmall.copy(color = axisColor)
@@ -247,7 +260,7 @@ fun LineChart(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt: Valu
         }
         val step = labelStep(n, size.width - pad * 2, MIN_LABEL_SPACE.toPx())
         for (i in 0 until n step step) {
-            text(measurer, xLabel(data.rows[i].x, groupBy), small, Offset(xAt(i, size.width, pad), size.height - 4f), alignX = 0.5f)
+            text(measurer, xLabel(context, data.rows[i].x, groupBy), small, Offset(xAt(i, size.width, pad), size.height - 4f), alignX = 0.5f)
         }
     }
     selected?.let { Details(data, cols, it, groupBy, fmt, withTotal = false) }
@@ -257,6 +270,7 @@ fun LineChart(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt: Valu
 @Composable
 fun StackedBarChart(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt: ValueFormat, options: ChartOptions, summary: String) {
     val measurer = rememberTextMeasurer()
+    val context = LocalContext.current
     val colors = seriesColors(data)
     val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
     val small = MaterialTheme.typography.labelSmall.copy(color = axisColor)
@@ -317,7 +331,7 @@ fun StackedBarChart(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt
         }
         val step = labelStep(n, size.width - pad * 2, MIN_LABEL_SPACE.toPx())
         for (i in 0 until n step step) {
-            text(measurer, xLabel(data.rows[i].x, groupBy), small, Offset(pad + i * slot + slot / 2, size.height - 4f), alignX = 0.5f)
+            text(measurer, xLabel(context, data.rows[i].x, groupBy), small, Offset(pad + i * slot + slot / 2, size.height - 4f), alignX = 0.5f)
         }
     }
     selected?.let { Details(data, cols, it, groupBy, fmt, withTotal = true) }
@@ -326,6 +340,7 @@ fun StackedBarChart(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt
 /** Each series' total over the range as a slice (the web's PieChart). The legend under it gives every value. */
 @Composable
 fun PieChart(data: ChartData, cols: List<Int>, fmt: ValueFormat, summary: String) {
+    val context = LocalContext.current
     val colors = seriesColors(data)
     val gap = MaterialTheme.colorScheme.surfaceContainerLow
     val totals = cols.map { k -> k to data.rows.sumOf { it.y[k] } }.filter { it.second > 0 }
@@ -364,8 +379,12 @@ fun PieChart(data: ChartData, cols: List<Int>, fmt: ValueFormat, summary: String
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
                     Box(Modifier.size(12.dp).background(colors[k], CircleShape))
                     Text(
-                        "${seriesName(data.labels[k])}: ${String.format(Locale.getDefault(), "%.1f", v / total * 100)}%, " +
+                        stringResource(
+                            R.string.chart_pie_legend,
+                            seriesName(context, data.labels[k]),
+                            String.format(Locale.getDefault(), "%.1f", v / total * 100),
                             withUnit(fmt.format(v), data.units.getOrNull(k).orEmpty()),
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (k == selected) FontWeight.Bold else null,
                         modifier = Modifier.padding(start = 8.dp),
@@ -397,9 +416,10 @@ private fun Cell(text: String, width: Dp? = null, bold: Boolean = false, color: 
  */
 @Composable
 fun ChartTable(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt: ValueFormat, options: ChartOptions, showSum: Boolean) {
+    val context = LocalContext.current
     val colors = seriesColors(data)
     fun cell(v: Double) = if (options.hideValueLabels || (options.hideZeroValues && v == 0.0)) "-" else fmt.format(v)
-    fun name(k: Int) = seriesName(data.labels[k]).let { n -> data.units.getOrNull(k).orEmpty().let { if (it.isEmpty()) n else "$n ($it)" } }
+    fun name(k: Int) = seriesName(context, data.labels[k]).let { n -> data.units.getOrNull(k).orEmpty().let { if (it.isEmpty()) n else "$n ($it)" } }
     val sumUnit = commonUnit(data, cols)
 
     Row(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small)) {
@@ -407,7 +427,12 @@ fun ChartTable(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt: Val
         Column(modifier = Modifier.clearAndSetSemantics {}) {
             Cell("", width = 128.dp, align = TextAlign.Start)
             if (showSum) {
-                Cell(if (sumUnit.isEmpty()) "Sum" else "Sum ($sumUnit)", width = 128.dp, bold = true, align = TextAlign.Start)
+                val sumLabel = if (sumUnit.isEmpty()) {
+                    stringResource(R.string.chart_sum)
+                } else {
+                    stringResource(R.string.chart_sum_unit, sumUnit)
+                }
+                Cell(sumLabel, width = 128.dp, bold = true, align = TextAlign.Start)
             }
             cols.forEach { Cell(name(it), width = 128.dp, color = colors[it], align = TextAlign.Start) }
         }
@@ -415,12 +440,20 @@ fun ChartTable(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt: Val
             data.rows.forEach { row ->
                 // Read as one line per bucket, so each value comes with its series.
                 val spoken = buildList {
-                    add(xLabel(row.x, groupBy))
-                    if (showSum) add("Sum ${withUnit(cell(cols.sumOf { row.y[it] }), sumUnit)}")
-                    cols.forEach { add("${seriesName(data.labels[it])} ${withUnit(cell(row.y[it]), data.units.getOrNull(it).orEmpty())}") }
+                    add(xLabel(context, row.x, groupBy))
+                    if (showSum) add(context.getString(R.string.chart_spoken_sum, withUnit(cell(cols.sumOf { row.y[it] }), sumUnit)))
+                    cols.forEach {
+                        add(
+                            context.getString(
+                                R.string.chart_spoken_series,
+                                seriesName(context, data.labels[it]),
+                                withUnit(cell(row.y[it]), data.units.getOrNull(it).orEmpty()),
+                            ),
+                        )
+                    }
                 }.joinToString(", ")
                 Column(horizontalAlignment = Alignment.End, modifier = Modifier.clearAndSetSemantics { contentDescription = spoken }) {
-                    Cell(xLabel(row.x, groupBy), bold = true)
+                    Cell(xLabel(context, row.x, groupBy), bold = true)
                     if (showSum) {
                         Cell(cell(cols.sumOf { row.y[it] }), bold = true)
                     }
@@ -430,3 +463,6 @@ fun ChartTable(data: ChartData, cols: List<Int>, groupBy: StatsGroupBy, fmt: Val
         }
     }
 }
+
+private fun localizedPattern(skeleton: String): DateTimeFormatter =
+    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton))

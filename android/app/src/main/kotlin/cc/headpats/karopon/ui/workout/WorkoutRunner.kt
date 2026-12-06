@@ -1,5 +1,6 @@
 package cc.headpats.karopon.ui.workout
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,7 +40,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Actuals
 import cc.headpats.karopon.model.RunState
 import cc.headpats.karopon.model.StepKind
@@ -76,14 +81,20 @@ private fun clock(ms: Long, roundUp: Boolean): String {
 }
 
 /** "1 minute 5 seconds", for screen readers. */
-private fun spokenClock(ms: Long, roundUp: Boolean): String {
+private fun spokenClock(context: Context, ms: Long, roundUp: Boolean): String {
     val total = (if (roundUp) ceil(ms / 1000.0).toLong() else ms / 1000).coerceAtLeast(0)
-    val m = total / 60
-    val s = total % 60
-    return listOfNotNull(
-        if (m > 0) "$m ${if (m == 1L) "minute" else "minutes"}" else null,
-        if (s > 0 || m == 0L) "$s ${if (s == 1L) "second" else "seconds"}" else null,
-    ).joinToString(" ")
+    val m = (total / 60).toInt()
+    val s = (total % 60).toInt()
+    val res = context.resources
+    val minutes = if (m > 0) res.getQuantityString(R.plurals.workout_runner_clock_minutes, m, m) else ""
+    val seconds = if (s > 0 || m == 0) res.getQuantityString(R.plurals.workout_runner_clock_seconds, s, s) else ""
+    if (minutes.isEmpty()) {
+        return seconds
+    }
+    if (seconds.isEmpty()) {
+        return minutes
+    }
+    return context.getString(R.string.workout_runner_clock_minutes_seconds, minutes, seconds)
 }
 
 /** Reps, weight or distance done, for the kinds that have them (the web's ActualInputs). */
@@ -91,16 +102,26 @@ private fun spokenClock(ms: Long, roundUp: Boolean): String {
 fun ActualInputs(kind: StepKind, value: Actuals, onChange: (Actuals) -> Unit, modifier: Modifier = Modifier) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
         if (kind == StepKind.REPS || kind == StepKind.WEIGHTED) {
-            IntField(value = value.reps, onValueChange = { onChange(value.copy(reps = it)) }, label = "Reps", modifier = Modifier.weight(1f))
+            IntField(
+                value = value.reps,
+                onValueChange = { onChange(value.copy(reps = it)) },
+                label = stringResource(R.string.workout_field_reps),
+                modifier = Modifier.weight(1f),
+            )
         }
         if (kind == StepKind.WEIGHTED) {
-            DecimalField(value = value.weight, onValueChange = { onChange(value.copy(weight = it)) }, label = "Weight", modifier = Modifier.weight(1f))
+            DecimalField(
+                value = value.weight,
+                onValueChange = { onChange(value.copy(weight = it)) },
+                label = stringResource(R.string.workout_field_weight),
+                modifier = Modifier.weight(1f),
+            )
         }
         if (kind == StepKind.DISTANCE) {
             DecimalField(
                 value = value.distance,
                 onValueChange = { onChange(value.copy(distance = it)) },
-                label = "Distance",
+                label = stringResource(R.string.workout_field_distance),
                 modifier = Modifier.weight(1f),
             )
         }
@@ -141,16 +162,16 @@ fun WorkoutRunnerScreen(baseUrl: String, onClose: () -> Unit) {
                 title = { Text(run.name) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
                     if (run.running) {
                         OverflowMenu(
-                            "Workout options",
+                            stringResource(R.string.workout_runner_options),
                             listOf(
-                                MenuAction("Finish now") { confirm = "finish" },
-                                MenuAction("Discard", destructive = true) { confirm = "discard" },
+                                MenuAction(stringResource(R.string.workout_runner_finish_now)) { confirm = "finish" },
+                                MenuAction(stringResource(R.string.workout_runner_discard), destructive = true) { confirm = "discard" },
                             ),
                         )
                     }
@@ -172,8 +193,8 @@ fun WorkoutRunnerScreen(baseUrl: String, onClose: () -> Unit) {
 
     when (confirm) {
         "finish" -> ConfirmDialog(
-            message = "Finish now? What you've done so far will be saved.",
-            confirmLabel = "Finish",
+            message = stringResource(R.string.workout_runner_finish_message),
+            confirmLabel = stringResource(R.string.workout_runner_finish),
             onConfirm = {
                 confirm = null
                 vm.act { finish(it) }
@@ -181,8 +202,8 @@ fun WorkoutRunnerScreen(baseUrl: String, onClose: () -> Unit) {
             onDismiss = { confirm = null },
         )
         "discard" -> ConfirmDialog(
-            message = "Discard this workout? Nothing will be saved.",
-            confirmLabel = "Discard",
+            message = stringResource(R.string.workout_runner_discard_message),
+            confirmLabel = stringResource(R.string.workout_runner_discard),
             onConfirm = {
                 confirm = null
                 vm.discard()
@@ -194,6 +215,7 @@ fun WorkoutRunnerScreen(baseUrl: String, onClose: () -> Unit) {
 
 @Composable
 private fun Running(vm: WorkoutViewModel, run: RunState, modifier: Modifier) {
+    val context = LocalContext.current
     val now = vm.now
     val st = run.step
     val next = run.next
@@ -201,11 +223,11 @@ private fun Running(vm: WorkoutViewModel, run: RunState, modifier: Modifier) {
     var doneInput by remember(run.index) { mutableStateOf<Actuals?>(null) }
     val stepNumber = run.steps.take(run.index).count { !it.between } + 1
     val stepCount = run.steps.count { !it.between }
-    val context = when {
-        !st.between -> "${st.setTitle} - Round ${st.round + 1} of ${st.rounds}"
-        run.index == 0 -> "Get ready"
-        st.round < 0 -> "Next set"
-        else -> st.setTitle
+    val subtitle = when {
+        !st.between -> stringResource(R.string.workout_runner_set_round, st.setTitle(context), st.round + 1, st.rounds)
+        run.index == 0 -> stringResource(R.string.workout_runner_get_ready)
+        st.round < 0 -> stringResource(R.string.workout_runner_next_set)
+        else -> st.setTitle(context)
     }
 
     Column(
@@ -216,8 +238,11 @@ private fun Running(vm: WorkoutViewModel, run: RunState, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Step ${minOf(stepNumber, stepCount)} of $stepCount", style = MaterialTheme.typography.labelLarge)
-        Text(context, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(
+            stringResource(R.string.workout_runner_step_count, minOf(stepNumber, stepCount), stepCount),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Text(subtitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Text(
             st.name,
             style = MaterialTheme.typography.headlineMedium,
@@ -229,48 +254,57 @@ private fun Running(vm: WorkoutViewModel, run: RunState, modifier: Modifier) {
             Text(
                 clock(remaining, roundUp = true),
                 style = MaterialTheme.typography.displayLarge,
-                modifier = Modifier.semantics { contentDescription = "${spokenClock(remaining, roundUp = true)} left" },
+                modifier = Modifier.semantics {
+                    contentDescription = context.getString(R.string.workout_runner_left, spokenClock(context, remaining, roundUp = true))
+                },
             )
         } else {
-            Text(st.target.targetText(), style = MaterialTheme.typography.headlineSmall)
+            Text(st.target.targetText(context), style = MaterialTheme.typography.headlineSmall)
             val elapsed = run.stepElapsed(now)
             Text(
                 clock(elapsed, roundUp = false),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { contentDescription = "${spokenClock(elapsed, roundUp = false)} so far" },
+                modifier = Modifier.semantics {
+                    contentDescription = context.getString(R.string.workout_runner_so_far, spokenClock(context, elapsed, roundUp = false))
+                },
             )
         }
 
         if (run.paused && !run.waiting) {
-            Text("Paused", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.workout_runner_paused), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         }
 
         val input = doneInput
         if (input != null) {
             ActualInputs(st.kind, input, onChange = { doneInput = it }, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { doneInput = null }) { Text("Cancel") }
-                Button(onClick = { vm.act { completeStep(it, input) } }) { Text("Confirm") }
+                TextButton(onClick = { doneInput = null }) { Text(stringResource(R.string.common_cancel)) }
+                Button(onClick = { vm.act { completeStep(it, input) } }) { Text(stringResource(R.string.workout_runner_confirm)) }
             }
         } else if (remaining == null && !run.waiting) {
             Button(onClick = { doneInput = Actuals(st.target.reps, st.target.weight, st.target.distance) }) {
-                Text("Done", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 24.dp))
+                Text(stringResource(R.string.workout_runner_done), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 24.dp))
             }
         }
 
-        Text(next?.let { "Next: ${it.title}" } ?: "Last step", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        Text(
+            next?.let { stringResource(R.string.workout_runner_next, it.title(context)) } ?: stringResource(R.string.workout_runner_last_step),
+            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
 
         if (run.waiting) {
             Button(onClick = vm::begin) {
-                Text("Start", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 32.dp, vertical = 4.dp))
+                Text(stringResource(R.string.time_start), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 32.dp, vertical = 4.dp))
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = { vm.act { back(it) } }, enabled = run.index > 0) { Text("Previous") }
-                Button(onClick = { vm.act { if (paused) resume(it) else pause(it) } }) {
-                    Text(if (run.paused) "Resume" else "Pause", modifier = Modifier.padding(horizontal = 16.dp))
+                OutlinedButton(onClick = { vm.act { back(it) } }, enabled = run.index > 0) {
+                    Text(stringResource(R.string.workout_runner_previous))
                 }
-                OutlinedButton(onClick = { vm.act { skip(it) } }) { Text("Skip") }
+                Button(onClick = { vm.act { if (paused) resume(it) else pause(it) } }) {
+                    val label = if (run.paused) R.string.workout_runner_resume else R.string.workout_runner_pause
+                    Text(stringResource(label), modifier = Modifier.padding(horizontal = 16.dp))
+                }
+                OutlinedButton(onClick = { vm.act { skip(it) } }) { Text(stringResource(R.string.workout_runner_skip)) }
             }
         }
 
@@ -281,6 +315,7 @@ private fun Running(vm: WorkoutViewModel, run: RunState, modifier: Modifier) {
 /** Each set once, at the round it's on: done sets at their last round, upcoming sets at their first. */
 @Composable
 private fun StepList(run: RunState) {
+    val context = LocalContext.current
     val st = run.step
     fun shownRound(set: Int) = when {
         set < st.set -> run.steps.first { it.set == set }.rounds - 1
@@ -297,7 +332,11 @@ private fun StepList(run: RunState) {
                 val prev = run.steps.getOrNull(i - 1)
                 if (prev == null || prev.between || prev.set != x.set || prev.round != x.round) {
                     Text(
-                        x.setTitle + if (x.rounds > 1) " (${x.round + 1}/${x.rounds})" else "",
+                        if (x.rounds > 1) {
+                            stringResource(R.string.workout_runner_set_title_rounds, x.setTitle(context), x.round + 1, x.rounds)
+                        } else {
+                            x.setTitle(context)
+                        },
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp).semantics { heading() },
                     )
@@ -305,9 +344,9 @@ private fun StepList(run: RunState) {
                 val p = run.progress[i]
                 val current = i == run.index
                 val status = when {
-                    current -> "now"
+                    current -> stringResource(R.string.workout_runner_now)
                     p.segments.isNotEmpty() -> formatDuration(p.millis)
-                    i <= run.furthest -> "skipped"
+                    i <= run.furthest -> stringResource(R.string.workout_status_skipped)
                     else -> ""
                 }
                 Row(
@@ -324,7 +363,7 @@ private fun StepList(run: RunState) {
                         .semantics(mergeDescendants = true) {},
                 ) {
                     Text(
-                        x.title,
+                        x.title(context),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (current) FontWeight.Bold else null,
                         modifier = Modifier.weight(1f),
@@ -338,6 +377,7 @@ private fun StepList(run: RunState) {
 
 @Composable
 private fun Summary(vm: WorkoutViewModel, run: RunState, snackbar: SnackbarHostState, onDiscard: () -> Unit, modifier: Modifier) {
+    val context = LocalContext.current
     var note by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -346,6 +386,12 @@ private fun Summary(vm: WorkoutViewModel, run: RunState, snackbar: SnackbarHostS
     val done = shown.indices.count { !shown[it].between && run.progress[it].segments.isNotEmpty() }
     val total = shown.count { !it.between }
     val activeMs = (run.finishedAt ?: run.startedAt) - run.startedAt - run.pausedMs
+    val stepsDone = pluralStringResource(R.plurals.workout_summary_steps_done, total, done, total)
+    val summaryLine = if (run.pausedMs > 0) {
+        stringResource(R.string.workout_summary_paused, formatDuration(activeMs), stepsDone, formatDuration(run.pausedMs))
+    } else {
+        stringResource(R.string.workout_summary_plain, formatDuration(activeMs), stepsDone)
+    }
 
     Column(
         modifier = modifier
@@ -355,16 +401,12 @@ private fun Summary(vm: WorkoutViewModel, run: RunState, snackbar: SnackbarHostS
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            if (run.completed) "Workout complete" else "Workout ended early",
+            stringResource(if (run.completed) R.string.workout_summary_complete else R.string.workout_summary_ended_early),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            listOfNotNull(
-                formatDuration(activeMs),
-                "$done of $total steps done",
-                if (run.pausedMs > 0) "paused ${formatDuration(run.pausedMs)}" else null,
-            ).joinToString(", "),
+            summaryLine,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -377,8 +419,9 @@ private fun Summary(vm: WorkoutViewModel, run: RunState, snackbar: SnackbarHostS
             val skipped = p.segments.isEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(modifier = Modifier.semantics(mergeDescendants = true) {}) {
-                    Text(st.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    Text(if (skipped) "skipped" else formatDuration(p.millis), style = MaterialTheme.typography.labelLarge)
+                    Text(st.title(context), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    val status = if (skipped) stringResource(R.string.workout_status_skipped) else formatDuration(p.millis)
+                    Text(status, style = MaterialTheme.typography.labelLarge)
                 }
                 if (!skipped && st.kind != StepKind.TIMED) {
                     ActualInputs(st.kind, p.actuals, onChange = { vm.setActuals(i, it) }, modifier = Modifier.fillMaxWidth())
@@ -389,13 +432,13 @@ private fun Summary(vm: WorkoutViewModel, run: RunState, snackbar: SnackbarHostS
         OutlinedTextField(
             value = note,
             onValueChange = { note = it },
-            label = { Text("Note (optional)") },
+            label = { Text(stringResource(R.string.workout_note_optional)) },
             minLines = 2,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = onDiscard, enabled = !saving) { Text("Discard") }
+            OutlinedButton(onClick = onDiscard, enabled = !saving) { Text(stringResource(R.string.workout_runner_discard)) }
             Button(
                 enabled = !saving,
                 onClick = {
@@ -404,13 +447,13 @@ private fun Summary(vm: WorkoutViewModel, run: RunState, snackbar: SnackbarHostS
                         try {
                             vm.saveRun(note.trim())
                         } catch (e: Exception) {
-                            snackbar.showSnackbar(errorText(e))
+                            snackbar.showSnackbar(errorText(context, e))
                         } finally {
                             saving = false
                         }
                     }
                 },
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.common_save)) }
         }
     }
 }

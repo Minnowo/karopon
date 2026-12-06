@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import cc.headpats.karopon.MainActivity
+import cc.headpats.karopon.R
 
 class AlarmReceiver : BroadcastReceiver() {
 
@@ -24,7 +25,7 @@ class AlarmReceiver : BroadcastReceiver() {
         }
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        ensureChannels(notificationManager)
+        ensureChannels(context, notificationManager)
 
         val notification = if (isAlarm) {
             buildAlarmNotification(context, id, title, body, sound)
@@ -35,12 +36,20 @@ class AlarmReceiver : BroadcastReceiver() {
         notificationManager.notify(id, notification)
     }
 
-    private fun ensureChannels(notificationManager: NotificationManager) {
+    private fun ensureChannels(context: Context, notificationManager: NotificationManager) {
         notificationManager.createNotificationChannel(
-            NotificationChannel(CHANNEL_REMINDERS, "Reminders", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(
+                CHANNEL_REMINDERS,
+                context.getString(R.string.alarm_channel_reminders),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ),
         )
         notificationManager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ALARMS, "Alarms", NotificationManager.IMPORTANCE_HIGH),
+            NotificationChannel(
+                CHANNEL_ALARMS,
+                context.getString(R.string.alarm_channel_alarms),
+                NotificationManager.IMPORTANCE_HIGH,
+            ),
         )
     }
 

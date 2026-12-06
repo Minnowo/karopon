@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text shown by the native Android screens, notifications and the web shell. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Shared across screens -->
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_edit">Edit</string>
+    <string name="common_ok">OK</string>
+    <string name="common_save">Save</string>
+
+    <!-- App shell: KaroponApp, MainActivity, web -->
+    <string name="app_name">Karopon</string>
+    <string name="app_menu_native_preview">Native app (preview)</string>
+    <string name="app_menu_settings">Settings</string>
+    <string name="app_open_menu">Open app menu</string>
+
+    <!-- Alarms, reminders and notifications: alarm/ and ui/alarm -->
+    <string name="alarm_channel_reminders">Reminders</string>
+    <string name="alarm_channel_alarms">Alarms</string>
+    <string name="alarm_default_title">Alarm</string>
+    <string name="alarm_skip_failed">Couldn\'t reach Karopon to skip; snoozed instead</string>
+    <string name="alarm_snooze">Snooze %1$dm</string>
+    <string name="alarm_skip">Skip</string>
+    <string name="alarm_dismiss">Dismiss</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_server">Server</string>
+    <string name="settings_mode_local">Local</string>
+    <string name="settings_mode_local_description">Run the server on this device</string>
+    <string name="settings_mode_remote">Remote</string>
+    <string name="settings_mode_remote_description">Connect to a server at the URL below</string>
+    <string name="settings_remote_url">Remote URL</string>
+    <string name="settings_remote_url_help">Must be an https:// URL</string>
+    <string name="settings_section_refresh">Pull to refresh</string>
+    <string name="settings_refresh_off">Off</string>
+    <string name="settings_refresh_distance">Pull distance: %1$d dp</string>
+    <string name="settings_refresh_distance_description">Pull to refresh distance</string>
+
+    <!-- Home screen and its tabs: ui/home -->
+    <string name="home_tab_food">Food</string>
+    <string name="home_tab_time">Time</string>
+    <string name="home_tab_goals">Goals</string>
+    <string name="home_tab_body">Body</string>
+    <string name="home_tab_stats">Stats</string>
+    <string name="home_tab_activity">Activity</string>
+    <string name="home_back_to_web">Back to web app</string>
+    <string name="home_more_options">More options</string>
+    <string name="home_menu_tags">Tags</string>
+    <string name="home_menu_body_metrics">Body metrics</string>
+    <string name="home_menu_exercises">Exercises</string>
+
+    <!-- Activity page: ui/activity -->
+    <string name="activity_view_reminders">Reminders</string>
+    <string name="activity_view_workouts">Workouts</string>
+    <string name="activity_kind_alarm">Alarm</string>
+    <string name="activity_kind_notification">Notification</string>
+    <string name="activity_reminder_every">%1$s every %2$s</string>
+    <string name="activity_no_activities">No activities</string>
+
+    <!-- Tags screen and dialogs: ui/tags -->
+    <string name="tags_title">Tags</string>
+    <string name="tags_colors">Colors</string>
+    <string name="tags_new_tag">New tag</string>
+    <string name="tags_search">Search tags</string>
+    <string name="tags_empty">No tags yet.</string>
+    <string name="tags_no_match">No tags match \"%1$s\"</string>
+    <string name="tags_actions">Actions for %1$s</string>
+    <string name="tags_delete_message">Delete tag \"%1$s\"? It\'s removed from everything that uses it.</string>
+    <string name="tags_editor_edit">Edit tag</string>
+    <string name="tags_namespace">Namespace</string>
+    <string name="tags_namespace_error">Enter a namespace</string>
+    <string name="tags_name">Name</string>
+    <string name="tags_name_error">Enter a name</string>
+    <string name="tags_merge">Merge if a tag with this name exists</string>
+    <string name="tags_create">Create</string>
+    <string name="tags_colors_title">Tag colors</string>
+    <string name="tags_colors_help">Each namespace\'s tags show in its color. Theme colors change with the color theme.</string>
+    <string name="tags_no_namespaces">No namespaces yet.</string>
+    <string name="tags_color_default">Default</string>
+    <string name="tags_change_color">Change color</string>
+    <string name="tags_color_for">Color for %1$s</string>
+    <string name="tags_custom_color">Custom color</string>
+    <string name="tags_custom_color_help">A hex color, or a theme color above</string>
+    <!-- The name in this text is a CSS custom property, so its dashes are not typography. -->
+    <string name="tags_custom_color_invalid" tools:ignore="TypographyDashes">Must be #rgb, #rrggbb or --name</string>
+    <string name="tags_color_clear">Clear</string>
+    <string name="tags_palette_pink">pink</string>
+    <string name="tags_palette_light_pink">light pink</string>
+    <string name="tags_palette_dark_pink">dark pink</string>
+    <string name="tags_palette_red">red</string>
+    <string name="tags_palette_light_red">light red</string>
+    <string name="tags_palette_dark_red">dark red</string>
+    <string name="tags_palette_yellow">yellow</string>
+    <string name="tags_palette_light_yellow">light yellow</string>
+    <string name="tags_palette_dark_yellow">dark yellow</string>
+    <string name="tags_palette_green">green</string>
+    <string name="tags_palette_light_green">light green</string>
+    <string name="tags_palette_dark_green">dark green</string>
+    <string name="tags_palette_blue">blue</string>
+    <string name="tags_palette_light_blue">light blue</string>
+    <string name="tags_palette_dark_blue">dark blue</string>
+
+    <!-- Shared components: ui/components -->
+    <string name="component_tag_add">Add tag</string>
+    <string name="component_tag_new_namespace">New namespace \"%1$s\"</string>
+    <string name="component_tag_add_new">Add new tag \"%1$s\"</string>
+    <string name="component_tag_remove">Remove</string>
+    <string name="component_date_description">%1$s date, %2$s</string>
+    <string name="component_time_description">%1$s time, %2$s</string>
+    <string name="component_try_again">Try again</string>
+
+    <!-- Shared helpers: ui/components/Errors.kt and Format.kt -->
+    <string name="component_error_not_signed_in">Not signed in. Sign in through the web app, then try again.</string>
+    <string name="component_error_server_rejected">The server rejected the request (%1$d)</string>
+    <string name="component_error_unreachable">Can\'t reach the server</string>
+    <string name="component_time_yesterday">Yesterday %1$s</string>
+    <string name="component_date_time">%1$s %2$s</string>
+
+
+    <!-- Food screen: ui/food (FoodPage, FoodList, FoodEditor) -->
+    <string name="food_starting_server">Starting the server&#8230;</string>
+    <string name="food_loading">Loading&#8230;</string>
+    <string name="food_view_meals">Meals</string>
+    <string name="food_view_foods">Foods</string>
+    <string name="food_new_event">New event</string>
+    <string name="food_new_food">New food</string>
+    <string name="food_edit_food">Edit food</string>
+    <string name="food_create">Create</string>
+    <string name="food_delete_event_message">Delete this event?</string>
+    <string name="food_delete_food_message">Delete %1$s?</string>
+    <string name="food_search_database">Search food database</string>
+    <string name="food_name">Name</string>
+    <string name="food_name_error">Enter a name</string>
+    <string name="food_portion">Portion</string>
+    <string name="food_portion_error">Must be more than 0</string>
+    <string name="food_unit">Unit</string>
+    <string name="food_unit_error">Enter a unit</string>
+    <string name="food_unit_placeholder">g, bar, cup</string>
+    <string name="food_nutrition_help">Enter the nutrition for this portion, as on the label. Example: 1 bar (45 g) is portion 45, unit g, or portion 1, unit bar.</string>
+    <string name="food_fat">Fat</string>
+    <string name="food_carbs">Carbs</string>
+    <string name="food_fibre">Fibre</string>
+    <string name="food_protein">Protein</string>
+    <string name="food_summary_net_carbs">%1$s kcal, %2$s g net carbs</string>
+
+
+    <!-- Food list, meals and search: ui/food (FoodList, MealList, DataSourceSearch) -->
+    <string name="food_search_foods">Search foods</string>
+    <string name="food_no_foods">No foods yet. Add one to start.</string>
+    <string name="food_no_match">No foods match \"%1$s\"</string>
+    <string name="food_per_portion">Per %1$s %2$s: %3$s kcal, %4$s g net carbs, %5$s g protein, %6$s g fat</string>
+    <string name="food_actions_for">Actions for %1$s</string>
+    <string name="food_nothing_logged">Nothing logged yet. Add an event to start.</string>
+    <string name="food_today">Today</string>
+    <string name="food_calories">Calories</string>
+    <string name="food_net_carbs">Net carbs</string>
+    <string name="food_copy">Copy</string>
+    <string name="food_insulin_summary">Blood sugar %1$s, ratio %2$s, insulin %3$s u of %4$s u calculated</string>
+    <string name="food_event_food">%1$s, %2$s %3$s</string>
+    <string name="food_search">Search</string>
+    <string name="food_search_name">Food name</string>
+    <string name="food_search_none">No foods found</string>
+    <plurals name="food_search_found">
+        <item quantity="one">%d food found</item>
+        <item quantity="other">%d foods found</item>
+    </plurals>
+    <string name="food_search_result">%1$s %2$s: %3$s g carbs, %4$s g fibre, %5$s g protein, %6$s g fat</string>
+    <string name="food_use_this_food">Use this food</string>
+
+
+    <!-- Event editor: ui/food/EventEditor.kt -->
+    <string name="event_new">New event</string>
+    <string name="event_edit">Edit event</string>
+    <string name="event_create">Create</string>
+    <string name="event_event">Event</string>
+    <string name="event_name_error">Enter an event name</string>
+    <string name="event_blood_sugar">Blood sugar</string>
+    <string name="event_foods">Foods</string>
+    <string name="event_insulin_to_carb_ratio">Insulin to carb ratio</string>
+    <string name="event_insulin_taken">Insulin taken</string>
+    <string name="event_food">Food</string>
+    <string name="event_amount">Amount</string>
+    <string name="event_remove_food">Remove %1$s</string>
+    <string name="event_food_nutrition">%1$s kcal, %2$s g net carbs\nFat %3$s, carbs %4$s, fibre %5$s, protein %6$s</string>
+    <string name="event_calories">Calories</string>
+    <string name="event_net_carbs">Net carbs</string>
+    <string name="event_insulin_calc">Insulin calc</string>
+    <string name="event_site">Site</string>
+    <string name="food_injection_left_upper">Left-Upper</string>
+    <string name="food_injection_left_lower">Left-Lower</string>
+    <string name="food_injection_right_upper">Right-Upper</string>
+    <string name="food_injection_right_lower">Right-Lower</string>
+
+
+    <!-- Time page and timer editor: ui/time -->
+    <string name="time_starting_server">Starting the server&#8230;</string>
+    <string name="time_loading">Loading&#8230;</string>
+    <string name="time_new_timer_with_tags">New timer with tags</string>
+    <string name="time_section_running">Running</string>
+    <string name="time_section_history">History</string>
+    <string name="time_no_finished">No finished timers yet.</string>
+    <string name="time_start_timer">Start timer</string>
+    <string name="time_no_tags">No tags</string>
+    <string name="time_continue">Continue</string>
+    <string name="time_delete_message">Delete this timer?</string>
+    <string name="time_actions_for">Actions for timer started %1$s</string>
+    <string name="time_running_for">Running for %1$s</string>
+    <string name="time_since">Since %1$s</string>
+    <string name="time_span">%1$s - %2$s</string>
+    <string name="time_stop">Stop</string>
+    <string name="time_timer_new">New timer</string>
+    <string name="time_timer_edit">Edit timer</string>
+    <string name="time_timer_help">The timer starts when you tap Start, and runs until you stop it. Tags describe what it\'s tracking, e.g. project:karopon and work:development.</string>
+    <string name="time_start">Start</string>
+    <string name="time_start_time">Start</string>
+    <string name="time_stop_time">Stop</string>
+    <string name="time_stop_before_start">The stop time is before the start time</string>
+    <string name="time_note">Note</string>
+
+
+    <!-- Stats page: ui/stats/StatsPage.kt -->
+    <string name="stats_starting_server">Starting the server&#8230;</string>
+    <string name="stats_loading">Loading&#8230;</string>
+    <string name="stats_no_dashboards">No dashboards yet. Create one on the web app\'s Stats page; it shows here too.</string>
+    <string name="stats_dashboard">Dashboard</string>
+    <string name="stats_no_charts">This dashboard has no charts.</string>
+    <string name="stats_range">Range</string>
+    <string name="stats_group_by">Group by</string>
+    <string name="stats_chart">Chart</string>
+    <string name="stats_unsupported_chart">This kind of chart isn\'t supported in the app yet.</string>
+    <string name="stats_chart_failed">Couldn\'t load this chart: %1$s</string>
+    <string name="stats_no_information">There is no information to show for this time range.</string>
+    <string name="stats_all_hidden">Every series is hidden. Turn one back on below.</string>
+    <string name="stats_sum">Sum</string>
+    <string name="stats_group_second">Second</string>
+    <string name="stats_group_minute">Minute</string>
+    <string name="stats_group_hour">Hour</string>
+    <string name="stats_group_day">Day</string>
+    <string name="stats_group_week">Week</string>
+    <string name="stats_group_month">Month</string>
+    <string name="stats_group_year">Year</string>
+    <string name="stats_group_all">All together</string>
+    <string name="stats_graph_line">Line</string>
+    <string name="stats_graph_bar">Bar</string>
+    <string name="stats_graph_table">Table</string>
+    <string name="stats_graph_pie">Pie</string>
+    <string name="stats_range_24_hours">24 hours</string>
+    <string name="stats_range_7_days">7 days</string>
+    <string name="stats_range_28_days">28 days</string>
+    <string name="stats_chart_summary">%1$s chart of %2$s, %3$s. %4$s. Choose Table to hear every value.</string>
+    <string name="stats_series_range">%1$s from %2$s to %3$s</string>
+    <plurals name="stats_points_from_to">
+        <item quantity="one">%1$d point from %2$s to %3$s</item>
+        <item quantity="other">%1$d points from %2$s to %3$s</item>
+    </plurals>
+    <string name="stats_series_fat">Fat</string>
+    <string name="stats_series_carbs">Carbs</string>
+    <string name="stats_series_net_carbs">Net carbs</string>
+    <string name="stats_series_fibre">Fibre</string>
+    <string name="stats_series_protein">Protein</string>
+    <string name="stats_series_calories">Calories</string>
+    <string name="stats_series_blood_glucose">Blood glucose</string>
+    <string name="stats_series_recommended_insulin">Recommended insulin</string>
+    <string name="stats_series_insulin_taken">Insulin taken</string>
+
+
+    <!-- Dashboard charts: ui/stats/Charts.kt -->
+    <string name="chart_all">All</string>
+    <string name="chart_week_range">%1$s - %2$s</string>
+    <string name="chart_total">Total: %1$s</string>
+    <string name="chart_series_value">%1$s: %2$s%3$s</string>
+    <string name="chart_pie_legend">%1$s: %2$s%%, %3$s</string>
+    <string name="chart_sum">Sum</string>
+    <string name="chart_sum_unit">Sum (%1$s)</string>
+    <string name="chart_spoken_sum">Sum %1$s</string>
+    <string name="chart_spoken_series">%1$s %2$s</string>
+
+
+    <!-- Workout builder, sets and steps: ui/workout/WorkoutBuilder.kt -->
+    <string name="workout_builder_summary">%1$s, %2$s timed</string>
+    <plurals name="workout_builder_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <string name="workout_name_placeholder">Leg day</string>
+    <string name="workout_note_optional">Note (optional)</string>
+    <string name="workout_show_help">How workouts work</string>
+    <string name="workout_hide_help">Hide how workouts work</string>
+    <string name="workout_help_text">A workout is a list of sets. A set is a list of steps that repeats for its number of rounds. Each step is one exercise with a kind and a target, like 20 seconds or 10 reps.</string>
+    <string name="workout_help_rest">Rest is just an exercise: add the Rest exercise as a timed step wherever you want a break.</string>
+    <string name="workout_set_number">Set %1$d</string>
+    <string name="workout_set_actions">Actions for %1$s</string>
+    <string name="workout_set_name_optional">Set name (optional)</string>
+    <string name="workout_set_rounds">Rounds</string>
+    <string name="workout_set_between_rounds">Between rounds</string>
+    <string name="workout_set_duplicate">Duplicate set</string>
+    <string name="workout_set_delete">Delete set</string>
+    <string name="workout_move_up">Move up</string>
+    <string name="workout_move_down">Move down</string>
+    <string name="workout_add_set">Add set</string>
+    <string name="workout_sounds">Sounds</string>
+    <string name="workout_deleted_exercise">(deleted exercise)</string>
+    <string name="workout_add_exercise">Add exercise</string>
+    <string name="workout_create_exercise">Create exercise \"%1$s\"</string>
+    <string name="workout_step_duplicate">Duplicate</string>
+    <string name="workout_step_actions">Actions for %1$s, step %2$d of %3$s</string>
+    <string name="workout_kind">Kind</string>
+    <string name="workout_kind_timed">Timed</string>
+    <string name="workout_kind_reps">Reps</string>
+    <string name="workout_kind_weighted">Weighted reps</string>
+    <string name="workout_kind_distance">Distance</string>
+    <string name="workout_field_time">Time</string>
+    <string name="workout_field_reps">Reps</string>
+    <string name="workout_field_weight">Weight</string>
+    <string name="workout_field_distance">Distance</string>
+    <string name="workout_cue_beeps">Beeps</string>
+    <string name="workout_cue_say_step">Say each exercise as it starts</string>
+    <string name="workout_cue_say_next">Say the next exercise before it starts</string>
+    <string name="workout_cue_countdown">Count down 3, 2, 1</string>
+    <string name="workout_cue_say_set_start">Say when a set starts</string>
+    <string name="workout_cue_say_set_end">Say when a set completes</string>
+    <string name="workout_cue_say_done">Say when the workout is complete</string>
+    <string name="workout_say_next">Say next</string>
+    <string name="workout_say_next_suffix">s before</string>
+    <string name="workout_between_sets">Between sets</string>
+    <plurals name="workout_target_reps">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <string name="workout_target_weighted">%1$d x %2$s %3$s</string>
+    <string name="workout_step_title">%1$s - %2$s</string>
+    <string name="workout_round_of">Round %1$d of %2$d</string>
+    <string name="workout_share_note">Note: %1$s</string>
+    <string name="workout_share_rounds">(x%1$d)</string>
+    <string name="workout_share_as_text">Share as text</string>
+
+
+    <!-- Workouts list and run logs: ui/workout/WorkoutsView.kt -->
+    <string name="workout_none_yet">No workouts yet.</string>
+    <string name="workout_add_sample">Add sample workout</string>
+    <string name="workout_copy_name">%1$s (copy)</string>
+    <string name="workout_no_steps">This workout has no steps</string>
+    <string name="workout_no_logs">No workouts logged yet.</string>
+    <string name="workout_new">New workout</string>
+    <string name="workout_edit_title">Edit workout</string>
+    <string name="workout_copy_title">Copy workout</string>
+    <string name="workout_start_description">Start %1$s</string>
+    <string name="workout_delete_message">Delete workout \"%1$s\"? Its logs are kept.</string>
+    <string name="workout_delete_log_message">Delete the \"%1$s\" log from %2$s?</string>
+    <string name="workout_actions_for">Actions for %1$s</string>
+    <string name="workout_log_actions">Actions for %1$s log from %2$s</string>
+    <string name="workout_run_finished">Finished, not saved yet</string>
+    <string name="workout_run_in_progress">Workout in progress</string>
+    <string name="workout_review">Review</string>
+    <string name="workout_open">Open</string>
+    <string name="workout_status_completed">completed</string>
+    <string name="workout_status_ended_early">ended early</string>
+    <string name="workout_status_skipped">skipped</string>
+    <string name="workout_log_list">%1$s\n%2$s, %3$s</string>
+    <string name="workout_log_details">%1$s, %2$s, %3$s</string>
+    <string name="workout_log_details_paused">%1$s, %2$s, %3$s, paused %4$s</string>
+
+
+    <!-- Workout runner and summary: ui/workout/WorkoutRunner.kt -->
+    <string name="workout_runner_set_round">%1$s - Round %2$d of %3$d</string>
+    <string name="workout_runner_set_title_rounds">%1$s (%2$d/%3$d)</string>
+    <string name="workout_runner_get_ready">Get ready</string>
+    <string name="workout_runner_next_set">Next set</string>
+    <string name="workout_runner_step_count">Step %1$d of %2$d</string>
+    <plurals name="workout_runner_clock_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="workout_runner_clock_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <string name="workout_runner_clock_minutes_seconds">%1$s %2$s</string>
+    <string name="workout_runner_left">%1$s left</string>
+    <string name="workout_runner_so_far">%1$s so far</string>
+    <string name="workout_runner_paused">Paused</string>
+    <string name="workout_runner_next">Next: %1$s</string>
+    <string name="workout_runner_last_step">Last step</string>
+    <string name="workout_runner_now">now</string>
+    <string name="workout_runner_done">Done</string>
+    <string name="workout_runner_confirm">Confirm</string>
+    <string name="workout_runner_previous">Previous</string>
+    <string name="workout_runner_pause">Pause</string>
+    <string name="workout_runner_resume">Resume</string>
+    <string name="workout_runner_skip">Skip</string>
+    <string name="workout_runner_options">Workout options</string>
+    <string name="workout_runner_finish_now">Finish now</string>
+    <string name="workout_runner_finish">Finish</string>
+    <string name="workout_runner_finish_message">Finish now? What you\'ve done so far will be saved.</string>
+    <string name="workout_runner_discard">Discard</string>
+    <string name="workout_runner_discard_message">Discard this workout? Nothing will be saved.</string>
+    <string name="workout_summary_complete">Workout complete</string>
+    <string name="workout_summary_ended_early">Workout ended early</string>
+    <plurals name="workout_summary_steps_done">
+        <item quantity="one">%1$d of %2$d step done</item>
+        <item quantity="other">%1$d of %2$d steps done</item>
+    </plurals>
+    <string name="workout_summary_plain">%1$s, %2$s</string>
+    <string name="workout_summary_paused">%1$s, %2$s, paused %3$s</string>
+
+
+    <!-- Spoken workout cues (text to speech): ui/workout/WorkoutCues.kt -->
+    <string name="workout_cue_begin">Workout begin</string>
+    <string name="workout_cue_next">Next, %1$s</string>
+    <string name="workout_cue_set_complete">%1$s complete</string>
+    <string name="workout_cue_set_starting">Starting %1$s</string>
+    <string name="workout_cue_done">Workout complete</string>
+    <plurals name="workout_cue_starts_in">
+        <item quantity="one">%1$s starts in %2$d second</item>
+        <item quantity="other">%1$s starts in %2$d seconds</item>
+    </plurals>
+    <plurals name="workout_cue_timed">
+        <item quantity="one">%1$s, %2$d second</item>
+        <item quantity="other">%1$s, %2$d seconds</item>
+    </plurals>
+    <plurals name="workout_cue_reps">
+        <item quantity="one">%1$s, %2$d rep</item>
+        <item quantity="other">%1$s, %2$d reps</item>
+    </plurals>
+    <plurals name="workout_cue_weighted">
+        <item quantity="one">%1$s, %2$d rep, %3$s %4$s</item>
+        <item quantity="other">%1$s, %2$d reps, %3$s %4$s</item>
+    </plurals>
+    <string name="workout_cue_distance">%1$s, %2$s %3$s</string>
+
+
+    <!-- Exercises screen: ui/workout/ExercisesScreen.kt -->
+    <string name="exercise_title">Exercises</string>
+    <string name="exercise_new">New exercise</string>
+    <string name="exercise_edit_title">Edit exercise</string>
+    <string name="exercise_steps_help">Steps in a workout are exercises.</string>
+    <string name="exercise_add_rest">Add Rest exercise</string>
+    <string name="exercise_none_yet">No exercises yet.</string>
+    <string name="exercise_share_as_text">Share as text</string>
+    <string name="exercise_actions_for">Actions for %1$s</string>
+    <string name="exercise_name_placeholder">Squats</string>
+    <string name="exercise_delete_unused">Delete exercise \"%1$s\"?</string>
+    <plurals name="exercise_delete_used">
+        <item quantity="one">Delete exercise \"%1$s\"? It\'s used in %2$d workout, which will skip it.</item>
+        <item quantity="other">Delete exercise \"%1$s\"? It\'s used in %2$d workouts, which will skip it.</item>
+    </plurals>
+
+    <!-- Goals page, goal editor and goal labels: ui/goals -->
+    <string name="goal_new">New goal</string>
+    <string name="goal_edit">Edit goal</string>
+    <string name="goal_none_yet">No goals yet. A goal tracks one thing over a day, week or other period, like at least 120 g of protein a day.</string>
+    <string name="goal_delete_message">Delete goal \"%1$s\"?</string>
+    <string name="goal_progress_loading">Loading progress&#8230;</string>
+    <string name="goal_progress_failed">Couldn\'t load progress: %1$s</string>
+    <string name="goal_resets_in">Resets in %1$s</string>
+    <string name="goal_of">%1$s of %2$s</string>
+    <string name="goal_status_within">Within goal</string>
+    <string name="goal_status_over">Over goal</string>
+    <string name="goal_status_met">Goal met</string>
+    <string name="goal_status_not_met">Not met yet</string>
+    <string name="goal_status_below_target">Below target</string>
+    <string name="goal_status_above_target">Above target</string>
+    <string name="goal_tracks">Tracks</string>
+    <string name="goal_target_body_metric">Body metric</string>
+    <string name="goal_target_time">Time on tags</string>
+    <string name="goal_aggregation_sum">Total</string>
+    <string name="goal_aggregation_avg">Average</string>
+    <string name="goal_aggregation_min">Lowest</string>
+    <string name="goal_aggregation_max">Highest</string>
+    <string name="goal_aggregation_help">How the values in each period are combined</string>
+    <string name="goal_comparison_equal">Exactly</string>
+    <string name="goal_comparison_less">Less than</string>
+    <string name="goal_comparison_greater">More than</string>
+    <string name="goal_comparison_at_most">At most</string>
+    <string name="goal_comparison_at_least">At least</string>
+    <string name="goal_time_hourly">Hourly</string>
+    <string name="goal_time_daily">Daily</string>
+    <string name="goal_time_weekly">Weekly</string>
+    <string name="goal_time_monthly">Monthly</string>
+    <string name="goal_time_yearly">Yearly</string>
+    <string name="goal_repeats">Repeats</string>
+    <string name="goal_count_as">Count as</string>
+    <string name="goal_should_be">Should be</string>
+    <string name="goal_target">Target</string>
+    <string name="goal_no_body_metrics">No body metrics yet</string>
+    <string name="goal_add_body_metrics_first">Add body metrics from the Body page first</string>
+    <string name="goal_choose_body_metric">Choose a body metric</string>
+    <string name="goal_tags_required">Add at least one tag</string>
+    <string name="goal_tags_help">Time on these tags is added together.</string>
+    <string name="goal_subject_empty">&#8230;</string>
+    <string name="goal_sentence">%1$s %2$s of %3$s: %4$s %5$s</string>
+
+
+    <!-- Body page, body metrics screen and body log editor: ui/body -->
+    <string name="body_new_log">New body log</string>
+    <string name="body_edit_log">Edit body log</string>
+    <string name="body_latest">Latest</string>
+    <string name="body_none_yet">Nothing measured yet.</string>
+    <string name="body_choose_metrics">Choose what to measure first, like weight or waist size.</string>
+    <string name="body_add_metrics">Add body metrics</string>
+    <string name="body_change_none">No change</string>
+    <string name="body_first_entry">First entry</string>
+    <string name="body_spoken_value">%1$s, %2$s</string>
+    <string name="body_spoken_no_change">%1$s, %2$s, no change</string>
+    <string name="body_spoken_up">%1$s, %2$s, up %3$s</string>
+    <string name="body_spoken_down">%1$s, %2$s, down %3$s</string>
+    <string name="body_no_metrics_recorded">No metrics recorded</string>
+    <string name="body_log_actions_for">Actions for body log %1$s</string>
+    <string name="body_delete_log_message">Delete the body log from %1$s?</string>
+    <string name="body_metrics_help">Each body log records a value for any of these.</string>
+    <string name="body_metrics_none">No body metrics yet.</string>
+    <string name="body_new_metric">New metric</string>
+    <string name="body_new_metric_title">New body metric</string>
+    <string name="body_delete_metric_message">Delete body metric \"%1$s\"? Every value recorded for it is removed too.</string>
+    <string name="body_name_placeholder">Waist</string>
+    <string name="body_unit_optional">Unit (optional)</string>
+    <string name="body_enter_measurement">Enter at least one measurement</string>
+    <string name="body_measured">Measured</string>
+
+    <!-- Stats: dashboard and chart data -->
+    <string name="stats_dashboard_unreadable">Dashboard data is not a list of charts</string>
+    <string name="stats_deleted_exercise">(deleted exercise #%1$d)</string>
+</resources>

@@ -38,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -45,6 +47,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.Tag
 import cc.headpats.karopon.model.isValidTagColor
 import cc.headpats.karopon.ui.components.AutocompleteField
@@ -65,6 +68,7 @@ fun TagEditorDialog(
     onSave: suspend (tag: Tag, merge: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     var namespace by remember { mutableStateOf(original?.namespace.orEmpty()) }
     var name by remember { mutableStateOf(original?.name.orEmpty()) }
     var merge by remember { mutableStateOf(false) }
@@ -78,7 +82,11 @@ fun TagEditorDialog(
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text(if (original == null) "New tag" else "Edit tag") },
+        title = {
+            Text(
+                if (original == null) stringResource(R.string.tags_new_tag) else stringResource(R.string.tags_editor_edit),
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 error?.let {
@@ -90,16 +98,16 @@ fun TagEditorDialog(
                     options = namespaces,
                     searchText = { it },
                     onSelect = { namespace = it },
-                    label = "Namespace",
+                    label = stringResource(R.string.tags_namespace),
                     isError = nsError,
-                    supportingText = if (nsError) "Enter a namespace" else null,
+                    supportingText = if (nsError) stringResource(R.string.tags_namespace_error) else null,
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.tags_name)) },
                     isError = nameError,
-                    supportingText = if (nameError) ({ Text("Enter a name") }) else null,
+                    supportingText = if (nameError) ({ Text(stringResource(R.string.tags_name_error)) }) else null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth(),
@@ -112,7 +120,7 @@ fun TagEditorDialog(
                             .toggleable(value = merge, role = Role.Checkbox, onValueChange = { merge = it }),
                     ) {
                         Checkbox(checked = merge, onCheckedChange = null)
-                        Text("Merge if a tag with this name exists", modifier = Modifier.padding(start = 12.dp))
+                        Text(stringResource(R.string.tags_merge), modifier = Modifier.padding(start = 12.dp))
                     }
                 }
             }
@@ -133,24 +141,42 @@ fun TagEditorDialog(
                             onSave(tag, merge)
                             onDismiss()
                         } catch (e: Exception) {
-                            error = errorText(e)
+                            error = errorText(context, e)
                         } finally {
                             saving = false
                         }
                     }
                 },
-            ) { Text(if (original == null) "Create" else "Save") }
+            ) {
+                Text(
+                    if (original == null) stringResource(R.string.tags_create) else stringResource(R.string.common_save),
+                )
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !saving) { Text("Cancel") }
+            TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(R.string.common_cancel)) }
         },
     )
 }
 
 /** Theme colors a tag namespace can use, as the web offers them. */
-private val paletteColors = listOf("pink", "red", "yellow", "green", "blue").flatMap { c ->
-    listOf("--color-c-$c" to c, "--color-c-l-$c" to "light $c", "--color-c-d-$c" to "dark $c")
-}
+private val paletteColors = listOf(
+    "--color-c-pink" to R.string.tags_palette_pink,
+    "--color-c-l-pink" to R.string.tags_palette_light_pink,
+    "--color-c-d-pink" to R.string.tags_palette_dark_pink,
+    "--color-c-red" to R.string.tags_palette_red,
+    "--color-c-l-red" to R.string.tags_palette_light_red,
+    "--color-c-d-red" to R.string.tags_palette_dark_red,
+    "--color-c-yellow" to R.string.tags_palette_yellow,
+    "--color-c-l-yellow" to R.string.tags_palette_light_yellow,
+    "--color-c-d-yellow" to R.string.tags_palette_dark_yellow,
+    "--color-c-green" to R.string.tags_palette_green,
+    "--color-c-l-green" to R.string.tags_palette_light_green,
+    "--color-c-d-green" to R.string.tags_palette_dark_green,
+    "--color-c-blue" to R.string.tags_palette_blue,
+    "--color-c-l-blue" to R.string.tags_palette_light_blue,
+    "--color-c-d-blue" to R.string.tags_palette_dark_blue,
+)
 
 /** Color swatch: filled with [color], or an outlined empty circle when there's none. */
 @Composable
@@ -172,6 +198,7 @@ fun TagColorsDialog(
     onSave: suspend (Map<String, String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val draft = remember { mutableStateMapOf<String, String>().apply { namespaces.forEach { put(it, colors[it].orEmpty()) } } }
     var picking by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -180,8 +207,8 @@ fun TagColorsDialog(
     val web = LocalWebColors.current
 
     FullScreenDialog(
-        title = "Tag colors",
-        actionLabel = "Save",
+        title = stringResource(R.string.tags_colors_title),
+        actionLabel = stringResource(R.string.common_save),
         busy = saving,
         onDismiss = onDismiss,
         onAction = {
@@ -192,7 +219,7 @@ fun TagColorsDialog(
                     onSave(draft.toMap())
                     onDismiss()
                 } catch (e: Exception) {
-                    error = errorText(e)
+                    error = errorText(context, e)
                 } finally {
                     saving = false
                 }
@@ -206,22 +233,28 @@ fun TagColorsDialog(
                         Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     }
                     Text(
-                        "Each namespace's tags show in its color. Theme colors change with the color theme.",
+                        stringResource(R.string.tags_colors_help),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             if (namespaces.isEmpty()) {
-                item { Text("No namespaces yet.", modifier = Modifier.padding(16.dp)) }
+                item { Text(stringResource(R.string.tags_no_namespaces), modifier = Modifier.padding(16.dp)) }
             }
             items(namespaces) { ns ->
                 val value = draft[ns].orEmpty()
+                val valueName = paletteColors.firstOrNull { it.first == value }?.second
+                val valueText = when {
+                    valueName != null -> stringResource(valueName)
+                    value.isEmpty() -> stringResource(R.string.tags_color_default)
+                    else -> value
+                }
                 ListItem(
                     leadingContent = { Swatch(resolveTagColor(value, web)) },
                     headlineContent = { Text(ns) },
-                    supportingContent = { Text(paletteColors.firstOrNull { it.first == value }?.second ?: value.ifEmpty { "Default" }) },
-                    modifier = Modifier.clickable(onClickLabel = "Change color") { picking = ns },
+                    supportingContent = { Text(valueText) },
+                    modifier = Modifier.clickable(onClickLabel = stringResource(R.string.tags_change_color)) { picking = ns },
                 )
             }
         }
@@ -249,11 +282,12 @@ private fun ColorPickerDialog(namespace: String, initial: String, onPick: (Strin
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Color for $namespace") },
+        title = { Text(stringResource(R.string.tags_color_for, namespace)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    paletteColors.forEach { (setting, label) ->
+                    paletteColors.forEach { (setting, labelRes) ->
+                        val label = stringResource(labelRes)
                         val selected = value.trim() == setting
                         Swatch(
                             color = resolveTagColor(setting, web),
@@ -268,10 +302,18 @@ private fun ColorPickerDialog(namespace: String, initial: String, onPick: (Strin
                 OutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
-                    label = { Text("Custom color") },
+                    label = { Text(stringResource(R.string.tags_custom_color)) },
                     placeholder = { Text("#rrggbb") },
                     isError = invalid,
-                    supportingText = { Text(if (invalid) "Must be #rgb, #rrggbb or --name" else "A hex color, or a theme color above") },
+                    supportingText = {
+                        Text(
+                            if (invalid) {
+                                stringResource(R.string.tags_custom_color_invalid)
+                            } else {
+                                stringResource(R.string.tags_custom_color_help)
+                            },
+                        )
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                     modifier = Modifier.fillMaxWidth(),
@@ -279,13 +321,13 @@ private fun ColorPickerDialog(namespace: String, initial: String, onPick: (Strin
             }
         },
         confirmButton = {
-            TextButton(onClick = { onPick(value.trim()) }, enabled = !invalid) { Text("OK") }
+            TextButton(onClick = { onPick(value.trim()) }, enabled = !invalid) { Text(stringResource(R.string.common_ok)) }
         },
         dismissButton = {
             Row {
                 // No color: tags in this namespace use the default.
-                TextButton(onClick = { onPick("") }) { Text("Clear") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = { onPick("") }) { Text(stringResource(R.string.tags_color_clear)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         },
     )

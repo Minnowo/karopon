@@ -27,11 +27,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.model.DataSource
 import cc.headpats.karopon.model.Food
 import cc.headpats.karopon.ui.components.FullScreenDialog
@@ -55,6 +59,7 @@ fun DataSourceSearchDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     fun search() {
         val q = query.trim()
@@ -68,14 +73,19 @@ fun DataSourceSearchDialog(
             try {
                 results = onSearch(sourceId, q)
             } catch (e: Exception) {
-                error = errorText(e)
+                error = errorText(context, e)
             } finally {
                 loading = false
             }
         }
     }
 
-    FullScreenDialog(title = "Search food database", actionLabel = "Search", onAction = ::search, onDismiss = onDismiss) { padding ->
+    FullScreenDialog(
+        title = stringResource(R.string.food_search_database),
+        actionLabel = stringResource(R.string.food_search),
+        onAction = ::search,
+        onDismiss = onDismiss,
+    ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
@@ -98,7 +108,7 @@ fun DataSourceSearchDialog(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Food name") },
+                    label = { Text(stringResource(R.string.food_search_name)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { search() }),
@@ -110,7 +120,9 @@ fun DataSourceSearchDialog(
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
 
-            val status = error ?: results?.let { if (it.isEmpty()) "No foods found" else "${it.size} foods found" }
+            val status = error ?: results?.let {
+                if (it.isEmpty()) stringResource(R.string.food_search_none) else pluralStringResource(R.plurals.food_search_found, it.size, it.size)
+            }
             status?.let {
                 Text(
                     it,
@@ -128,12 +140,18 @@ fun DataSourceSearchDialog(
                         headlineContent = { Text(food.name) },
                         supportingContent = {
                             Text(
-                                "${formatAmount(food.portion)} ${food.unit}: ${formatAmount(food.carb)} g carbs, " +
-                                    "${formatAmount(food.fibre)} g fibre, ${formatAmount(food.protein)} g protein, " +
-                                    "${formatAmount(food.fat)} g fat",
+                                stringResource(
+                                    R.string.food_search_result,
+                                    formatAmount(food.portion),
+                                    food.unit,
+                                    formatAmount(food.carb),
+                                    formatAmount(food.fibre),
+                                    formatAmount(food.protein),
+                                    formatAmount(food.fat),
+                                ),
                             )
                         },
-                        modifier = Modifier.clickable(onClickLabel = "Use this food") { onChoose(food) },
+                        modifier = Modifier.clickable(onClickLabel = stringResource(R.string.food_use_this_food)) { onChoose(food) },
                     )
                 }
             }

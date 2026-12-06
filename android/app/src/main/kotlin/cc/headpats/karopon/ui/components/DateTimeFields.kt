@@ -20,9 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -42,15 +44,17 @@ fun DateTimeFields(millis: Long, onChange: (Long) -> Unit, label: String, modifi
 
     val dateText = dateTime.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
     val timeText = dateTime.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+    val dateDescription = stringResource(R.string.component_date_description, label, dateText)
+    val timeDescription = stringResource(R.string.component_time_description, label, timeText)
 
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = { showDate = true },
-            modifier = Modifier.semantics { contentDescription = "$label date, $dateText" },
+            modifier = Modifier.semantics { contentDescription = dateDescription },
         ) { Text(dateText) }
         OutlinedButton(
             onClick = { showTime = true },
-            modifier = Modifier.semantics { contentDescription = "$label time, $timeText" },
+            modifier = Modifier.semantics { contentDescription = timeDescription },
         ) { Text(timeText) }
     }
 
@@ -68,9 +72,9 @@ fun DateTimeFields(millis: Long, onChange: (Long) -> Unit, label: String, modifi
                         onChange(date.atTime(dateTime.toLocalTime()).atZone(zone).toInstant().toEpochMilli())
                     }
                     showDate = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showDate = false }) { Text(stringResource(R.string.common_cancel)) } },
         ) {
             DatePicker(state = state)
         }
@@ -89,9 +93,9 @@ fun DateTimeFields(millis: Long, onChange: (Long) -> Unit, label: String, modifi
                     val date: LocalDate = dateTime.toLocalDate()
                     onChange(date.atTime(LocalTime.of(state.hour, state.minute)).atZone(zone).toInstant().toEpochMilli())
                     showTime = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.common_ok)) }
             },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showTime = false }) { Text(stringResource(R.string.common_cancel)) } },
             text = { TimePicker(state = state) },
         )
     }

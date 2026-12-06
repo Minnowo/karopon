@@ -56,7 +56,7 @@ private fun parseCard(o: JSONObject, index: Int) = DashboardCard(
     },
 )
 
-/** Parses a TblUserDashboard. Cards that can't be read leave the dashboard empty with [Dashboard.parseError] set, like the web. */
+/** Parses a TblUserDashboard. Cards that can't be read leave the dashboard empty with [Dashboard.unreadable] set, like the web. */
 internal fun parseDashboard(o: JSONObject): Dashboard {
     val id = o.getLong("id")
     val name = o.optString("name")
@@ -65,8 +65,8 @@ internal fun parseDashboard(o: JSONObject): Dashboard {
         // Ids key the list, so make them unique like the web's NormalizeCardIds.
         val seen = mutableSetOf<Int>()
         var next = (cards.maxOfOrNull { it.id } ?: -1) + 1
-        Dashboard(id, name, cards.map { if (seen.add(it.id)) it else it.copy(id = next++).also { c -> seen.add(c.id) } }, null)
+        Dashboard(id, name, cards.map { if (seen.add(it.id)) it else it.copy(id = next++).also { c -> seen.add(c.id) } }, false)
     } catch (_: JSONException) {
-        Dashboard(id, name, emptyList(), "Dashboard data is not a list of charts")
+        Dashboard(id, name, emptyList(), true)
     }
 }

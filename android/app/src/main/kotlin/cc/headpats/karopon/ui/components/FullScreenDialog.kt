@@ -22,11 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import cc.headpats.karopon.R
 
 /**
  * MD3 full-screen dialog, the mobile pattern for a form: close on the left, the title, and the
@@ -72,7 +74,7 @@ fun FullScreenDialog(
                     title = { Text(title) },
                     navigationIcon = {
                         IconButton(onClick = onDismiss, enabled = !busy) {
-                            Icon(Icons.Filled.Close, contentDescription = "Cancel")
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_cancel))
                         }
                     },
                     actions = {

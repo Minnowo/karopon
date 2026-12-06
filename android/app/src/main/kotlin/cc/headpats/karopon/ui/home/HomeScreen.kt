@@ -30,7 +30,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import cc.headpats.karopon.R
 import cc.headpats.karopon.ui.activity.ActivityPage
 import cc.headpats.karopon.ui.body.BodyMetricsScreen
 import cc.headpats.karopon.ui.body.BodyPage
@@ -46,13 +48,13 @@ import cc.headpats.karopon.ui.workout.WorkoutRunnerScreen
 import kotlinx.coroutines.launch
 
 /** Top-level pages of the native client, in tab order. */
-enum class HomePage(val title: String) {
-    FOOD("Food"),
-    TIME("Time"),
-    GOALS("Goals"),
-    BODY("Body"),
-    STATS("Stats"),
-    ACTIVITY("Activity"),
+enum class HomePage(val titleRes: Int) {
+    FOOD(R.string.home_tab_food),
+    TIME(R.string.home_tab_time),
+    GOALS(R.string.home_tab_goals),
+    BODY(R.string.home_tab_body),
+    STATS(R.string.home_tab_stats),
+    ACTIVITY(R.string.home_tab_activity),
 }
 
 /** Screens opened over the tabs. */
@@ -75,20 +77,20 @@ fun HomeScreen(baseUrl: String?, onBack: () -> Unit) {
             topBar = {
                 Column {
                     TopAppBar(
-                        title = { Text("Karopon") },
+                        title = { Text(stringResource(R.string.app_name)) },
                         navigationIcon = {
                             IconButton(onClick = onBack) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to web app")
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.home_back_to_web))
                             }
                         },
                         actions = {
                             if (baseUrl != null) {
                                 OverflowMenu(
-                                    "More options",
+                                    stringResource(R.string.home_more_options),
                                     listOf(
-                                        MenuAction("Tags") { overlay = Overlay.TAGS },
-                                        MenuAction("Body metrics") { overlay = Overlay.BODY_METRICS },
-                                        MenuAction("Exercises") { overlay = Overlay.EXERCISES },
+                                        MenuAction(stringResource(R.string.home_menu_tags)) { overlay = Overlay.TAGS },
+                                        MenuAction(stringResource(R.string.home_menu_body_metrics)) { overlay = Overlay.BODY_METRICS },
+                                        MenuAction(stringResource(R.string.home_menu_exercises)) { overlay = Overlay.EXERCISES },
                                     ),
                                 )
                             }
@@ -100,7 +102,7 @@ fun HomeScreen(baseUrl: String?, onBack: () -> Unit) {
                             Tab(
                                 selected = index == pagerState.targetPage,
                                 onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                                text = { Text(page.title) },
+                                text = { Text(stringResource(page.titleRes)) },
                             )
                         }
                     }
