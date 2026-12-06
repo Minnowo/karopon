@@ -129,13 +129,14 @@ export function EditorDialog({
                 <button type="button" className="editor-dialog-close sm:hidden" aria-label="Close" onClick={onClose}>
                     <Icon name="close" />
                 </button>
-                <div className="flex flex-1 flex-wrap items-baseline gap-x-4">
-                    <h2 id={titleId}>{title}</h2>
-                    {subtitle !== undefined && <small>{subtitle}</small>}
-                </div>
+                {/* MD3 full-screen dialog: one line, truncated. */}
+                <h2 id={titleId} className="min-w-0 flex-1 truncate">
+                    {title}
+                </h2>
                 {/* Phones: the save action sits top right (MD3 full-screen dialog). */}
                 <div className="sm:hidden">{saveButton}</div>
             </div>
+            {subtitle !== undefined && <small className="-mt-2 pr-2 pb-2 pl-[52px] sm:px-6">{subtitle}</small>}
 
             <div ref={bodyRef} className="editor-dialog-body">
                 {children}
