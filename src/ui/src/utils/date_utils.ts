@@ -34,6 +34,21 @@ export function FormatSmartTimestamp2(date: Date): string {
         ...(isSameYear ? {} : {year: 'numeric'}),
     });
 }
+
+// FormatFullTimestamp is FormatSmartTimestamp with the year always shown, for text that is
+// copied or exported and read later.
+export function FormatFullTimestamp(timestamp: number): string {
+    return new Date(timestamp).toLocaleDateString(undefined, {
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+    });
+}
+
 export function FormatSmartTimestamp(timestamp: number): string {
     return FormatSmartTimestamp2(new Date(timestamp));
 }

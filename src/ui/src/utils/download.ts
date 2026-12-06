@@ -1,6 +1,6 @@
 import {TblUser, UserEventFoodLog} from '../api/types';
 import {CalculateCalories, Str2CalorieFormula} from './calories';
-import {FormatSmartTimestamp} from './date_utils';
+import {FormatFullTimestamp} from './date_utils';
 
 /**
  * Trigger a download of any Blob data with the specified filename.
@@ -22,10 +22,11 @@ export const GenerateEventTableText = (user: TblUser, events: UserEventFoodLog[]
         .map((eventItem) => {
             const {eventlog, foodlogs, total_protein, total_carb, total_fibre, total_fat} = eventItem;
 
-            const foodRows = new Array<string[]>(foodlogs.length + 2);
-            foodRows[0] = ['Name', 'Portion', 'Unit', 'Fat', 'Carb', 'Fibre', 'Protein', 'NetCarb'];
-            foodRows[1] = ['----', '-------', '----', '-------', '----', '-----', '---', '-------'];
-            foodRows[2] = [
+            const separator = ['----', '-------', '----', '-------', '----', '-----', '---', '-------'];
+            const foodRows: string[][] = [];
+            foodRows.push(['Name', 'Portion', 'Unit', 'Fat', 'Carb', 'Fibre', 'Protein', 'NetCarb']);
+            foodRows.push(separator);
+            foodRows.push([
                 'Totals',
                 '-',
                 '-',
@@ -34,20 +35,19 @@ export const GenerateEventTableText = (user: TblUser, events: UserEventFoodLog[]
                 total_fibre.toFixed(1),
                 total_protein.toFixed(1),
                 (total_carb - total_fibre).toFixed(1),
-            ];
-            foodRows[3] = ['----', '-------', '----', '-------', '----', '-----', '---', '-------'];
-            for (let i = 0; i < foodlogs.length; i++) {
-                const food = foodlogs[i];
-                foodRows[i + 3] = [
+            ]);
+            foodRows.push(separator);
+            for (const food of foodlogs) {
+                foodRows.push([
                     food.name,
-                    food.unit,
                     food.portion.toFixed(1),
+                    food.unit,
                     food.fat.toFixed(1),
                     food.carb.toFixed(1),
                     food.fibre.toFixed(1),
                     food.protein.toFixed(1),
                     (food.carb - food.fibre).toFixed(1),
-                ];
+                ]);
             }
 
             const foodColWidths = foodRows[0].map((h: string, i: number) => {
@@ -58,7 +58,7 @@ export const GenerateEventTableText = (user: TblUser, events: UserEventFoodLog[]
 
             return [
                 '-'.repeat(maxLen),
-                `Time                    ${FormatSmartTimestamp(eventlog.user_time)}`,
+                `Time                    ${FormatFullTimestamp(eventlog.user_time)}`,
                 `Event Title             ${eventlog.event}`,
                 user.show_diabetes
                     ? [

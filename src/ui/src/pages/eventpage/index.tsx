@@ -8,6 +8,8 @@ import {UserEventFoodLogFactory} from '../../api/factories';
 import {LoadMore, useListPaging} from '../../components/load_more';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {EventPanel} from './event_panel';
+import {CopyText} from '../../utils/clipboard';
+import {GenerateEventTableText} from '../../utils/download';
 
 export const EventsPage = (state: BaseState) => {
     const [showNewEventPanel, setShowNewEventPanel] = useState<boolean>(false);
@@ -168,7 +170,7 @@ export const EventsPage = (state: BaseState) => {
                             foodGroup={foodGroup}
                             actions={[
                                 {
-                                    label: 'Copy',
+                                    label: 'Duplicate',
                                     onClick: () => {
                                         setNewEvent(foodGroup);
                                         setShowNewEventPanel(true);
@@ -177,6 +179,10 @@ export const EventsPage = (state: BaseState) => {
                                 {
                                     label: 'Edit',
                                     onClick: () => setEditEvent(foodGroup),
+                                },
+                                {
+                                    label: 'Copy as Text',
+                                    onClick: () => void CopyText(GenerateEventTableText(state.user, [foodGroup])),
                                 },
                                 {
                                     label: 'Delete',

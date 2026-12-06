@@ -6,6 +6,7 @@ import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
 import {DropdownButton} from '../../components/drop_down_button';
 import {ExerciseText} from './structure';
+import {CopyText} from '../../utils/clipboard';
 
 type AddExercisePanelProps = {
     title: string;
@@ -104,7 +105,7 @@ export function ExerciseEditPanel({exercise, updateExercise, deleteExercise}: Ex
                     ariaLabel={`Actions for ${exercise.name}`}
                     actions={[
                         {label: 'Edit', onClick: () => setShowEdit(true)},
-                        {label: 'Copy as Text', onClick: () => void navigator.clipboard.writeText(ExerciseText(exercise))},
+                        {label: 'Copy as Text', onClick: () => void CopyText(ExerciseText(exercise))},
                         {label: 'Delete', dangerous: true, onClick: () => deleteExercise(exercise)},
                     ]}
                 />

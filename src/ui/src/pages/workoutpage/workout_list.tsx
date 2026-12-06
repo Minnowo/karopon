@@ -2,6 +2,7 @@ import {useMemo, useState} from 'preact/hooks';
 import {TblUserExercise, TblUserWorkout} from '../../api/types';
 import {DropdownButton} from '../../components/drop_down_button';
 import {ParseStructure, WorkoutText} from './structure';
+import {CopyText} from '../../utils/clipboard';
 import {StructureSummary, WorkoutBuilderPanel} from './workout_builder_panel';
 
 type WorkoutEditPanelProps = {
@@ -38,10 +39,10 @@ export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
                     ariaLabel={`Actions for ${workout.name}`}
                     actions={[
                         {label: 'Edit', onClick: () => setShowEdit(true)},
-                        {label: 'Copy', onClick: () => setShowCopy(true)},
+                        {label: 'Duplicate', onClick: () => setShowCopy(true)},
                         {
                             label: 'Copy as Text',
-                            onClick: () => void navigator.clipboard.writeText(WorkoutText(p.workout, p.exercises)),
+                            onClick: () => void CopyText(WorkoutText(p.workout, p.exercises)),
                         },
                         {label: 'Delete', dangerous: true, onClick: () => p.deleteWorkout(p.workout)},
                     ]}

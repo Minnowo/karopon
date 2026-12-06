@@ -3,7 +3,9 @@ import {TblUserGoal} from '../../api/types';
 import {SnakeCaseToTitle} from '../../utils/strings';
 import {FormatDuration} from '../../utils/time';
 import {DropdownButton} from '../../components/drop_down_button';
-import {DecodeGoalTags, GetGoalCurrentValue, GoalTargetTimeRemaining} from './goal_progress';
+import {GetGoalCurrentValue, GoalTargetTimeRemaining} from './goal_progress';
+import {CopyText} from '../../utils/clipboard';
+import {GoalTargetLabel, GoalText} from './goal_text';
 
 type GoalPanelProps = {
     goal: TblUserGoal;
@@ -40,12 +42,7 @@ export const GoalPanel = ({goal, dayOffsetSeconds, editGoal, deleteGoal}: GoalPa
         }
     })();
 
-    const targetLabel =
-        goal.target_col === 'BODY_METRIC'
-            ? goal.target_metric
-            : goal.target_col === 'TIME'
-              ? DecodeGoalTags(goal.target_metric).join(', ')
-              : SnakeCaseToTitle(goal.target_col);
+    const targetLabel = GoalTargetLabel(goal);
 
     const unit = goal.target_col === 'TIME' ? 'h' : '';
 
@@ -59,6 +56,10 @@ export const GoalPanel = ({goal, dayOffsetSeconds, editGoal, deleteGoal}: GoalPa
                         {
                             label: 'Edit',
                             onClick: () => editGoal(goal),
+                        },
+                        {
+                            label: 'Copy as Text',
+                            onClick: () => void CopyText(GoalText(goal, currentValue, timeRemaining)),
                         },
                         {
                             label: 'Delete',

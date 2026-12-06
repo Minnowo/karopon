@@ -8,6 +8,8 @@ import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
 import {NumberInput} from '../../components/number_input';
+import {CopyText} from '../../utils/clipboard';
+import {FoodText} from './food_text';
 
 type FoodEditPanelProps = {
     user: TblUser;
@@ -112,7 +114,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                         ariaLabel={`Actions for ${food.name}`}
                         actions={[
                             {
-                                label: 'Copy',
+                                label: 'Duplicate',
                                 onClick: () => {
                                     if (copyFood) {
                                         copyFood({
@@ -130,6 +132,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                                 },
                             },
                             {label: 'Edit', onClick: onEditClicked},
+                            {label: 'Copy as Text', onClick: () => void CopyText(FoodText(user, food, portion))},
                             {
                                 label: 'Delete',
 

@@ -2,6 +2,8 @@ import {useMemo} from 'preact/hooks';
 import {TblUserBodyMetric, UserBodyLog} from '../../api/types';
 import {FormatSmartTimestamp} from '../../utils/date_utils';
 import {DropdownButton} from '../../components/drop_down_button';
+import {CopyText} from '../../utils/clipboard';
+import {BodyLogText} from './bodylog_text';
 
 type BodyLogPanelProps = {
     bodyLog: UserBodyLog;
@@ -39,10 +41,11 @@ export function BodyLogPanel({bodyLog, bodyMetrics, onCopy, onEdit, onDelete}: B
                     ariaLabel={`Actions for body log ${FormatSmartTimestamp(bodyLog.bodylog.user_time)}`}
                     actions={[
                         {
-                            label: 'Copy',
+                            label: 'Duplicate',
                             onClick: () => onCopy(bodyLog),
                         },
                         {label: 'Edit', onClick: () => onEdit(bodyLog)},
+                        {label: 'Copy as Text', onClick: () => void CopyText(BodyLogText(bodyLog, bodyMetrics))},
                         {
                             label: 'Delete',
                             dangerous: true,

@@ -1,30 +1,11 @@
 import {useState} from 'preact/hooks';
-import {TblUserWorkoutStepLog, WorkoutLogWithSteps} from '../../api/types';
+import {WorkoutLogWithSteps} from '../../api/types';
 import {DropdownButton} from '../../components/drop_down_button';
 import {FormatDuration} from '../../utils/time';
-import {TargetText} from './structure';
+import {CopyText} from '../../utils/clipboard';
+import {StepActualText, StepTargetText, WorkoutLogText} from './workout_log_text';
 import {ActualInputs} from './runner';
 import {Actuals} from './run_state';
-
-const targetOf = (s: TblUserWorkoutStepLog) =>
-    TargetText(s.kind, {
-        seconds: s.target_seconds,
-        reps: s.target_reps,
-        weight: s.target_weight,
-        distance: s.target_distance,
-        unit: s.unit,
-    });
-
-const actualOf = (s: TblUserWorkoutStepLog) =>
-    s.kind === 'timed'
-        ? ''
-        : TargetText(s.kind, {
-              seconds: 0,
-              reps: s.actual_reps,
-              weight: s.actual_weight,
-              distance: s.actual_distance,
-              unit: s.unit,
-          });
 
 type WorkoutLogPanelProps = {
     log: WorkoutLogWithSteps;
@@ -58,11 +39,13 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                         <div key={s.id} className="flex flex-col gap-1">
                             <div className="flex flex-wrap justify-between gap-2">
                                 <span>
-                                    <strong>{s.name}</strong> - {targetOf(s)}
+                                    <strong>{s.name}</strong> - {StepTargetText(s)}
                                 </span>
                                 <small>
                                     {s.actual_seconds === 0 ? 'skipped' : FormatDuration(s.actual_seconds * 1000)}
-                                    {draft === null && actualOf(s) && s.actual_seconds > 0 ? ` - did ${actualOf(s)}` : ''}
+                                    {draft === null && StepActualText(s) && s.actual_seconds > 0
+                                        ? ` - did ${StepActualText(s)}`
+                                        : ''}
                                 </small>
                             </div>
                             {draft !== null && s.actual_seconds > 0 && s.kind !== 'timed' && (
@@ -106,6 +89,7 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                 ariaLabel={`Actions for ${workoutlog.name}`}
                 actions={[
                     {label: 'Edit', onClick: () => setDraft(structuredClone(log))},
+                    {label: 'Copy as Text', onClick: () => void CopyText(WorkoutLogText(log))},
                     {label: 'Delete', dangerous: true, onClick: () => deleteLog(log)},
                 ]}
             />

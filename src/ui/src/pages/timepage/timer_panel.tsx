@@ -11,6 +11,8 @@ import {EditorDialog} from '../../components/editor_dialog';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {ApiError} from '../../api/api';
 import {ErrorText, PageErrorMessage} from '../../utils/error';
+import {CopyText} from '../../utils/clipboard';
+import {TimerText} from './timer_text';
 
 import {Dispatch, StateUpdater, useState} from 'preact/hooks';
 
@@ -214,6 +216,7 @@ export const TimerPanel = ({
                     },
                     {label: 'Toggle Note', onClick: () => setShowNote((x) => !x)},
                     {label: 'Edit', onClick: openEdit},
+                    {label: 'Copy as Text', onClick: () => void CopyText(TimerText(timer, Date.now()))},
                     {
                         label: 'Delete',
                         dangerous: true,
