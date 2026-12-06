@@ -60,17 +60,19 @@ export type IconName = keyof typeof ICONS;
 type IconProps = {
     name: IconName;
     filled?: boolean;
+    // Width and height in CSS pixels; 24 unless a small control needs less.
+    size?: number;
 };
 
 // Icon draws a 24px icon in the current text color. It is decorative: the
 // control it sits in must have its own text or label.
-export function Icon({name, filled = false}: IconProps) {
+export function Icon({name, filled = false, size = 24}: IconProps) {
     const paths = ICONS[name];
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
+            width={size}
+            height={size}
             viewBox="0 -960 960 960"
             fill="currentColor"
             aria-hidden="true"

@@ -6,6 +6,7 @@ import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
 import {DownArrow, UpArrow} from '../../components/svg';
+import {Icon} from '../../components/icons';
 import {FormatDuration} from '../../utils/time';
 import {StepExerciseField} from './step_exercise_field';
 import {
@@ -198,7 +199,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         aria-label={ex ? `Remove ${ex.name}` : 'Remove step'}
                         onClick={() => updateSet(setIdx, (b) => ({...b, steps: b.steps.filter((_, j) => j !== stepIdx)}))}
                     >
-                        X
+                        <Icon name="close" />
                     </button>
                 </div>
 
@@ -266,7 +267,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         aria-label={`Delete set ${setIdx + 1}`}
                         onClick={() => updateSets((bs) => bs.filter((_, j) => j !== setIdx))}
                     >
-                        X
+                        <Icon name="close" />
                     </button>
                 </div>
                 <div className="flex items-end gap-2">
