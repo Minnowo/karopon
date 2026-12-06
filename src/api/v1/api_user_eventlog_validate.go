@@ -26,6 +26,7 @@ func validateFoodLogRows(foods []database.TblUserFoodLog, prefix string) []api.F
 		if len(foods[i].Name) == 0 {
 			errs = append(errs, api.FieldProblem{
 				Pointer: fmt.Sprintf("%s/%d/name", prefix, i),
+				Code:    api.CodeEventFoodNameRequired,
 				Detail:  "Enter a food name.",
 			})
 		} else if len(foods[i].Unit) == 0 {
@@ -33,6 +34,7 @@ func validateFoodLogRows(foods []database.TblUserFoodLog, prefix string) []api.F
 			// an empty one means the row names no saved food.
 			errs = append(errs, api.FieldProblem{
 				Pointer: fmt.Sprintf("%s/%d/unit", prefix, i),
+				Code:    api.CodeEventFoodNotSaved,
 				Detail:  foodNotSavedDetail,
 			})
 		}
@@ -41,6 +43,7 @@ func validateFoodLogRows(foods []database.TblUserFoodLog, prefix string) []api.F
 		if foods[i].Portion < 0 {
 			errs = append(errs, api.FieldProblem{
 				Pointer: fmt.Sprintf("%s/%d/portion", prefix, i),
+				Code:    api.CodeEventFoodPortionNegative,
 				Detail:  "Amount cannot be negative.",
 			})
 		}
@@ -59,6 +62,7 @@ const foodNotSavedDetail = "Pick a saved food from the list. To use a new food, 
 func writeFoodLogRowProblem(w http.ResponseWriter, rowErr *database.FoodLogRowError, prefix string) {
 	api.WriteValidationProblem(w, []api.FieldProblem{{
 		Pointer: fmt.Sprintf("%s/%d/name", prefix, rowErr.Index),
+		Code:    api.CodeEventFoodNotSaved,
 		Detail:  foodNotSavedDetail,
 	}})
 }

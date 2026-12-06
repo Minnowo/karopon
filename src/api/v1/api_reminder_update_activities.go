@@ -35,6 +35,7 @@ func (a *APIV1) updateUserReminderActivities(w http.ResponseWriter, r *http.Requ
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeReminderNotFound,
 			"This reminder could not be found. Reload the page and try again.",
 		)
 
@@ -48,6 +49,7 @@ func (a *APIV1) updateUserReminderActivities(w http.ResponseWriter, r *http.Requ
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeReminderActivitiesSaveFailed,
 			"The reminder's activities could not be saved. Try again.",
 		)
 		log.Error().

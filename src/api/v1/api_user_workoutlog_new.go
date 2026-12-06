@@ -41,7 +41,12 @@ func (a *APIV1) addUserWorkoutLog(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to create a new workout log")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The workout log could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeWorkoutLogSaveFailed,
+			"The workout log could not be saved. Try again.",
+		)
 
 		return
 	}
@@ -54,6 +59,7 @@ func (a *APIV1) addUserWorkoutLog(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeWorkoutLogSavedNotLoaded,
 			"The workout log was saved, but could not be loaded back. Reload the page to see it.",
 		)
 

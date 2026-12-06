@@ -20,29 +20,40 @@ func writeWorkoutProblem(w http.ResponseWriter, err error) {
 	case errors.Is(err, ErrExerciseEmptyName):
 		api.WriteValidationProblem(
 			w,
-			[]api.FieldProblem{{Pointer: "#/name", Detail: "Enter a name for the exercise."}},
+			[]api.FieldProblem{{
+				Pointer: "#/name",
+				Code:    api.CodeExerciseNameRequired,
+				Detail:  "Enter a name for the exercise.",
+			}},
 		)
 	case errors.Is(err, ErrWorkoutEmptyName):
 		api.WriteValidationProblem(
 			w,
-			[]api.FieldProblem{{Pointer: "#/name", Detail: "Enter a name for the workout."}},
+			[]api.FieldProblem{{
+				Pointer: "#/name",
+				Code:    api.CodeWorkoutNameRequired,
+				Detail:  "Enter a name for the workout.",
+			}},
 		)
 	case errors.Is(err, ErrWorkoutLogNoSteps):
 		api.WriteStatusProblem(
 			w,
 			http.StatusUnprocessableEntity,
+			api.CodeWorkoutLogNoSteps,
 			"There is nothing to save yet. Finish at least one step first.",
 		)
 	case errors.Is(err, ErrWorkoutStructureTooLarge):
 		api.WriteStatusProblem(
 			w,
 			http.StatusUnprocessableEntity,
+			api.CodeWorkoutTooLarge,
 			"This workout is too large to save. Remove some steps and try again.",
 		)
 	case errors.Is(err, ErrWorkoutNoSets):
 		api.WriteStatusProblem(
 			w,
 			http.StatusUnprocessableEntity,
+			api.CodeWorkoutEmpty,
 			"This workout is empty. Add a set with at least one step.",
 		)
 	case errors.Is(err, ErrWorkoutEmptySet):
@@ -51,19 +62,37 @@ func writeWorkoutProblem(w http.ResponseWriter, err error) {
 		if errors.As(err, &setErr) {
 			set = setErr.Set
 		}
-		api.WriteStatusProblem(
+		api.WriteStatusProblemParams(
 			w,
 			http.StatusUnprocessableEntity,
+			api.CodeWorkoutSetEmpty,
+			api.Params{"set": set},
 			fmt.Sprintf("Set %d has no steps. Add a step to it or remove the set.", set),
 		)
 	case errors.Is(err, ErrWorkoutStructureInvalidJSON):
-		api.WriteStatusProblem(w, http.StatusBadRequest, reload)
-	default:
+		api.WriteStatusProblem(w, http.StatusBadRequest, api.CodeWorkoutUnreadable, reload)
+	case errors.Is(err, ErrWorkoutLogEmptyName),
+		errors.Is(err, ErrWorkoutLogStopsBeforeStart),
+		errors.Is(err, ErrWorkoutLogNegativePause),
+		errors.Is(err, ErrWorkoutLogStepEmptyName),
+		errors.Is(err, ErrWorkoutLogStepInvalidKind),
+		errors.Is(err, ErrWorkoutLogStepInvalidPosition),
+		errors.Is(err, ErrWorkoutLogSegmentStopsBeforeStart):
 		// Log times, steps and segments are produced by the runner, so a failure here means a stale page.
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeWorkoutLogUnreadable,
 			"The workout log could not be read. Reload the page and try again.",
+		)
+	default:
+		// Not a validation error this function knows, so not the user's to fix. Answering with a
+		// generic error, not one naming a workout log, keeps exercises and workouts from getting it.
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeInternal,
+			"Something went wrong on the server. Try again.",
 		)
 	}
 }

@@ -44,7 +44,11 @@ func (a *APIV1) addUserReminder(w http.ResponseWriter, r *http.Request) {
 	// Only new reminders need a name: reminders made before names existed have
 	// an empty one and must still be updatable (e.g. by the reminder prompt).
 	if len(req.Reminder.Name) == 0 {
-		errs = append(errs, api.FieldProblem{Pointer: "#/reminder/name", Detail: "Enter a name for the reminder."})
+		errs = append(errs, api.FieldProblem{
+			Pointer: "#/reminder/name",
+			Code:    api.CodeReminderNameRequired,
+			Detail:  "Enter a name for the reminder.",
+		})
 	}
 
 	if err != nil {
@@ -53,6 +57,7 @@ func (a *APIV1) addUserReminder(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeReminderUnreadable,
 			"The reminder could not be read. Reload the page and try again.",
 		)
 
@@ -69,7 +74,12 @@ func (a *APIV1) addUserReminder(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to create a new reminder")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The reminder could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeReminderSaveFailed,
+			"The reminder could not be saved. Try again.",
+		)
 
 		return
 	}

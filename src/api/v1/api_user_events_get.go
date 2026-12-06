@@ -29,6 +29,7 @@ func (a *APIV1) getUserEvent(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeEventRequestUnreadable,
 			"The request could not be read. Reload the page and try again.",
 		)
 
@@ -41,6 +42,7 @@ func (a *APIV1) getUserEvent(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeEventRequestUnreadable,
 			"The request could not be read. Reload the page and try again.",
 		)
 
@@ -60,6 +62,7 @@ func (a *APIV1) getUserEvent(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeEventLoadFailed,
 			"Your events could not be loaded. Reload the page to try again.",
 		)
 
@@ -88,6 +91,7 @@ func (a *APIV1) getUserEvents(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeEventsLoadFailed,
 			"Your events could not be loaded. Reload the page to try again.",
 		)
 

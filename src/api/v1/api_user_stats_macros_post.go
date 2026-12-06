@@ -41,6 +41,7 @@ func (a *APIV1) postMacroStats(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeChartSettingsInvalid,
 			"This chart's settings are not valid. Edit the chart and save it again.",
 		)
 
@@ -52,6 +53,7 @@ func (a *APIV1) postMacroStats(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeChartSettingsInvalid,
 			"This chart's settings are not valid. Edit the chart and save it again.",
 		)
 
@@ -70,6 +72,7 @@ func (a *APIV1) postMacroStats(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeChartStartInvalid,
 			"The chart's start time could not be understood. Edit the chart's time range.",
 		)
 
@@ -81,6 +84,7 @@ func (a *APIV1) postMacroStats(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeChartEndInvalid,
 			"The chart's end time could not be understood. Edit the chart's time range.",
 		)
 
@@ -115,6 +119,7 @@ func (a *APIV1) postMacroStats(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeChartLoadFailed,
 			"The chart could not be loaded. Reload the page to try again.",
 		)
 	} else {

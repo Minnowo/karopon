@@ -28,6 +28,7 @@ func (a *APIV1) getUserBodyLogs(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeBodyLogsLoadFailed,
 			"Your body logs could not be loaded. Reload the page to try again.",
 		)
 

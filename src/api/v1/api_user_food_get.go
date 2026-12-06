@@ -28,6 +28,7 @@ func (a *APIV1) getUserFoods(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeFoodsLoadFailed,
 			"Your foods could not be loaded. Reload the page to try again.",
 		)
 

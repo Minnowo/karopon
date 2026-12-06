@@ -28,6 +28,7 @@ func (a *APIV1) getUserEventLogs(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeEventsLoadFailed,
 			"Your events could not be loaded. Reload the page to try again.",
 		)
 

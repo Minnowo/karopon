@@ -28,6 +28,7 @@ func (a *APIV1) getUserBodyMetrics(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeBodyMetricsLoadFailed,
 			"Your body metrics could not be loaded. Reload the page to try again.",
 		)
 

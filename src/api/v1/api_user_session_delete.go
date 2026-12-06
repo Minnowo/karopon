@@ -34,6 +34,7 @@ func (a *APIV1) deleteUserSession(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeSessionNotFound,
 			"This session could not be found. Reload the page and try again.",
 		)
 
@@ -43,7 +44,12 @@ func (a *APIV1) deleteUserSession(w http.ResponseWriter, r *http.Request) {
 	if err := a.UserReg.ExpireSessionForUser(r.Context(), user.ID, hash); err != nil {
 
 		log.Error().Err(err).Int("userID", user.ID).Msg("failed to delete user session")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The session could not be logged out. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeSessionLogoutFailed,
+			"The session could not be logged out. Try again.",
+		)
 
 		return
 	}

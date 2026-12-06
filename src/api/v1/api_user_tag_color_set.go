@@ -41,6 +41,7 @@ func (a *APIV1) setUserTagColor(w http.ResponseWriter, r *http.Request) {
 			api.WriteStatusProblem(
 				w,
 				http.StatusBadRequest,
+				api.CodeTagColorRequestUnreadable,
 				"The request could not be read. Reload the page and try again.",
 			)
 
@@ -51,6 +52,7 @@ func (a *APIV1) setUserTagColor(w http.ResponseWriter, r *http.Request) {
 			api.WriteStatusProblem(
 				w,
 				http.StatusBadRequest,
+				api.CodeTagColorInvalid,
 				"Use a color like #ff8800 or a theme color like --primary.",
 			)
 
@@ -62,7 +64,13 @@ func (a *APIV1) setUserTagColor(w http.ResponseWriter, r *http.Request) {
 
 	if err := a.Db.SetUserTagColors(r.Context(), colors); err != nil {
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to set user tag color")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The tag color could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeTagColorSaveFailed,
+			"The tag color could not be saved. Try again.",
+		)
+
 		return
 	}
 

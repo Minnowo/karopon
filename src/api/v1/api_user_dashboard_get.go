@@ -27,6 +27,7 @@ func (a *APIV1) getUserDashboards(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeDashboardLoadFailed,
 			"Your dashboards could not be loaded. Reload the page to try again.",
 		)
 

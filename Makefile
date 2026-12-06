@@ -74,6 +74,11 @@ $(UI)/node_modules: $(UI)/package-lock.json
 generate: $(UI)/node_modules
 	$(NPM) run build
 
+# Regenerate docs/api-error-codes.md from the api_err_* messages in src/ui/src/i18n/en.ts.
+.PHONY: error-codes
+error-codes: $(UI)/node_modules
+	$(NPM) run error-codes
+
 .PHONY: format
 format: format-go format-js
 
@@ -142,7 +147,7 @@ $(DEV_DB):
 
 .PHONY: dev-api
 dev-api: generate dev-db
-	LOG_LEVEL=debug SESSION_SECRET=dev $(GO) run $(SITE_SRC) run $(DEV_DB_FLAGS) --bind 127.0.0.1
+	LOG_LEVEL=debug SESSION_SECRET=dev $(GO) run $(SITE_SRC) run $(DEV_DB_FLAGS) --bind 0.0.0.0
 
 .PHONY: dev-ui
 dev-ui: $(UI)/node_modules

@@ -1,6 +1,7 @@
 import {Dispatch, StateUpdater, useId, useRef} from 'preact/hooks';
 import {GetApiBase, IsCrossOrigin, SetApiBase, SetAuthToken} from '../api/api';
 import {Problem, ProblemContentType} from '../api/types_problem';
+import {ProblemText} from '../api/problem_text';
 import {ErrorDiv, ErrorDivMsg} from '../components/error_div';
 import {NoServerMessage, UnreachableMessage} from '../utils/error';
 import {messages as t} from '@i18n';
@@ -17,8 +18,10 @@ async function loginFailureMessage(res: Response): Promise<string> {
     }
     try {
         const problem = JSON.parse(await res.text()) as Problem;
-        if (typeof problem.detail === 'string' && problem.detail !== '') {
-            return problem.detail;
+        const detail = typeof problem.detail === 'string' ? problem.detail : '';
+        const text = ProblemText(problem.code, problem.params, detail);
+        if (text !== '') {
+            return text;
         }
     } catch {
         return NoServerMessage;

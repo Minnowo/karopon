@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"karopon/src/api"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
 
@@ -37,6 +38,15 @@ func TestActivityReportsEveryFieldError(t *testing.T) {
 
 			require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 			assert.Equal(t, []string{"#/name", "#/tag_name", "#/duration"}, problemPointers(t, rr))
+			assert.Equal(
+				t,
+				[]api.ErrorCode{
+					api.CodeActivityNameRequired,
+					api.CodeActivityTagRequired,
+					api.CodeActivityDurationNotPositive,
+				},
+				problemCodes(t, rr),
+			)
 		})
 	}
 }
@@ -49,6 +59,7 @@ func TestActivityRejectsLongNames(t *testing.T) {
 
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/name", "#/tag_name"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeActivityNameTooLong, api.CodeActivityTagTooLong}, problemCodes(t, rr))
 }
 
 func TestReminderReportsFieldErrors(t *testing.T) {
@@ -57,14 +68,25 @@ func TestReminderReportsFieldErrors(t *testing.T) {
 	rr := sendAsUser(t, a.addUserReminder, `{"reminder":{"interval_minutes":0,"name":"`+strings.Repeat("x", 200)+`"}}`)
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/reminder/interval_minutes", "#/reminder/name"}, problemPointers(t, rr))
+	assert.Equal(
+		t,
+		[]api.ErrorCode{api.CodeReminderIntervalNotPositive, api.CodeReminderNameTooLong},
+		problemCodes(t, rr),
+	)
 
 	rr = sendAsUser(t, a.addUserReminder, `{"reminder":{"interval_minutes":30,"name":"  "}}`)
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/reminder/name"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeReminderNameRequired}, problemCodes(t, rr))
 
 	rr = sendAsUser(t, a.updateUserReminder, `{"id":3,"interval_minutes":-1,"name":"`+strings.Repeat("x", 200)+`"}`)
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/interval_minutes", "#/name"}, problemPointers(t, rr))
+	assert.Equal(
+		t,
+		[]api.ErrorCode{api.CodeReminderIntervalNotPositive, api.CodeReminderNameTooLong},
+		problemCodes(t, rr),
+	)
 }
 
 func TestReminderUpdateAllowsAnEmptyName(t *testing.T) {

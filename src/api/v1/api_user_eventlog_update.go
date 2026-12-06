@@ -37,6 +37,7 @@ func (a *APIV1) updateUserEventFoodLog(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeEventNotFound,
 			"This event could not be found. Reload the page and try again.",
 		)
 
@@ -48,7 +49,11 @@ func (a *APIV1) updateUserEventFoodLog(w http.ResponseWriter, r *http.Request) {
 	var errs []api.FieldProblem
 
 	if len(ueflog.Eventlog.Event) == 0 {
-		errs = append(errs, api.FieldProblem{Pointer: "#/eventlog/event", Detail: "Enter a name for the event."})
+		errs = append(errs, api.FieldProblem{
+			Pointer: "#/eventlog/event",
+			Code:    api.CodeEventNameRequired,
+			Detail:  "Enter a name for the event.",
+		})
 	}
 
 	errs = append(errs, validateFoodLogRows(ueflog.Foodlogs, "#/foodlogs")...)
@@ -72,7 +77,12 @@ func (a *APIV1) updateUserEventFoodLog(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to update user event log")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The event could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeEventSaveFailed,
+			"The event could not be saved. Try again.",
+		)
 
 		return
 	}

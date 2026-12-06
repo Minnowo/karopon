@@ -36,6 +36,7 @@ func (a *APIV1) updateUserSession(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeSessionNotFound,
 			"This session could not be found. Reload the page and try again.",
 		)
 
@@ -47,7 +48,11 @@ func (a *APIV1) updateUserSession(w http.ResponseWriter, r *http.Request) {
 	if userAgent == "" {
 		api.WriteValidationProblem(
 			w,
-			[]api.FieldProblem{{Pointer: "#/user_agent", Detail: "Enter a name for this session."}},
+			[]api.FieldProblem{{
+				Pointer: "#/user_agent",
+				Code:    api.CodeSessionNameRequired,
+				Detail:  "Enter a name for this session.",
+			}},
 		)
 
 		return
@@ -55,7 +60,13 @@ func (a *APIV1) updateUserSession(w http.ResponseWriter, r *http.Request) {
 
 	if err := a.Db.UpdateUserSessionUserAgent(r.Context(), user.ID, hash[:], userAgent); err != nil {
 		log.Error().Err(err).Int("userID", user.ID).Msg("failed to update user session")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The session could not be renamed. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeSessionRenameFailed,
+			"The session could not be renamed. Try again.",
+		)
+
 		return
 	}
 

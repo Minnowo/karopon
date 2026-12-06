@@ -50,7 +50,13 @@ func (a *APIV1) updateUserTag(w http.ResponseWriter, r *http.Request) {
 	req.NewName = strings.TrimSpace(req.NewName)
 
 	if req.Namespace == "" || req.Name == "" {
-		api.WriteStatusProblem(w, http.StatusBadRequest, "This tag could not be found. Reload the page and try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusBadRequest,
+			api.CodeTagNotFound,
+			"This tag could not be found. Reload the page and try again.",
+		)
+
 		return
 	}
 
@@ -62,6 +68,7 @@ func (a *APIV1) updateUserTag(w http.ResponseWriter, r *http.Request) {
 	if req.Namespace == req.NewNamespace && req.Name == req.NewName {
 		api.WriteValidationProblem(w, []api.FieldProblem{{
 			Pointer: "#/new_name",
+			Code:    api.CodeTagRenameUnchanged,
 			Detail:  "Change the namespace or the name to rename the tag.",
 		}})
 
@@ -73,6 +80,8 @@ func (a *APIV1) updateUserTag(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, database.ErrTagAlreadyExists) {
 		api.WriteAlreadyExistsProblem(w, api.FieldProblem{
 			Pointer: "#/new_name",
+			Code:    api.CodeTagRenameAlreadyExists,
+			Params:  api.Params{"namespace": req.NewNamespace, "name": req.NewName},
 			Detail: fmt.Sprintf(
 				"You already have a tag called %s:%s. Tick merge to combine the two tags.",
 				req.NewNamespace,
@@ -91,7 +100,12 @@ func (a *APIV1) updateUserTag(w http.ResponseWriter, r *http.Request) {
 			Str("namespace", req.Namespace).
 			Str("name", req.Name).
 			Msg("failed to update tag")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The tag could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeTagSaveFailed,
+			"The tag could not be saved. Try again.",
+		)
 
 		return
 	}

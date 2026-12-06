@@ -5,7 +5,8 @@
         "dev": "vite --host 0.0.0.0",
         "build": "KAROPON_LANG=en vite build && KAROPON_LANG=ja vite build",
         "preview": "vite preview",
-        "lint": "eslint . --ext .ts,.tsx && node scripts/check_i18n.mjs",
+        "lint": "eslint . --ext .ts,.tsx && node scripts/check_i18n.mjs && node scripts/api_error_codes.mjs --check",
+        "error-codes": "node scripts/api_error_codes.mjs",
         "format": "npx prettier . --write"
     },
     "dependencies": {

@@ -34,6 +34,7 @@ func (a *APIV1) updateUserExercise(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeExerciseNotFound,
 			"This exercise could not be found. Reload the page and try again.",
 		)
 
@@ -50,14 +51,25 @@ func (a *APIV1) updateUserExercise(w http.ResponseWriter, r *http.Request) {
 	err := a.Db.UpdateUserExercise(r.Context(), &req)
 
 	if errors.Is(err, database.ErrUserDoesNotHaveThisID) {
-		api.WriteStatusProblem(w, http.StatusConflict, "This exercise no longer exists. Reload the page and try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusConflict,
+			api.CodeExerciseNoLongerExists,
+			"This exercise no longer exists. Reload the page and try again.",
+		)
+
 		return
 	}
 
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to update exercise")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The exercise could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeExerciseSaveFailed,
+			"The exercise could not be saved. Try again.",
+		)
 
 		return
 	}

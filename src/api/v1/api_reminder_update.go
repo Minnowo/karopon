@@ -38,6 +38,7 @@ func (a *APIV1) updateUserReminder(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeReminderNotFound,
 			"This reminder could not be found. Reload the page and try again.",
 		)
 
@@ -54,6 +55,7 @@ func (a *APIV1) updateUserReminder(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeReminderUnreadable,
 			"The reminder could not be read. Reload the page and try again.",
 		)
 
@@ -70,7 +72,12 @@ func (a *APIV1) updateUserReminder(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to update reminder")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The reminder could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeReminderSaveFailed,
+			"The reminder could not be saved. Try again.",
+		)
 
 		return
 	}

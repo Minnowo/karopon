@@ -25,6 +25,7 @@ func (a *APIV1) getUserTags(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeTagsLoadFailed,
 			"Your tags could not be loaded. Reload the page to try again.",
 		)
 		log.Error().

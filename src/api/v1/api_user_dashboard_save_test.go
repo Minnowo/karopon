@@ -5,6 +5,7 @@ package v1
 
 import (
 	"context"
+	"karopon/src/api"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
 	"net/http"
@@ -36,12 +37,14 @@ func TestDashboardNeedsAName(t *testing.T) {
 	for _, body := range []string{`{"name":"","data":"[]"}`, `{"name":"   ","data":"[]"}`} {
 
 		db := &dashboardMockDB{}
-		api := newTestAPI(db)
+		a := newTestAPI(db)
 
-		for _, handler := range []http.HandlerFunc{api.newUserDashboard, api.updateUserDashboard} {
+		for _, handler := range []http.HandlerFunc{a.newUserDashboard, a.updateUserDashboard} {
 			rr := sendAsUser(t, handler, body)
 			require.Equal(t, http.StatusUnprocessableEntity, rr.Code, body)
 			assert.Equal(t, []string{"#/name"}, problemPointers(t, rr))
+			assert.Equal(t, api.CodeValidation, decodeProblem(t, rr).Code)
+			assert.Equal(t, []api.ErrorCode{api.CodeDashboardNameRequired}, problemCodes(t, rr))
 		}
 		assert.Nil(t, db.saved, "nothing may be saved without a name")
 	}

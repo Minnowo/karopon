@@ -6,6 +6,7 @@ package v1
 
 import (
 	"context"
+	"karopon/src/api"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
 	"net/http"
@@ -54,6 +55,11 @@ func TestCreateEventLogReportsEveryProblem(t *testing.T) {
 
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/event/name", "#/foods/1/portion", "#/foods/2/name"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{
+		api.CodeEventNameRequired,
+		api.CodeEventFoodPortionNegative,
+		api.CodeEventFoodNameRequired,
+	}, problemCodes(t, rr))
 	assert.Nil(t, db.savedFoods, "nothing may be saved when validation fails")
 }
 
@@ -65,6 +71,7 @@ func TestUpdateEventLogReportsEveryProblem(t *testing.T) {
 
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/eventlog/event", "#/foodlogs/0/portion"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeEventNameRequired, api.CodeEventFoodPortionNegative}, problemCodes(t, rr))
 	assert.Nil(t, db.savedFoods, "nothing may be saved when validation fails")
 }
 
@@ -90,6 +97,7 @@ func TestEventLogRowWithoutUnitIsRejected(t *testing.T) {
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	// A row with no name reports only the name.
 	assert.Equal(t, []string{"#/foods/1/unit", "#/foods/2/name"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeEventFoodNotSaved, api.CodeEventFoodNameRequired}, problemCodes(t, rr))
 	assert.Nil(t, db.savedFoods, "nothing may be saved when validation fails")
 }
 
@@ -105,6 +113,7 @@ func TestEventLogUnsavedFoodPointsAtTheRowName(t *testing.T) {
 	)
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/foods/1/name"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeEventFoodNotSaved}, problemCodes(t, rr))
 
 	db = &eventLogMockDB{rowErr: rowErr}
 	rr = sendAsUser(t, db.updateHandler(),
@@ -112,6 +121,7 @@ func TestEventLogUnsavedFoodPointsAtTheRowName(t *testing.T) {
 			`{"name":"New","unit":"g","portion":0}]}`)
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/foodlogs/1/name"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeEventFoodNotSaved}, problemCodes(t, rr))
 }
 
 // eventLogMockDB keeps the food rows it was asked to save.

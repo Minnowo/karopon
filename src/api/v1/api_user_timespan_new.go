@@ -41,6 +41,7 @@ func (a *APIV1) newUserTimespan(w http.ResponseWriter, r *http.Request) {
 	if !tag.Timespan.StopTime.Time().IsZero() && tag.Timespan.StartTime.Time().After(tag.Timespan.StopTime.Time()) {
 		api.WriteValidationProblem(w, []api.FieldProblem{{
 			Pointer: "#/timespan/stop_time",
+			Code:    api.CodeTimerStopBeforeStart,
 			Detail:  "The end time is before the start time. Change one of them.",
 		}})
 
@@ -53,7 +54,12 @@ func (a *APIV1) newUserTimespan(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The timer could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeTimerSaveFailed,
+			"The timer could not be saved. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Int("userid", user.ID).

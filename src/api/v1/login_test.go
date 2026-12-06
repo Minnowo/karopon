@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"karopon/src/api"
 	"karopon/src/api/auth"
 	"karopon/src/api/userreg"
 	"karopon/src/constants"
@@ -116,6 +117,9 @@ func TestLogin_UsernameTooLong(t *testing.T) {
 	a.api_login(rr, newLoginRequest(t, longName, "password123", ""))
 
 	assert.Equal(t, http.StatusBadRequest, rr.Code)
+	p := decodeProblem(t, rr)
+	assert.Equal(t, api.CodeLoginUsernameTooLong, p.Code)
+	assert.Equal(t, api.Params{"max": float64(constants.MAX_USERNAME_LENGTH)}, p.Params)
 }
 
 func TestLogin_PasswordTooLong(t *testing.T) {

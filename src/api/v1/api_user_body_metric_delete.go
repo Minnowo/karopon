@@ -35,6 +35,7 @@ func (a *APIV1) deleteUserBodyMetric(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeBodyMetricNotFound,
 			"This body metric could not be found. Reload the page and try again.",
 		)
 
@@ -43,7 +44,12 @@ func (a *APIV1) deleteUserBodyMetric(w http.ResponseWriter, r *http.Request) {
 
 	if err := a.Db.DeleteUserBodyMetric(r.Context(), user.ID, metric.ID); err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The body metric could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeBodyMetricDeleteFailed,
+			"The body metric could not be deleted. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Int("userid", user.ID).

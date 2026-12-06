@@ -46,7 +46,12 @@ func (a *APIV1) addUserActivity(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to resolve tag for a new activity")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The activity could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeActivitySaveFailed,
+			"The activity could not be saved. Try again.",
+		)
 
 		return
 	}
@@ -65,7 +70,12 @@ func (a *APIV1) addUserActivity(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to create a new activity")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The activity could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeActivitySaveFailed,
+			"The activity could not be saved. Try again.",
+		)
 
 		return
 	}

@@ -31,6 +31,7 @@ func (a *APIV1) deleteUserTagColor(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeTagColorRequestUnreadable,
 			"The request could not be read. Reload the page and try again.",
 		)
 
@@ -43,6 +44,7 @@ func (a *APIV1) deleteUserTagColor(w http.ResponseWriter, r *http.Request) {
 			api.WriteStatusProblem(
 				w,
 				http.StatusBadRequest,
+				api.CodeTagColorRequestUnreadable,
 				"The request could not be read. Reload the page and try again.",
 			)
 
@@ -52,7 +54,13 @@ func (a *APIV1) deleteUserTagColor(w http.ResponseWriter, r *http.Request) {
 
 	if err := a.Db.DeleteUserTagColors(r.Context(), user.ID, req.Namespace); err != nil {
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to delete user tag color")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The tag color could not be removed. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeTagColorDeleteFailed,
+			"The tag color could not be removed. Try again.",
+		)
+
 		return
 	}
 

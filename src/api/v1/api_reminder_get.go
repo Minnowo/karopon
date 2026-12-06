@@ -28,6 +28,7 @@ func (a *APIV1) getUserReminders(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeRemindersLoadFailed,
 			"Your reminders could not be loaded. Reload the page to try again.",
 		)
 

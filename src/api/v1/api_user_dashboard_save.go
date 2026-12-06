@@ -39,7 +39,13 @@ func (a *APIV1) newUserDashboard(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to create user dashboard")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The dashboard could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeDashboardSaveFailed,
+			"The dashboard could not be saved. Try again.",
+		)
+
 		return
 	}
 
@@ -74,7 +80,13 @@ func (a *APIV1) updateUserDashboard(w http.ResponseWriter, r *http.Request) {
 
 	if err := a.Db.UpdateUserDashboard(r.Context(), &dashboard); err != nil {
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to update user dashboard")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The dashboard could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeDashboardSaveFailed,
+			"The dashboard could not be saved. Try again.",
+		)
+
 		return
 	}
 
@@ -101,7 +113,13 @@ func (a *APIV1) deleteUserDashboard(w http.ResponseWriter, r *http.Request) {
 
 	if err := a.Db.DeleteUserDashboard(r.Context(), user.ID, req.ID); err != nil {
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to delete user dashboard")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The dashboard could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeDashboardDeleteFailed,
+			"The dashboard could not be deleted. Try again.",
+		)
+
 		return
 	}
 
@@ -110,5 +128,9 @@ func (a *APIV1) deleteUserDashboard(w http.ResponseWriter, r *http.Request) {
 
 // writeDashboardNameProblem answers a dashboard (a view) saved without a name.
 func writeDashboardNameProblem(w http.ResponseWriter) {
-	api.WriteValidationProblem(w, []api.FieldProblem{{Pointer: "#/name", Detail: "Enter a name for the view."}})
+	api.WriteValidationProblem(w, []api.FieldProblem{{
+		Pointer: "#/name",
+		Code:    api.CodeDashboardNameRequired,
+		Detail:  "Enter a name for the view.",
+	}})
 }

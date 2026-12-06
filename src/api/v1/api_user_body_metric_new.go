@@ -40,7 +40,11 @@ func (a *APIV1) createUserBodyMetric(w http.ResponseWriter, r *http.Request) {
 	if metric.Name == "" {
 		api.WriteValidationProblem(
 			w,
-			[]api.FieldProblem{{Pointer: "#/name", Detail: "Enter a name for the body metric."}},
+			[]api.FieldProblem{{
+				Pointer: "#/name",
+				Code:    api.CodeBodyMetricNameRequired,
+				Detail:  "Enter a name for the body metric.",
+			}},
 		)
 
 		return
@@ -53,6 +57,8 @@ func (a *APIV1) createUserBodyMetric(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, database.ErrAlreadyExists) {
 		api.WriteAlreadyExistsProblem(w, api.FieldProblem{
 			Pointer: "#/name",
+			Code:    api.CodeBodyMetricAlreadyExists,
+			Params:  api.Params{"name": metric.Name},
 			Detail:  fmt.Sprintf("You already have a body metric called %s. Use a different name.", metric.Name),
 		})
 
@@ -61,7 +67,12 @@ func (a *APIV1) createUserBodyMetric(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The body metric could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeBodyMetricSaveFailed,
+			"The body metric could not be saved. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Int("userid", user.ID).

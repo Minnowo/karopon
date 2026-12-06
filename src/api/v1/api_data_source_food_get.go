@@ -30,6 +30,7 @@ func (a *APIV1) getDataSourceFood(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeDataSourceRequestUnreadable,
 			"The request could not be read. Reload the page and try again.",
 		)
 
@@ -38,6 +39,7 @@ func (a *APIV1) getDataSourceFood(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeDataSourceRequestUnreadable,
 			"The request could not be read. Reload the page and try again.",
 		)
 
@@ -47,14 +49,26 @@ func (a *APIV1) getDataSourceFood(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if queryStr, ok := vars["query"]; !ok {
-		api.WriteStatusProblem(w, http.StatusBadRequest, "Enter something to search for.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusBadRequest,
+			api.CodeDataSourceQueryRequired,
+			"Enter something to search for.",
+		)
+
 		return
 	} else {
 		queryString = strings.TrimSpace(queryStr)
 	}
 
 	if len(queryString) <= 0 || len(queryString) > 255 {
-		api.WriteStatusProblem(w, http.StatusBadRequest, "Search for something between 1 and 255 characters long.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusBadRequest,
+			api.CodeDataSourceQueryLength,
+			"Search for something between 1 and 255 characters long.",
+		)
+
 		return
 	}
 
@@ -68,7 +82,12 @@ func (a *APIV1) getDataSourceFood(w http.ResponseWriter, r *http.Request) {
 			Int("dataSourceID", dataSourceID).
 			Str("query", queryString).
 			Msg("failed to read data source food")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The search failed. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeDataSourceSearchFailed,
+			"The search failed. Try again.",
+		)
 
 		return
 	}

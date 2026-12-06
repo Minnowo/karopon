@@ -35,6 +35,7 @@ func (a *APIV1) deleteUserEventLog(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeEventNotFound,
 			"This event could not be found. Reload the page and try again.",
 		)
 
@@ -50,7 +51,12 @@ func (a *APIV1) deleteUserEventLog(w http.ResponseWriter, r *http.Request) {
 			Str("user", user.Name).
 			Int("eventlog", eventlog.ID).
 			Msg("failed to delete user eventlog")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The event could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeEventDeleteFailed,
+			"The event could not be deleted. Try again.",
+		)
 
 		return
 	}

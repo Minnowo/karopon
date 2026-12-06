@@ -26,6 +26,7 @@ func (a *APIV1) getUserTimespansTagged(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeTimersRequestUnreadable,
 			"The request could not be read. Reload the page and try again.",
 		)
 
@@ -37,6 +38,7 @@ func (a *APIV1) getUserTimespansTagged(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeTimersLoadFailed,
 			"Your timers could not be loaded. Reload the page to try again.",
 		)
 		log.Error().

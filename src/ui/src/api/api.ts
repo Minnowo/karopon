@@ -41,6 +41,7 @@ import {ExerciseStatsRequest, ExercisePoint} from './types_stats_exercises';
 import {MacronutrientPoint, MacroStatsRequest} from './types_stats_macros';
 import {EventLogPoint, EventLogStatsRequest} from './types_stats_eventlogs';
 import {Problem, ProblemContentType, ProblemTypeAlreadyExists, ProblemTypeValidation} from './types_problem';
+import {ProblemText} from './problem_text';
 
 export class ApiError extends Error {
     public readonly status: number;
@@ -67,12 +68,15 @@ export class ApiError extends Error {
         return this.status === 401;
     }
 
-    // The message the server wrote for the user, or null if it sent none.
+    // The message for the user in the UI language (from the problem's code), else the server's
+    // detail, or null if it sent neither.
     public userMessage(): string | null {
-        if (this.problem === null || typeof this.problem.detail !== 'string' || this.problem.detail === '') {
+        if (this.problem === null) {
             return null;
         }
-        return this.problem.detail;
+        const detail = typeof this.problem.detail === 'string' ? this.problem.detail : '';
+        const text = ProblemText(this.problem.code, this.problem.params, detail);
+        return text === '' ? null : text;
     }
 
     // Field messages keyed by JSON Pointer ("#/portion"); empty unless the problem type defines field errors.
@@ -86,7 +90,7 @@ export class ApiError extends Error {
         }
         for (const e of this.problem.errors) {
             if (typeof e === 'object' && e !== null && typeof e.pointer === 'string' && typeof e.detail === 'string') {
-                out.set(e.pointer, e.detail);
+                out.set(e.pointer, ProblemText(e.code, e.params, e.detail));
             }
         }
         return out;

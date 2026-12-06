@@ -30,12 +30,13 @@ func TestDuplicatesAnswerConflict(t *testing.T) {
 		name    string
 		handler http.HandlerFunc
 		body    string
+		code    api.ErrorCode
 	}{
-		{"food new", a.addUserFood, `{"name":"Rice","unit":"g","portion":1}`},
-		{"food update", a.updateUserFood, `{"id":3,"name":"Rice","unit":"g","portion":1}`},
-		{"body metric new", a.createUserBodyMetric, `{"name":"Weight","unit":"kg"}`},
-		{"goal new", a.newUserGoal, testGoalBody},
-		{"goal update", a.updateUserGoal, testGoalBody},
+		{"food new", a.addUserFood, `{"name":"Rice","unit":"g","portion":1}`, api.CodeFoodAlreadyExists},
+		{"food update", a.updateUserFood, `{"id":3,"name":"Rice","unit":"g","portion":1}`, api.CodeFoodAlreadyExists},
+		{"body metric new", a.createUserBodyMetric, `{"name":"Weight","unit":"kg"}`, api.CodeBodyMetricAlreadyExists},
+		{"goal new", a.newUserGoal, testGoalBody, api.CodeGoalAlreadyExists},
+		{"goal update", a.updateUserGoal, testGoalBody, api.CodeGoalAlreadyExists},
 	}
 
 	for _, c := range cases {
@@ -54,6 +55,7 @@ func TestDuplicatesAnswerConflict(t *testing.T) {
 			require.Len(t, p.Errors, 1)
 			assert.Equal(t, "#/name", p.Errors[0].Pointer)
 			assert.NotEmpty(t, p.Errors[0].Detail)
+			assert.Equal(t, c.code, p.Errors[0].Code)
 		})
 	}
 }

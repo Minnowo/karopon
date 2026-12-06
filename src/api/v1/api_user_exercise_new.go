@@ -41,7 +41,12 @@ func (a *APIV1) addUserExercise(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to create a new exercise")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The exercise could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeExerciseSaveFailed,
+			"The exercise could not be saved. Try again.",
+		)
 
 		return
 	}

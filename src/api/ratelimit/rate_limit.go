@@ -96,7 +96,13 @@ func (rl *RateLimiter) Middleware(keyFn KeyFunc) func(http.Handler) http.Handler
 			}
 
 			if !rl.getEntry(key).Allow() {
-				api.WriteStatusProblem(w, http.StatusTooManyRequests, "Too many requests. Wait a moment and try again.")
+				api.WriteStatusProblem(
+					w,
+					http.StatusTooManyRequests,
+					api.CodeRateLimited,
+					"Too many requests. Wait a moment and try again.",
+				)
+
 				return
 			}
 

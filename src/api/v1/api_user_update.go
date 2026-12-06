@@ -58,6 +58,7 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeSettingsUnreadable,
 			"Your settings could not be read. Reload the page and try again.",
 		)
 
@@ -68,10 +69,16 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case len(newUser.User.Name) == 0:
-		errs = append(errs, api.FieldProblem{Pointer: "#/user/name", Detail: "Enter a user name."})
+		errs = append(errs, api.FieldProblem{
+			Pointer: "#/user/name",
+			Code:    api.CodeUserNameRequired,
+			Detail:  "Enter a user name.",
+		})
 	case utf8.RuneCountInString(newUser.User.Name) > constants.MAX_USERNAME_LENGTH:
 		errs = append(errs, api.FieldProblem{
 			Pointer: "#/user/name",
+			Code:    api.CodeUserNameTooLong,
+			Params:  api.Params{"max": constants.MAX_USERNAME_LENGTH},
 			Detail:  fmt.Sprintf("Use a user name of at most %d characters.", constants.MAX_USERNAME_LENGTH),
 		})
 	}
@@ -81,12 +88,18 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 	if len(newUser.User.CustomCSS) > constants.MAX_CUSTOM_CSS_SIZE {
 		errs = append(errs, api.FieldProblem{
 			Pointer: "#/user/custom_css",
+			Code:    api.CodeUserCustomCSSTooLarge,
+			Params:  api.Params{"max_kb": constants.MAX_CUSTOM_CSS_SIZE / constants.KB},
 			Detail:  fmt.Sprintf("Keep custom CSS under %d KB.", constants.MAX_CUSTOM_CSS_SIZE/constants.KB),
 		})
 	}
 
 	if newUser.User.Language != "" && !slices.Contains(constants.UI_LANGUAGES, newUser.User.Language) {
-		errs = append(errs, api.FieldProblem{Pointer: "#/user/language", Detail: "Pick a language from the list."})
+		errs = append(errs, api.FieldProblem{
+			Pointer: "#/user/language",
+			Code:    api.CodeUserLanguageUnknown,
+			Detail:  "Pick a language from the list.",
+		})
 	}
 
 	// An empty new password means "keep the current one".
@@ -95,6 +108,8 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 		case len(newUser.NewPassword) > constants.MAX_USER_PASSWORD_LENGTH:
 			errs = append(errs, api.FieldProblem{
 				Pointer: "#/new_password",
+				Code:    api.CodeUserPasswordTooLong,
+				Params:  api.Params{"max": constants.MAX_USER_PASSWORD_LENGTH},
 				Detail: fmt.Sprintf(
 					"Use a shorter password: at most %d bytes (letters outside A-Z can take up to 4 bytes each).",
 					constants.MAX_USER_PASSWORD_LENGTH,
@@ -103,6 +118,8 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 		case len(newUser.NewPassword) < constants.MIN_PASSWORD_LENGTH:
 			errs = append(errs, api.FieldProblem{
 				Pointer: "#/new_password",
+				Code:    api.CodeUserPasswordTooShort,
+				Params:  api.Params{"min": constants.MIN_PASSWORD_LENGTH},
 				Detail:  fmt.Sprintf("Use a password of at least %d characters.", constants.MIN_PASSWORD_LENGTH),
 			})
 		}
@@ -123,7 +140,12 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 				Int("userID", user.ID).
 				Str("nameChecking", newUser.User.Name).
 				Msg("Error checking if username exists")
-			api.WriteStatusProblem(w, http.StatusInternalServerError, "Your settings could not be saved. Try again.")
+			api.WriteStatusProblem(
+				w,
+				http.StatusInternalServerError,
+				api.CodeSettingsSaveFailed,
+				"Your settings could not be saved. Try again.",
+			)
 
 			return
 		}
@@ -131,7 +153,11 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 		nameTaken = taken
 	}
 
-	takenProblem := api.FieldProblem{Pointer: "#/user/name", Detail: "That user name is taken. Choose another one."}
+	takenProblem := api.FieldProblem{
+		Pointer: "#/user/name",
+		Code:    api.CodeUserNameTaken,
+		Detail:  "That user name is taken. Choose another one.",
+	}
 
 	if nameTaken && len(errs) == 0 {
 		api.WriteAlreadyExistsProblem(w, takenProblem)
@@ -154,7 +180,12 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 
 			log.Warn().Err(err).Int("userID", user.ID).Msg("Error hashing the new password")
-			api.WriteStatusProblem(w, http.StatusInternalServerError, "The password could not be changed. Try again.")
+			api.WriteStatusProblem(
+				w,
+				http.StatusInternalServerError,
+				api.CodeUserPasswordChangeFailed,
+				"The password could not be changed. Try again.",
+			)
 
 			return
 		}
@@ -166,7 +197,12 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 	if err := a.Db.UpdateUser(r.Context(), &newUser.User); err != nil {
 
 		log.Warn().Err(err).Int("userID", user.ID).Msg("Error while updating user")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "Your settings could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeSettingsSaveFailed,
+			"Your settings could not be saved. Try again.",
+		)
 
 		return
 	}

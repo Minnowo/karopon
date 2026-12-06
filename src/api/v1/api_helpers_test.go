@@ -46,6 +46,21 @@ func problemPointers(t *testing.T, rr *httptest.ResponseRecorder) []string {
 	return pointers
 }
 
+// problemCodes decodes a problem and returns the codes of its field problems in order.
+func problemCodes(t *testing.T, rr *httptest.ResponseRecorder) []api.ErrorCode {
+
+	t.Helper()
+
+	p := decodeProblem(t, rr)
+
+	codes := make([]api.ErrorCode, 0, len(p.Errors))
+	for _, e := range p.Errors {
+		codes = append(codes, e.Code)
+	}
+
+	return codes
+}
+
 // decodeProblem checks the problem+json content type and decodes the body.
 func decodeProblem(t *testing.T, rr *httptest.ResponseRecorder) api.Problem {
 

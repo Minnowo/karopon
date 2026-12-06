@@ -32,7 +32,13 @@ func (a *APIV1) deleteUserFood(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if food.ID <= 0 {
-		api.WriteStatusProblem(w, http.StatusBadRequest, "This food could not be found. Reload the page and try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusBadRequest,
+			api.CodeFoodNotFound,
+			"This food could not be found. Reload the page and try again.",
+		)
+
 		return
 	}
 
@@ -41,7 +47,12 @@ func (a *APIV1) deleteUserFood(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Int("foodID", food.ID).Msg("failed to delete food")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The food could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeFoodDeleteFailed,
+			"The food could not be deleted. Try again.",
+		)
 
 		return
 	}

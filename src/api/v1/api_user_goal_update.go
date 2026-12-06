@@ -32,7 +32,13 @@ func (a *APIV1) updateUserGoal(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if goal.ID <= 0 {
-		api.WriteStatusProblem(w, http.StatusBadRequest, "This goal could not be found. Reload the page and try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusBadRequest,
+			api.CodeGoalNotFound,
+			"This goal could not be found. Reload the page and try again.",
+		)
+
 		return
 	}
 
@@ -48,6 +54,8 @@ func (a *APIV1) updateUserGoal(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, database.ErrAlreadyExists) {
 		api.WriteAlreadyExistsProblem(w, api.FieldProblem{
 			Pointer: "#/name",
+			Code:    api.CodeGoalAlreadyExists,
+			Params:  api.Params{"name": goal.Name},
 			Detail:  fmt.Sprintf("You already have a goal called %s. Use a different name.", goal.Name),
 		})
 
@@ -56,7 +64,12 @@ func (a *APIV1) updateUserGoal(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The goal could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeGoalSaveFailed,
+			"The goal could not be saved. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Int("userid", user.ID).

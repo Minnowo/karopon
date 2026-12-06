@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"testing"
 
+	"karopon/src/api"
 	"karopon/src/database/mock_db"
 
 	"github.com/stretchr/testify/assert"
@@ -45,6 +46,14 @@ func TestGoalReportsEveryFieldError(t *testing.T) {
 				"#/value_comparison",
 				"#/time_expr",
 			}, problemPointers(t, rr))
+			assert.Equal(t, []api.ErrorCode{
+				api.CodeGoalNameRequired,
+				api.CodeGoalTargetNegative,
+				api.CodeGoalAggregationInvalid,
+				api.CodeGoalMetricRequired,
+				api.CodeGoalComparisonInvalid,
+				api.CodeGoalTimeRangeInvalid,
+			}, problemCodes(t, rr))
 		})
 	}
 }

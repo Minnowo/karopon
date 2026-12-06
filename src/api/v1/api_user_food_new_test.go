@@ -54,6 +54,12 @@ func TestAddUserFoodReportsEveryFieldError(t *testing.T) {
 		assert.NotEmpty(t, e.Detail, "detail for %s", e.Pointer)
 	}
 	assert.Equal(t, []string{"#/name", "#/unit", "#/portion"}, pointers)
+	assert.Equal(t, api.CodeValidation, p.Code)
+	assert.Equal(
+		t,
+		[]api.ErrorCode{api.CodeFoodNameRequired, api.CodeFoodUnitRequired, api.CodeFoodPortionNotPositive},
+		problemCodes(t, rr),
+	)
 	assert.Nil(t, db.added, "nothing may be saved when validation fails")
 }
 
@@ -65,6 +71,7 @@ func TestAddUserFoodRejectsMalformedJSON(t *testing.T) {
 	p := decodeProblem(t, rr)
 	assert.Equal(t, "", p.Type, "a plain status problem uses the default about:blank type")
 	assert.Equal(t, http.StatusText(http.StatusBadRequest), p.Title)
+	assert.Equal(t, api.CodeFoodUnreadable, p.Code)
 	assert.NotEmpty(t, p.Detail)
 }
 
@@ -76,6 +83,7 @@ func TestAddUserFoodReportsDatabaseFailure(t *testing.T) {
 	p := decodeProblem(t, rr)
 	assert.Equal(t, http.StatusText(http.StatusInternalServerError), p.Title)
 	assert.NotContains(t, p.Detail, errFoodMockDBDown.Error(), "internal errors stay in the log")
+	assert.Equal(t, api.CodeFoodSaveFailed, p.Code)
 }
 
 func TestAddUserFoodWithoutUser(t *testing.T) {

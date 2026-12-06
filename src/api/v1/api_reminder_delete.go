@@ -35,6 +35,7 @@ func (a *APIV1) deleteUserReminder(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeReminderNotFound,
 			"This reminder could not be found. Reload the page and try again.",
 		)
 
@@ -46,7 +47,12 @@ func (a *APIV1) deleteUserReminder(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Int("reminderID", reminder.ID).Msg("failed to delete reminder")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The reminder could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeReminderDeleteFailed,
+			"The reminder could not be deleted. Try again.",
+		)
 
 		return
 	}

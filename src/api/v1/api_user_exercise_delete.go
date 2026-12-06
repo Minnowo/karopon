@@ -33,6 +33,7 @@ func (a *APIV1) deleteUserExercise(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeExerciseNotFound,
 			"This exercise could not be found. Reload the page and try again.",
 		)
 
@@ -42,7 +43,12 @@ func (a *APIV1) deleteUserExercise(w http.ResponseWriter, r *http.Request) {
 	if err := a.Db.DeleteUserExercise(r.Context(), user.ID, req.ID); err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Int("exerciseID", req.ID).Msg("failed to delete exercise")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The exercise could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeExerciseDeleteFailed,
+			"The exercise could not be deleted. Try again.",
+		)
 
 		return
 	}

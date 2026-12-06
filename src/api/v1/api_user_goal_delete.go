@@ -32,13 +32,24 @@ func (a *APIV1) deleteUserGoal(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if goal.ID <= 0 {
-		api.WriteStatusProblem(w, http.StatusBadRequest, "This goal could not be found. Reload the page and try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusBadRequest,
+			api.CodeGoalNotFound,
+			"This goal could not be found. Reload the page and try again.",
+		)
+
 		return
 	}
 
 	if err := a.Db.DeleteUserGoal(r.Context(), user.ID, goal.ID); err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The goal could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeGoalDeleteFailed,
+			"The goal could not be deleted. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Int("userid", user.ID).

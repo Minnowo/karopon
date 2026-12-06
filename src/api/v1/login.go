@@ -39,7 +39,12 @@ func (a *APIV1) api_login(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseMultipartForm(constants.MAX_LOGIN_FORM_SIZE); err != nil {
 
 		log.Debug().Err(err).Msg("failed to get multipartReader")
-		api.WriteStatusProblem(w, http.StatusBadRequest, "The login could not be read. Reload the page and try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusBadRequest,
+			api.CodeLoginUnreadable,
+			"The login could not be read. Reload the page and try again.",
+		)
 
 		return
 	}
@@ -51,14 +56,16 @@ func (a *APIV1) api_login(w http.ResponseWriter, r *http.Request) {
 	log.Info().Str("username", username).Str("tokenType", tokenType).Msg("Handling login call")
 
 	if username == "" || password == "" {
-		api.WriteStatusProblem(w, http.StatusBadRequest, "Enter your user name and password.")
+		api.WriteStatusProblem(w, http.StatusBadRequest, api.CodeLoginMissing, "Enter your user name and password.")
 		return
 	}
 
 	if utf8.RuneCountInString(username) > constants.MAX_USERNAME_LENGTH {
-		api.WriteStatusProblem(
+		api.WriteStatusProblemParams(
 			w,
 			http.StatusBadRequest,
+			api.CodeLoginUsernameTooLong,
+			api.Params{"max": constants.MAX_USERNAME_LENGTH},
 			fmt.Sprintf("User names are at most %d characters. Check your user name.", constants.MAX_USERNAME_LENGTH),
 		)
 
@@ -66,9 +73,11 @@ func (a *APIV1) api_login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(password) < constants.MIN_PASSWORD_LENGTH {
-		api.WriteStatusProblem(
+		api.WriteStatusProblemParams(
 			w,
 			http.StatusBadRequest,
+			api.CodeLoginPasswordTooShort,
+			api.Params{"min": constants.MIN_PASSWORD_LENGTH},
 			fmt.Sprintf("Passwords are at least %d characters. Check your password.", constants.MIN_PASSWORD_LENGTH),
 		)
 
@@ -77,9 +86,11 @@ func (a *APIV1) api_login(w http.ResponseWriter, r *http.Request) {
 
 	if len(password) > constants.MAX_USER_PASSWORD_LENGTH {
 
-		api.WriteStatusProblem(
+		api.WriteStatusProblemParams(
 			w,
 			http.StatusBadRequest,
+			api.CodeLoginPasswordTooLong,
+			api.Params{"max": constants.MAX_USER_PASSWORD_LENGTH},
 			fmt.Sprintf(
 				"Passwords are at most %d characters. Check your password.",
 				constants.MAX_USER_PASSWORD_LENGTH,
@@ -95,9 +106,19 @@ func (a *APIV1) api_login(w http.ResponseWriter, r *http.Request) {
 
 		if errors.Is(err, userreg.ErrUserDoesNotExist) ||
 			errors.Is(err, userreg.ErrUserPasswordDoesNotMatch) {
-			api.WriteStatusProblem(w, http.StatusUnauthorized, "The user name or password is incorrect. Try again.")
+			api.WriteStatusProblem(
+				w,
+				http.StatusUnauthorized,
+				api.CodeLoginIncorrect,
+				"The user name or password is incorrect. Try again.",
+			)
 		} else {
-			api.WriteStatusProblem(w, http.StatusInternalServerError, "Logging in failed. Try again later.")
+			api.WriteStatusProblem(
+				w,
+				http.StatusInternalServerError,
+				api.CodeLoginFailed,
+				"Logging in failed. Try again later.",
+			)
 		}
 
 		return

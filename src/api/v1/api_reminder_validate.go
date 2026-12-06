@@ -133,7 +133,11 @@ func reminderFieldProblems(r *database.TblUserReminder, prefix string) ([]api.Fi
 	if r.IntervalMinutes <= 0 {
 		errs = append(
 			errs,
-			api.FieldProblem{Pointer: prefix + "interval_minutes", Detail: "Interval must be more than 0."},
+			api.FieldProblem{
+				Pointer: prefix + "interval_minutes",
+				Code:    api.CodeReminderIntervalNotPositive,
+				Detail:  "Interval must be more than 0.",
+			},
 		)
 	}
 
@@ -144,17 +148,31 @@ func reminderFieldProblems(r *database.TblUserReminder, prefix string) ([]api.Fi
 	case errors.Is(err, ErrReminderNameTooLong):
 		errs = append(errs, api.FieldProblem{
 			Pointer: prefix + "name",
+			Code:    api.CodeReminderNameTooLong,
+			Params:  api.Params{"max": maxReminderNameLength},
 			Detail:  fmt.Sprintf("Use a name of at most %d characters.", maxReminderNameLength),
 		})
 	case errors.Is(err, ErrReminderSoundTooLong):
-		errs = append(errs, api.FieldProblem{Pointer: prefix + "sound", Detail: "Choose a sound from the list."})
+		errs = append(errs, api.FieldProblem{
+			Pointer: prefix + "sound",
+			Code:    api.CodeReminderSoundInvalid,
+			Detail:  "Choose a sound from the list.",
+		})
 	case errors.Is(err, ErrReminderInvalidActivityMode):
 		errs = append(
 			errs,
-			api.FieldProblem{Pointer: prefix + "activity_mode", Detail: "Choose how activities are picked."},
+			api.FieldProblem{
+				Pointer: prefix + "activity_mode",
+				Code:    api.CodeReminderActivityModeInvalid,
+				Detail:  "Choose how activities are picked.",
+			},
 		)
 	case errors.Is(err, ErrReminderInvalidAlarmMode):
-		errs = append(errs, api.FieldProblem{Pointer: prefix + "alarm_mode", Detail: "Choose reminder or alarm."})
+		errs = append(errs, api.FieldProblem{
+			Pointer: prefix + "alarm_mode",
+			Code:    api.CodeReminderAlarmModeInvalid,
+			Detail:  "Choose reminder or alarm.",
+		})
 	default:
 		return errs, err
 	}

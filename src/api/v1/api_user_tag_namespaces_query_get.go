@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"fmt"
 	"karopon/src/api"
 	"karopon/src/api/auth"
 	"karopon/src/database"
@@ -21,22 +22,32 @@ func (a *APIV1) getUserNamespaceTagSearch(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	const maxLength = 128
+
 	namespace := strings.TrimSpace(r.URL.Query().Get("namespace"))
 	queryString := strings.TrimSpace(r.URL.Query().Get("s"))
 	limitString := strings.TrimSpace(r.URL.Query().Get("n"))
 
-	if len(namespace) <= 0 || len(namespace) > 128 {
+	if len(namespace) <= 0 || len(namespace) > maxLength {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeTagRequestUnreadable,
 			"The request could not be read. Reload the page and try again.",
 		)
 
 		return
 	}
 
-	if len(queryString) > 128 {
-		api.WriteStatusProblem(w, http.StatusBadRequest, "Search for at most 128 characters.")
+	if len(queryString) > maxLength {
+		api.WriteStatusProblemParams(
+			w,
+			http.StatusBadRequest,
+			api.CodeTagSearchTooLong,
+			api.Params{"max": maxLength},
+			fmt.Sprintf("Search for at most %d characters.", maxLength),
+		)
+
 		return
 	}
 
@@ -56,7 +67,12 @@ func (a *APIV1) getUserNamespaceTagSearch(w http.ResponseWriter, r *http.Request
 
 	if err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The tag search failed. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeTagSearchFailed,
+			"The tag search failed. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Int("userid", user.ID).

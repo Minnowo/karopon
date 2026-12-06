@@ -35,6 +35,7 @@ func (a *APIV1) getUserSessions(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeSessionLoadFailed,
 			"Your sessions could not be loaded. Reload the page to try again.",
 		)
 

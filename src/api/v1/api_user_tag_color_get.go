@@ -25,6 +25,7 @@ func (a *APIV1) getUserTagColors(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeTagColorsLoadFailed,
 			"Your tag colors could not be loaded. Reload the page to try again.",
 		)
 

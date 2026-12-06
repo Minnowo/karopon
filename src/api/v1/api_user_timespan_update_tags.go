@@ -37,7 +37,12 @@ func (a *APIV1) updateUserTimespanTags(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The timer's tags could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeTimerTagsSaveFailed,
+			"The timer's tags could not be saved. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Int("userid", user.ID).

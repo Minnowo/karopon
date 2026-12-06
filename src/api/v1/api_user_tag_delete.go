@@ -37,6 +37,7 @@ func (a *APIV1) deleteUserTag(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeTagRequestUnreadable,
 			"The request could not be read. Reload the page and try again.",
 		)
 
@@ -47,6 +48,7 @@ func (a *APIV1) deleteUserTag(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeTagRequestUnreadable,
 			"The request could not be read. Reload the page and try again.",
 		)
 
@@ -64,7 +66,12 @@ func (a *APIV1) deleteUserTag(w http.ResponseWriter, r *http.Request) {
 			Str("name", tag.Name).
 			Msg("failed to delete tag")
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The tag could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeTagDeleteFailed,
+			"The tag could not be deleted. Try again.",
+		)
 
 		return
 	}

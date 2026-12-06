@@ -26,6 +26,7 @@ func (a *APIV1) getDataSources(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeDataSourceLoadFailed,
 			"The food data sources could not be loaded. Reload the page to try again.",
 		)
 

@@ -35,6 +35,7 @@ func (a *APIV1) deleteUserActivity(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeActivityNotFound,
 			"This activity could not be found. Reload the page and try again.",
 		)
 
@@ -46,7 +47,12 @@ func (a *APIV1) deleteUserActivity(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Int("activityID", activity.ID).Msg("failed to delete activity")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The activity could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeActivityDeleteFailed,
+			"The activity could not be deleted. Try again.",
+		)
 
 		return
 	}

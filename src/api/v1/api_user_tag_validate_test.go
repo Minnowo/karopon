@@ -23,10 +23,13 @@ func TestTagNewReportsEveryFieldError(t *testing.T) {
 	rr := sendAsUser(t, a.newUserTag, `{"namespace":" ","name":""}`)
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/namespace", "#/name"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeTagNamespaceRequired, api.CodeTagNameRequired}, problemCodes(t, rr))
 
 	rr = sendAsUser(t, a.newUserTag, `{"namespace":"`+strings.Repeat("n", 129)+`","name":"ok"}`)
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/namespace"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeTagPartTooLong}, problemCodes(t, rr))
+	assert.EqualValues(t, maxTagPartLength, decodeProblem(t, rr).Errors[0].Params["max"])
 }
 
 func TestTagLengthCountsCharacters(t *testing.T) {
@@ -46,8 +49,11 @@ func TestTagNewDuplicate(t *testing.T) {
 	require.Equal(t, http.StatusConflict, rr.Code)
 	p := decodeProblem(t, rr)
 	assert.Equal(t, api.ProblemTypeAlreadyExists, p.Type)
+	assert.Equal(t, p.Errors[0].Code, p.Code, "the summary repeats the field code")
 	require.Len(t, p.Errors, 1)
 	assert.Equal(t, "#/name", p.Errors[0].Pointer)
+	assert.Equal(t, api.CodeTagAlreadyExists, p.Errors[0].Code)
+	assert.Equal(t, api.Params{"namespace": "work", "name": "desk"}, api.Params(p.Errors[0].Params))
 }
 
 // tagCreateMockDB accepts new tags, or fails with err.
@@ -72,6 +78,16 @@ func TestTagRenameReportsFieldErrors(t *testing.T) {
 	rr := sendAsUser(t, a.updateUserTag, `{"namespace":"work","name":"desk","new_namespace":"","new_name":" "}`)
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/new_namespace", "#/new_name"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeTagNamespaceRequired, api.CodeTagNameRequired}, problemCodes(t, rr))
+}
+
+func TestTagRenameToSameNameIsCoded(t *testing.T) {
+
+	a := newTestAPI(&mock_db.BaseMockDB{})
+
+	rr := sendAsUser(t, a.updateUserTag, `{"namespace":"work","name":"desk","new_namespace":"work","new_name":"desk"}`)
+	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
+	assert.Equal(t, []api.ErrorCode{api.CodeTagRenameUnchanged}, problemCodes(t, rr))
 }
 
 func TestTagRenameOntoExistingTag(t *testing.T) {
@@ -82,8 +98,10 @@ func TestTagRenameOntoExistingTag(t *testing.T) {
 	require.Equal(t, http.StatusConflict, rr.Code)
 	p := decodeProblem(t, rr)
 	assert.Equal(t, api.ProblemTypeAlreadyExists, p.Type)
+	assert.Equal(t, p.Errors[0].Code, p.Code, "the summary repeats the field code")
 	require.Len(t, p.Errors, 1)
 	assert.Equal(t, "#/new_name", p.Errors[0].Pointer)
+	assert.Equal(t, api.CodeTagRenameAlreadyExists, p.Errors[0].Code)
 }
 
 // tagExistsMockDB answers every rename as if the new tag already exists.

@@ -40,7 +40,11 @@ func (a *APIV1) createUserEvent(w http.ResponseWriter, r *http.Request) {
 	var errs []api.FieldProblem
 
 	if len(event.Event.Name) == 0 {
-		errs = append(errs, api.FieldProblem{Pointer: "#/event/name", Detail: "Enter a name for the event."})
+		errs = append(errs, api.FieldProblem{
+			Pointer: "#/event/name",
+			Code:    api.CodeEventNameRequired,
+			Detail:  "Enter a name for the event.",
+		})
 	}
 
 	errs = append(errs, validateFoodLogRows(event.Foods, "#/foods")...)
@@ -56,7 +60,12 @@ func (a *APIV1) createUserEvent(w http.ResponseWriter, r *http.Request) {
 
 		if !errors.Is(err, sql.ErrNoRows) {
 
-			api.WriteStatusProblem(w, http.StatusInternalServerError, "The event could not be saved. Try again.")
+			api.WriteStatusProblem(
+				w,
+				http.StatusInternalServerError,
+				api.CodeEventSaveFailed,
+				"The event could not be saved. Try again.",
+			)
 			log.Error().
 				Err(err).
 				Str("event", event.Event.Name).
@@ -69,7 +78,12 @@ func (a *APIV1) createUserEvent(w http.ResponseWriter, r *http.Request) {
 		id, err := a.Db.AddUserEvent(r.Context(), &event.Event)
 		if err != nil {
 
-			api.WriteStatusProblem(w, http.StatusInternalServerError, "The event could not be saved. Try again.")
+			api.WriteStatusProblem(
+				w,
+				http.StatusInternalServerError,
+				api.CodeEventSaveFailed,
+				"The event could not be saved. Try again.",
+			)
 			log.Error().
 				Err(err).
 				Str("event", event.Event.Name).
@@ -109,7 +123,12 @@ func (a *APIV1) createUserEvent(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The event could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeEventSaveFailed,
+			"The event could not be saved. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Str("event", event.Event.Name).
@@ -126,6 +145,7 @@ func (a *APIV1) createUserEvent(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeEventSavedLoadFailed,
 			"The event was saved, but could not be loaded back. Reload the page to see it.",
 		)
 

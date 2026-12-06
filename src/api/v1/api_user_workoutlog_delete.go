@@ -33,6 +33,7 @@ func (a *APIV1) deleteUserWorkoutLog(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeWorkoutLogNotFound,
 			"This workout log could not be found. Reload the page and try again.",
 		)
 
@@ -42,7 +43,12 @@ func (a *APIV1) deleteUserWorkoutLog(w http.ResponseWriter, r *http.Request) {
 	if err := a.Db.DeleteUserWorkoutLog(r.Context(), user.ID, req.ID); err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Int("workoutlogID", req.ID).Msg("failed to delete workout log")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The workout log could not be deleted. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeWorkoutLogDeleteFailed,
+			"The workout log could not be deleted. Try again.",
+		)
 
 		return
 	}

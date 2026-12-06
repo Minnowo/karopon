@@ -19,16 +19,34 @@ func validateTagParts(namespace string, name string, nsPointer string, namePoint
 
 	switch {
 	case len(namespace) == 0:
-		errs = append(errs, api.FieldProblem{Pointer: nsPointer, Detail: "Enter a namespace, such as work."})
+		errs = append(errs, api.FieldProblem{
+			Pointer: nsPointer,
+			Code:    api.CodeTagNamespaceRequired,
+			Detail:  "Enter a namespace, such as work.",
+		})
 	case utf8.RuneCountInString(namespace) > maxTagPartLength:
-		errs = append(errs, api.FieldProblem{Pointer: nsPointer, Detail: tooLong})
+		errs = append(errs, api.FieldProblem{
+			Pointer: nsPointer,
+			Code:    api.CodeTagPartTooLong,
+			Params:  api.Params{"max": maxTagPartLength},
+			Detail:  tooLong,
+		})
 	}
 
 	switch {
 	case len(name) == 0:
-		errs = append(errs, api.FieldProblem{Pointer: namePointer, Detail: "Enter a name, such as desk."})
+		errs = append(errs, api.FieldProblem{
+			Pointer: namePointer,
+			Code:    api.CodeTagNameRequired,
+			Detail:  "Enter a name, such as desk.",
+		})
 	case utf8.RuneCountInString(name) > maxTagPartLength:
-		errs = append(errs, api.FieldProblem{Pointer: namePointer, Detail: tooLong})
+		errs = append(errs, api.FieldProblem{
+			Pointer: namePointer,
+			Code:    api.CodeTagPartTooLong,
+			Params:  api.Params{"max": maxTagPartLength},
+			Detail:  tooLong,
+		})
 	}
 
 	return errs

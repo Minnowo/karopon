@@ -26,6 +26,7 @@ func (a *APIV1) getUserWorkouts(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeWorkoutsLoadFailed,
 			"Your workouts could not be loaded. Reload the page to try again.",
 		)
 

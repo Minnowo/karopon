@@ -55,6 +55,12 @@ func TestUserUpdateReportsEveryFieldError(t *testing.T) {
 
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/user/name", "#/user/custom_css", "#/new_password"}, problemPointers(t, rr))
+	assert.Equal(
+		t,
+		[]api.ErrorCode{api.CodeUserNameRequired, api.CodeUserCustomCSSTooLarge, api.CodeUserPasswordTooLong},
+		problemCodes(t, rr),
+	)
+	assert.Equal(t, api.CodeValidation, decodeProblem(t, rr).Code)
 }
 
 func TestUserUpdateNameLengthCountsCharacters(t *testing.T) {
@@ -97,6 +103,8 @@ func TestUserUpdateNameTaken(t *testing.T) {
 	assert.Equal(t, api.ProblemTypeAlreadyExists, p.Type)
 	require.Len(t, p.Errors, 1)
 	assert.Equal(t, "#/user/name", p.Errors[0].Pointer)
+	assert.Equal(t, p.Errors[0].Code, p.Code, "the summary repeats the field code")
+	assert.Equal(t, api.CodeUserNameTaken, p.Errors[0].Code)
 }
 
 // updateUserAs posts body to the user update handler as alice.
@@ -164,11 +172,22 @@ func TestUserUpdateChecksSettingsNumbers(t *testing.T) {
 		{"day_time_offset_seconds", []any{86400, -1, -7200, 100000}, []any{0, 14400, 86399}},
 	}
 
+	codes := map[string]api.ErrorCode{
+		"target_blood_sugar":           api.CodeSettingsTargetBloodSugarRange,
+		"insulin_sensitivity_factor":   api.CodeSettingsInsulinSensitivityRange,
+		"event_log_trailing_rows":      api.CodeSettingsEventLogTrailingRowsRange,
+		"event_history_fetch_limit":    api.CodeSettingsEventHistoryFetchLimitRange,
+		"timespan_history_fetch_limit": api.CodeSettingsTimespanHistoryFetchLimitRange,
+		"session_expire_time_seconds":  api.CodeSettingsSessionExpireRange,
+		"day_time_offset_seconds":      api.CodeSettingsDayTimeOffsetRange,
+	}
+
 	for _, c := range cases {
 		for _, v := range c.bad {
 			rr := updateUserAs(t, &userMockDB{}, settingsBody(t, map[string]any{c.field: v}))
 			require.Equal(t, http.StatusUnprocessableEntity, rr.Code, "%s=%v", c.field, v)
 			assert.Equal(t, []string{"#/user/" + c.field}, problemPointers(t, rr), "%s=%v", c.field, v)
+			assert.Equal(t, []api.ErrorCode{codes[c.field]}, problemCodes(t, rr), "%s=%v", c.field, v)
 		}
 		for _, v := range c.good {
 			rr := updateUserAs(t, &userMockDB{}, settingsBody(t, map[string]any{c.field: v}))
@@ -202,5 +221,6 @@ func TestUserUpdateChecksLanguage(t *testing.T) {
 		rr := updateUserAs(t, &userMockDB{}, settingsBody(t, map[string]any{"language": lang}))
 		require.Equal(t, http.StatusUnprocessableEntity, rr.Code, "language=%q", lang)
 		assert.Equal(t, []string{"#/user/language"}, problemPointers(t, rr), "language=%q", lang)
+		assert.Equal(t, []api.ErrorCode{api.CodeUserLanguageUnknown}, problemCodes(t, rr), "language=%q", lang)
 	}
 }

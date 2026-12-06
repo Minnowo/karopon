@@ -40,6 +40,7 @@ func (a *APIV1) updateUserActivity(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusBadRequest,
+			api.CodeActivityNotFound,
 			"This activity could not be found. Reload the page and try again.",
 		)
 
@@ -56,7 +57,12 @@ func (a *APIV1) updateUserActivity(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to resolve tag for an activity")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The activity could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeActivitySaveFailed,
+			"The activity could not be saved. Try again.",
+		)
 
 		return
 	}
@@ -75,7 +81,12 @@ func (a *APIV1) updateUserActivity(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to update activity")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The activity could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeActivitySaveFailed,
+			"The activity could not be saved. Try again.",
+		)
 
 		return
 	}

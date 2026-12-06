@@ -34,7 +34,12 @@ func (a *APIV1) createUserBodyLog(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if len(entry.Metrics) == 0 {
-		api.WriteValidationProblem(w, []api.FieldProblem{{Pointer: "#/metrics", Detail: "Enter at least one value."}})
+		api.WriteValidationProblem(w, []api.FieldProblem{{
+			Pointer: "#/metrics",
+			Code:    api.CodeBodyLogMetricsRequired,
+			Detail:  "Enter at least one value.",
+		}})
+
 		return
 	}
 
@@ -50,6 +55,7 @@ func (a *APIV1) createUserBodyLog(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusConflict,
+			api.CodeBodyLogMetricMissing,
 			"One of these body metrics no longer exists. Reload the page and try again.",
 		)
 
@@ -58,7 +64,12 @@ func (a *APIV1) createUserBodyLog(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The body log could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeBodyLogSaveFailed,
+			"The body log could not be saved. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Int("userid", user.ID).

@@ -5,6 +5,7 @@ package v1
 
 import (
 	"context"
+	"karopon/src/api"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
 	"net/http"
@@ -40,6 +41,7 @@ func TestTimespanStopBeforeStartIsRejected(t *testing.T) {
 
 			require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 			assert.Equal(t, []string{c.pointer}, problemPointers(t, rr))
+			assert.Equal(t, []api.ErrorCode{api.CodeTimerStopBeforeStart}, problemCodes(t, rr))
 			assert.Nil(t, db.saved, "nothing may be saved")
 		})
 	}

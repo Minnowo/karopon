@@ -38,22 +38,45 @@ func (a *APIV1) updateUserFood(w http.ResponseWriter, r *http.Request) {
 	food.Unit = strings.TrimSpace(food.Unit)
 
 	if food.ID <= 0 {
-		api.WriteStatusProblem(w, http.StatusBadRequest, "This food could not be found. Reload the page and try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusBadRequest,
+			api.CodeFoodNotFound,
+			"This food could not be found. Reload the page and try again.",
+		)
+
 		return
 	}
 
 	var errs []api.FieldProblem
 
 	if len(food.Name) == 0 {
-		errs = append(errs, api.FieldProblem{Pointer: "#/name", Detail: "Enter a name for the food."})
+		errs = append(
+			errs,
+			api.FieldProblem{Pointer: "#/name", Code: api.CodeFoodNameRequired, Detail: "Enter a name for the food."},
+		)
 	}
 
 	if len(food.Unit) == 0 {
-		errs = append(errs, api.FieldProblem{Pointer: "#/unit", Detail: "Enter a unit, such as g or cups."})
+		errs = append(
+			errs,
+			api.FieldProblem{
+				Pointer: "#/unit",
+				Code:    api.CodeFoodUnitRequired,
+				Detail:  "Enter a unit, such as g or cups.",
+			},
+		)
 	}
 
 	if food.Portion <= 0 {
-		errs = append(errs, api.FieldProblem{Pointer: "#/portion", Detail: "Portion must be more than 0."})
+		errs = append(
+			errs,
+			api.FieldProblem{
+				Pointer: "#/portion",
+				Code:    api.CodeFoodPortionNotPositive,
+				Detail:  "Portion must be more than 0.",
+			},
+		)
 	}
 
 	if len(errs) > 0 {
@@ -69,6 +92,8 @@ func (a *APIV1) updateUserFood(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, database.ErrAlreadyExists) {
 		api.WriteAlreadyExistsProblem(w, api.FieldProblem{
 			Pointer: "#/name",
+			Code:    api.CodeFoodAlreadyExists,
+			Params:  api.Params{"name": food.Name, "unit": food.Unit},
 			Detail: fmt.Sprintf(
 				"You already have %s measured in %s. Change the name or the unit.",
 				food.Name,
@@ -82,7 +107,12 @@ func (a *APIV1) updateUserFood(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Msg("failed to read user food log")
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The food could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeFoodSaveFailed,
+			"The food could not be saved. Try again.",
+		)
 
 		return
 	}

@@ -49,6 +49,8 @@ func (a *APIV1) newUserTag(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, database.ErrAlreadyExists) {
 		api.WriteAlreadyExistsProblem(w, api.FieldProblem{
 			Pointer: "#/name",
+			Code:    api.CodeTagAlreadyExists,
+			Params:  api.Params{"namespace": tag.Namespace, "name": tag.Name},
 			Detail:  fmt.Sprintf("You already have a tag called %s:%s.", tag.Namespace, tag.Name),
 		})
 
@@ -57,7 +59,12 @@ func (a *APIV1) newUserTag(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 
-		api.WriteStatusProblem(w, http.StatusInternalServerError, "The tag could not be saved. Try again.")
+		api.WriteStatusProblem(
+			w,
+			http.StatusInternalServerError,
+			api.CodeTagSaveFailed,
+			"The tag could not be saved. Try again.",
+		)
 		log.Error().
 			Err(err).
 			Int("userid", user.ID).

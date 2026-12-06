@@ -26,6 +26,7 @@ func (a *APIV1) getUserExercises(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeExercisesLoadFailed,
 			"Your exercises could not be loaded. Reload the page to try again.",
 		)
 

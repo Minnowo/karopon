@@ -37,6 +37,7 @@ func TestBodyLogNeedsAValue(t *testing.T) {
 
 			require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 			assert.Equal(t, []string{"#/metrics"}, problemPointers(t, rr))
+			assert.Equal(t, []api.ErrorCode{api.CodeBodyLogMetricsRequired}, problemCodes(t, rr))
 		})
 	}
 }
@@ -47,6 +48,7 @@ func TestBodyMetricNeedsAName(t *testing.T) {
 
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/name"}, problemPointers(t, rr))
+	assert.Equal(t, []api.ErrorCode{api.CodeBodyMetricNameRequired}, problemCodes(t, rr))
 }
 
 func TestBodyLogWithDeletedMetricAsksForReload(t *testing.T) {
@@ -56,6 +58,7 @@ func TestBodyLogWithDeletedMetricAsksForReload(t *testing.T) {
 
 	assert.Equal(t, http.StatusConflict, rr.Code)
 	assert.Equal(t, api.ProblemContentType, rr.Header().Get("Content-Type"))
+	assert.Equal(t, api.CodeBodyLogMetricMissing, decodeProblem(t, rr).Code)
 }
 
 // staleMetricMockDB answers as if a body metric in the request was deleted.

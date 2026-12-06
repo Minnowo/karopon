@@ -4,6 +4,7 @@
 package v1
 
 import (
+	"errors"
 	"karopon/src/api"
 	"net/http"
 	"net/http/httptest"
@@ -64,5 +65,53 @@ func TestWorkoutEmptySetProblemNamesTheSet(t *testing.T) {
 	rr := httptest.NewRecorder()
 	writeWorkoutProblem(rr, &WorkoutSetError{Set: 2, Err: ErrWorkoutEmptySet})
 
-	assert.Contains(t, decodeProblem(t, rr).Detail, "Set 2")
+	p := decodeProblem(t, rr)
+	assert.Contains(t, p.Detail, "Set 2")
+	assert.Equal(t, api.CodeWorkoutSetEmpty, p.Code)
+	assert.EqualValues(t, 2, p.Params["set"])
+}
+
+// errUnknownWorkoutProblem stands for an error writeWorkoutProblem has no case for.
+var errUnknownWorkoutProblem = errors.New("unknown workout problem")
+
+func TestWriteWorkoutProblemCodes(t *testing.T) {
+
+	cases := []struct {
+		err  error
+		code api.ErrorCode
+	}{
+		{ErrWorkoutLogNoSteps, api.CodeWorkoutLogNoSteps},
+		{ErrWorkoutStructureTooLarge, api.CodeWorkoutTooLarge},
+		{ErrWorkoutNoSets, api.CodeWorkoutEmpty},
+		{ErrWorkoutStructureInvalidJSON, api.CodeWorkoutUnreadable},
+		{ErrWorkoutLogEmptyName, api.CodeWorkoutLogUnreadable},
+		{ErrWorkoutLogStopsBeforeStart, api.CodeWorkoutLogUnreadable},
+		{ErrWorkoutLogNegativePause, api.CodeWorkoutLogUnreadable},
+		{ErrWorkoutLogStepEmptyName, api.CodeWorkoutLogUnreadable},
+		{ErrWorkoutLogStepInvalidKind, api.CodeWorkoutLogUnreadable},
+		{ErrWorkoutLogStepInvalidPosition, api.CodeWorkoutLogUnreadable},
+		{ErrWorkoutLogSegmentStopsBeforeStart, api.CodeWorkoutLogUnreadable},
+		{errUnknownWorkoutProblem, api.CodeInternal},
+	}
+
+	for _, c := range cases {
+		t.Run(c.err.Error(), func(t *testing.T) {
+
+			rr := httptest.NewRecorder()
+			writeWorkoutProblem(rr, c.err)
+
+			assert.Equal(t, c.code, decodeProblem(t, rr).Code)
+		})
+	}
+}
+
+func TestWorkoutNameProblemsCarryCodes(t *testing.T) {
+
+	rr := httptest.NewRecorder()
+	writeWorkoutProblem(rr, ErrExerciseEmptyName)
+	assert.Equal(t, []api.ErrorCode{api.CodeExerciseNameRequired}, problemCodes(t, rr))
+
+	rr = httptest.NewRecorder()
+	writeWorkoutProblem(rr, ErrWorkoutEmptyName)
+	assert.Equal(t, []api.ErrorCode{api.CodeWorkoutNameRequired}, problemCodes(t, rr))
 }

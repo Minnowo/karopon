@@ -49,6 +49,7 @@ func Recoverer(next http.Handler) http.Handler {
 				api.WriteStatusProblem(
 					w,
 					http.StatusInternalServerError,
+					api.CodeInternal,
 					"Something went wrong on the server. Try again.",
 				)
 			}

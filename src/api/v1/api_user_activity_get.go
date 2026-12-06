@@ -28,6 +28,7 @@ func (a *APIV1) getUserActivities(w http.ResponseWriter, r *http.Request) {
 		api.WriteStatusProblem(
 			w,
 			http.StatusInternalServerError,
+			api.CodeActivitiesLoadFailed,
 			"Your activities could not be loaded. Reload the page to try again.",
 		)
 
