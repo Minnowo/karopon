@@ -318,6 +318,7 @@ export function AddEventsPanel(p: AddEventsPanelState) {
                             className="w-full"
                             placeholder="Event Name"
                             noResultsText="New Event"
+                            allowFreeText
                             invalid={eventNameError !== undefined}
                             errorId={eventNameErrorId}
                             onSelect={(evnt: TblUserEvent | null) => {

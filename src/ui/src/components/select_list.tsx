@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState, useCallback, useId} from 'preact/hooks';
 import {usePlacedList} from '../hooks/usePlacedList';
 import {useDebouncedCallback} from '../hooks/useDebounce';
+import {DownArrow} from './svg';
 
 type FuzzySearchProps<T> = {
     data: T[];
@@ -21,6 +22,9 @@ type FuzzySearchProps<T> = {
     // Marks the input as rejected; pair with errorId pointing at its FieldError.
     invalid?: boolean;
     errorId?: string;
+    // Keeps typed text that matches no item. Without it, leaving the field without picking an
+    // item puts back the text the caller last set (typing a whole item name counts as a pick).
+    allowFreeText?: boolean;
 };
 
 export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
@@ -52,6 +56,16 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
     const listStyle = usePlacedList(open, inputRef);
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
     const [matches, setMatches] = useState<T[] | null>(null);
+    // True while the full list was opened from the button, so tapping it does not raise the
+    // on-screen keyboard over the list. Typing or tapping the input clears it.
+    const [browsing, setBrowsing] = useState<boolean>(false);
+    // The text to put back when the user leaves without picking an item: the query as the caller
+    // last set it, which is not always the picked name (an "add" box clears itself after a pick).
+    const committed = useRef<string>(query);
+    const lastTyped = useRef<string | null>(null);
+    if (query !== lastTyped.current) {
+        committed.current = query;
+    }
 
     const doSearch = useCallback(
         (search: string) => {
@@ -97,13 +111,22 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
             onSelect(null);
             return;
         }
+        committed.current = dataSearchStr(item);
+        lastTyped.current = null;
         if (onQueryChange) {
-            onQueryChange(dataSearchStr(item));
+            onQueryChange(committed.current);
         }
         setMatches(null);
         setOpen(false);
         setSelectedIndex(null);
         onSelect(item);
+    };
+
+    const showAll = () => {
+        abortDebounce();
+        setMatches(data);
+        setSelectedIndex(data.length > 0 ? 0 : null);
+        setOpen(true);
     };
 
     const onFocusOut = (event: FocusEvent) => {
@@ -114,9 +137,24 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
         }
 
         abortDebounce();
+        setBrowsing(false);
 
         if (open) {
             setOpen(false);
+        }
+
+        if (p.allowFreeText || query === committed.current) {
+            return;
+        }
+        // Typing a whole name counts as picking it, so the user does not have to open the list.
+        const typed = query.trim().toLowerCase();
+        const exact = data.filter((item) => dataSearchStr(item).toLowerCase() === typed);
+        if (typed !== '' && exact.length === 1) {
+            doSelect(exact[0]);
+            return;
+        }
+        if (onQueryChange) {
+            onQueryChange(committed.current);
         }
     };
 
@@ -146,6 +184,11 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
             } else if (selectedIndex >= 0 && selectedIndex < matches.length) {
                 doSelect(matches[selectedIndex]);
             }
+            return;
+        }
+        if (!open && event.key === 'ArrowDown') {
+            event.preventDefault();
+            showAll();
             return;
         }
         if (!open || matches === null || matches.length === 0) {
@@ -180,34 +223,66 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
 
     const field = (
         <div ref={containerRef} class={className} onFocusOut={onFocusOut}>
-            <input
-                id={inputId}
-                class="w-full"
-                ref={inputRef}
-                type="text"
-                placeholder={placeholder}
-                aria-label={ariaLabel ?? (label ? undefined : placeholder)}
-                value={query}
-                role="combobox"
-                aria-expanded={open}
-                aria-controls={listboxId}
-                aria-autocomplete="list"
-                aria-invalid={p.invalid || undefined}
-                aria-describedby={p.invalid ? p.errorId : undefined}
-                aria-activedescendant={open && selectedIndex !== null ? optionId(selectedIndex) : undefined}
-                onInput={(e) => {
-                    const val = (e.target as HTMLInputElement).value;
-                    // The shown matches are for the old text until the debounced search runs;
-                    // drop the selection so Enter cannot pick one of them.
-                    setSelectedIndex(null);
-                    debounceSearch(val);
-                    if (p.onQueryChange) {
-                        p.onQueryChange(val);
-                    }
-                }}
-                onKeyDown={onKeyDown}
-                onFocusIn={openOnFocusIn}
-            />
+            <div class="input-like flex flex-row p-0">
+                <input
+                    id={inputId}
+                    class="min-w-0 flex-1 border-none pl-2 pr-0 focus:outline-none"
+                    ref={inputRef}
+                    type="text"
+                    inputMode={browsing ? 'none' : undefined}
+                    placeholder={placeholder}
+                    aria-label={ariaLabel ?? (label ? undefined : placeholder)}
+                    value={query}
+                    role="combobox"
+                    aria-expanded={open}
+                    aria-controls={listboxId}
+                    aria-autocomplete="list"
+                    aria-invalid={p.invalid || undefined}
+                    aria-describedby={p.invalid ? p.errorId : undefined}
+                    aria-activedescendant={open && selectedIndex !== null ? optionId(selectedIndex) : undefined}
+                    onInput={(e) => {
+                        const val = (e.target as HTMLInputElement).value;
+                        setBrowsing(false);
+                        lastTyped.current = val;
+                        // The shown matches are for the old text until the debounced search runs;
+                        // drop the selection so Enter cannot pick one of them.
+                        setSelectedIndex(null);
+                        debounceSearch(val);
+                        if (p.onQueryChange) {
+                            p.onQueryChange(val);
+                        }
+                    }}
+                    onKeyDown={onKeyDown}
+                    onFocusIn={openOnFocusIn}
+                    onClick={() => setBrowsing(false)}
+                />
+                {/* Out of the tab order like the number steppers: from the keyboard, ArrowDown opens the same list. */}
+                <button
+                    type="button"
+                    tabindex={-1}
+                    class="select-none border-none bg-transparent px-2 hover:bg-c-surface-container-5"
+                    aria-label={`Show all: ${ariaLabel ?? label ?? placeholder}`}
+                    aria-controls={listboxId}
+                    aria-expanded={open}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                        if (open) {
+                            setOpen(false);
+                            return;
+                        }
+                        setBrowsing(true);
+                        showAll();
+                        if (inputRef.current) {
+                            // Set before focusing: the re-render that applies browsing comes too late
+                            // to stop the keyboard from opening.
+                            inputRef.current.inputMode = 'none';
+                            inputRef.current.focus();
+                        }
+                    }}
+                >
+                    {DownArrow}
+                </button>
+            </div>
             {open && (
                 <ul
                     ref={listRef}
