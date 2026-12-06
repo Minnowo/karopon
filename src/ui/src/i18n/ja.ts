@@ -712,7 +712,7 @@ export const messages = {
     stats_time_unit_hours: '時間',
     stats_time_unit_minutes: '分',
     stats_time_unit_days: '日',
-    stats_time_unit_mixed: '混合（1d 3h 23m）',
+    stats_time_unit_mixed: '混合（1日3時間23分）',
     stats_measure: '測定値',
     stats_section_body_metrics: '身体指標',
     stats_section_macros: '主要栄養素/カロリー',
@@ -775,6 +775,16 @@ export const messages = {
     workout_preset_tabata_set: 'タバタ',
     workout_preset_tabata_name: 'タバタのサンプル',
     workout_preset_tabata_note: '20秒運動と10秒休憩を8ラウンド。',
+
+    common_duration_days: (n: number) => `${n}日`,
+    common_duration_hours: (n: number) => `${n}時間`,
+    common_duration_minutes: (n: number) => `${n}分`,
+    common_duration_seconds: (n: number) => `${n}秒`,
+    common_duration_separator: '',
+
+    // Characters that switch the AM/PM field when typed into it.
+    comp_time_input_am_keys: 'a前',
+    comp_time_input_pm_keys: 'p後',
 
     api_err_validation: '入力内容を確認して、もう一度お試しください。',
     api_err_not_logged_in: '続けるにはもう一度ログインしてください。',

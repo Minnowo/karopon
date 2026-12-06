@@ -486,11 +486,12 @@ export const TimeInput = ({
                             onFocusIn={(e) => e.currentTarget.select()}
                             onInput={(e) => {
                                 const v = e.currentTarget.value.toLowerCase();
+                                const typed = (keys: string) => [...keys].some((k) => v.includes(k));
                                 if (isPm) {
-                                    if (v.includes('a')) {
+                                    if (typed(t.comp_time_input_am_keys)) {
                                         toggleAmPm();
                                     }
-                                } else if (v.includes('p')) {
+                                } else if (typed(t.comp_time_input_pm_keys)) {
                                     toggleAmPm();
                                 }
                             }}

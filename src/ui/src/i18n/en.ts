@@ -781,6 +781,16 @@ export const messages = {
     workout_preset_tabata_name: 'Sample Tabata',
     workout_preset_tabata_note: '8 rounds of 20s work and 10s rest.',
 
+    common_duration_days: (n: number) => `${n}d`,
+    common_duration_hours: (n: number) => `${n}h`,
+    common_duration_minutes: (n: number) => `${n}m`,
+    common_duration_seconds: (n: number) => `${n}s`,
+    common_duration_separator: ' ',
+
+    // Characters that switch the AM/PM field when typed into it.
+    comp_time_input_am_keys: 'a',
+    comp_time_input_pm_keys: 'p',
+
     api_err_validation: 'Check the highlighted fields and try again.',
     api_err_not_logged_in: 'Log in again to continue.',
     api_err_unreadable: 'The request could not be read. Reload the page and try again.',

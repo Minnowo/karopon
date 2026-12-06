@@ -1,28 +1,35 @@
+import {messages as t} from '@i18n';
+
 export const DAY_IN_MS = 24 * 60 * 60 * 1000;
 export const WEEK_IN_MS = 7 * DAY_IN_MS;
 export const MONTH_IN_MS = 28 * DAY_IN_MS;
 
+// FormatDuration writes ms as days, hours, minutes and seconds, leaving out zero parts, such as
+// "1d 3h 23m" in English.
 export const FormatDuration = (ms: number): string => {
     let s = Math.floor(ms / 1000);
 
     const parts: string[] = [];
 
     const units = [
-        [86400, 'd'],
-        [3600, 'h'],
-        [60, 'm'],
-        [1, 's'],
+        [86400, t.common_duration_days],
+        [3600, t.common_duration_hours],
+        [60, t.common_duration_minutes],
+        [1, t.common_duration_seconds],
     ] as const;
 
     for (const [unit, label] of units) {
         const value = Math.floor(s / unit);
         if (value > 0) {
-            parts.push(`${value}${label}`);
+            parts.push(label(value));
         }
         s %= unit;
     }
 
-    return parts.join(' ') || '0s';
+    if (parts.length === 0) {
+        return t.common_duration_seconds(0);
+    }
+    return parts.join(t.common_duration_separator);
 };
 
 export const Within24Hour = (unixMs1: number, unixMs2: number): boolean => {
