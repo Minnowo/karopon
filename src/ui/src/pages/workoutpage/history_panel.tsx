@@ -6,6 +6,7 @@ import {CopyText} from '../../utils/clipboard';
 import {StepActualText, StepTargetText, WorkoutLogText} from './workout_log_text';
 import {ActualInputs} from './runner';
 import {Actuals} from './run_state';
+import {LOCALE} from '../../i18n/locale';
 
 type WorkoutLogPanelProps = {
     log: WorkoutLogWithSteps;
@@ -29,7 +30,7 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                 <summary className="cursor-pointer">
                     <h2 className="inline">{workoutlog.name}</h2>
                     <small className="block">
-                        {new Date(workoutlog.start_time).toLocaleString(undefined, {hour12})} - {FormatDuration(activeMs)} -{' '}
+                        {new Date(workoutlog.start_time).toLocaleString(LOCALE, {hour12})} - {FormatDuration(activeMs)} -{' '}
                         {workoutlog.completed ? 'completed' : 'ended early'}
                     </small>
                 </summary>

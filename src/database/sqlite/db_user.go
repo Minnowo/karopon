@@ -47,7 +47,8 @@ func (db *SqliteDatabase) AddUser(ctx context.Context, user *database.TblUser) (
 			FILL_EVENTLOG_FROM_LAST,
 			TIMESPAN_HISTORY_FETCH_LIMIT,
 			CUSTOM_CSS,
-			MISC_SETTINGS
+			MISC_SETTINGS,
+			LANGUAGE
 		) VALUES (
 			:NAME, :PASSWORD,
 			:THEME, :SHOW_DIABETES, :CALORIC_CALC_METHOD,
@@ -60,7 +61,8 @@ func (db *SqliteDatabase) AddUser(ctx context.Context, user *database.TblUser) (
 			:FILL_EVENTLOG_FROM_LAST,
 			:TIMESPAN_HISTORY_FETCH_LIMIT,
 			:CUSTOM_CSS,
-			:MISC_SETTINGS
+			:MISC_SETTINGS,
+			:LANGUAGE
 		)
 	`
 
@@ -86,7 +88,8 @@ func (db *SqliteDatabase) UpdateUser(ctx context.Context, user *database.TblUser
 	FILL_EVENTLOG_FROM_LAST=:FILL_EVENTLOG_FROM_LAST,
 	TIMESPAN_HISTORY_FETCH_LIMIT=:TIMESPAN_HISTORY_FETCH_LIMIT,
 	CUSTOM_CSS=:CUSTOM_CSS,
-	MISC_SETTINGS=:MISC_SETTINGS
+	MISC_SETTINGS=:MISC_SETTINGS,
+	LANGUAGE=:LANGUAGE
 	WHERE ID=:ID
 	`
 

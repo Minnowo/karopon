@@ -26,7 +26,8 @@
         "skipLibCheck": true,
         "paths": {
             "react": ["./node_modules/preact/compat/"],
-            "react-dom": ["./node_modules/preact/compat/"]
+            "react-dom": ["./node_modules/preact/compat/"],
+            "@i18n": ["./src/i18n/en.ts"]
         }
     },
     "include": ["node_modules/vite/client.d.ts", "**/*"]

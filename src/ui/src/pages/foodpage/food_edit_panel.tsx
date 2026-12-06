@@ -10,6 +10,7 @@ import {ApiError} from '../../api/api';
 import {NumberInput} from '../../components/number_input';
 import {CopyText} from '../../utils/clipboard';
 import {FoodText} from './food_text';
+import {messages as t} from '@i18n';
 
 type FoodEditPanelProps = {
     user: TblUser;
@@ -111,10 +112,10 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                 <div className="w-full flex flex-row">
                     <h2 className="w-full">{food.name}</h2>
                     <DropdownButton
-                        ariaLabel={`Actions for ${food.name}`}
+                        ariaLabel={t.common_actions_for(food.name)}
                         actions={[
                             {
-                                label: 'Duplicate',
+                                label: t.common_duplicate,
                                 onClick: () => {
                                     if (copyFood) {
                                         copyFood({
@@ -131,10 +132,10 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                                     }
                                 },
                             },
-                            {label: 'Edit', onClick: onEditClicked},
-                            {label: 'Copy as Text', onClick: () => void CopyText(FoodText(user, food, portion))},
+                            {label: t.common_edit, onClick: onEditClicked},
+                            {label: t.common_copy_as_text, onClick: () => void CopyText(FoodText(user, food, portion))},
                             {
-                                label: 'Delete',
+                                label: t.common_delete,
 
                                 dangerous: true,
                                 onClick: () => {
@@ -149,42 +150,44 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                 <div className="w-full flex flex-row items-center justify-between">
                     <NumberInput innerClassName="w-24" label={food.unit} min={0} value={portion} onValueChange={setPortion} />
                     <span>
-                        {`Calories ${CalculateCalories(
-                            food.protein * portion,
-                            (food.carb - food.fibre) * portion,
-                            food.fibre * portion,
-                            food.fat * portion,
-                            Str2CalorieFormula(user.caloric_calc_method)
-                        ).toFixed(1)}`}
+                        {t.food_calories(
+                            CalculateCalories(
+                                food.protein * portion,
+                                (food.carb - food.fibre) * portion,
+                                food.fibre * portion,
+                                food.fat * portion,
+                                Str2CalorieFormula(user.caloric_calc_method)
+                            ).toFixed(1)
+                        )}
                     </span>
                 </div>
             </div>
             <div class="w-full">
                 <div class="flex flex-col gap-2 sm:hidden">
                     <div class="flex justify-between">
-                        <span>Fat</span>
+                        <span>{t.common_fat}</span>
                         <span>{(food.fat * portion).toFixed(3)}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span>Carbs</span>
+                        <span>{t.common_carbs}</span>
                         <span>{(food.carb * portion).toFixed(3)}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span>Fibre</span>
+                        <span>{t.common_fibre}</span>
                         <span>{(food.fibre * portion).toFixed(3)}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span>Protein</span>
+                        <span>{t.common_protein}</span>
                         <span>{(food.protein * portion).toFixed(3)}</span>
                     </div>
                 </div>
 
                 <div class="hidden sm:flex flex-col gap-1 w-full">
                     <div class="flex w-full">
-                        <small class="flex-1">Fat</small>
-                        <small class="flex-1">Carbs</small>
-                        <small class="flex-1">Fibre</small>
-                        <small class="flex-1">Protein</small>
+                        <small class="flex-1">{t.common_fat}</small>
+                        <small class="flex-1">{t.common_carbs}</small>
+                        <small class="flex-1">{t.common_fibre}</small>
+                        <small class="flex-1">{t.common_protein}</small>
                     </div>
 
                     <div class="flex w-full">
@@ -197,9 +200,15 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
             </div>
 
             {showUpdatePanel && (
-                <EditorDialog title="Edit Food" saveLabel="Save" saving={saving} onSave={onSaveClick} onClose={onCancelClick}>
+                <EditorDialog
+                    title={t.food_edit_title}
+                    saveLabel={t.common_save}
+                    saving={saving}
+                    onSave={onSaveClick}
+                    onClose={onCancelClick}
+                >
                     <label className="flex flex-col gap-1">
-                        Name
+                        {t.common_name}
                         <input
                             id={nameId}
                             type="text"
@@ -216,7 +225,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                     <div className="grid grid-cols-2 gap-2">
                         <div className="flex flex-col gap-1">
                             <label className="flex flex-col gap-1">
-                                Unit
+                                {t.common_unit}
                                 <input
                                     id={unitId}
                                     type="text"
@@ -235,7 +244,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                             <NumberInput
                                 id={portionId}
                                 innerClassName="w-full"
-                                label={'Portion'}
+                                label={t.common_portion}
                                 value={tmpFood.current.portion}
                                 invalid={fieldErrors.has('#/portion')}
                                 errorId={`${portionId}-error`}
@@ -248,11 +257,11 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                             <FieldError id={`${portionId}-error`} message={fieldErrors.get('#/portion')} />
                         </div>
                     </div>
-                    <h3>Nutrients per portion</h3>
+                    <h3>{t.food_nutrients_per_portion}</h3>
                     <div className="grid grid-cols-2 gap-2">
                         <NumberInput
                             innerClassName="w-full"
-                            label={'Fat'}
+                            label={t.common_fat}
                             value={tmpFood.current.fat}
                             precision={3}
                             onValueChange={(fat: number) => {
@@ -262,7 +271,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                         />
                         <NumberInput
                             innerClassName="w-full"
-                            label={'Carb'}
+                            label={t.common_carb}
                             value={tmpFood.current.carb}
                             precision={3}
                             onValueChange={(carb: number) => {
@@ -272,7 +281,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                         />
                         <NumberInput
                             innerClassName="w-full"
-                            label={'Fibre'}
+                            label={t.common_fibre}
                             value={tmpFood.current.fibre}
                             precision={3}
                             onValueChange={(fibre: number) => {
@@ -282,7 +291,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                         />
                         <NumberInput
                             innerClassName="w-full"
-                            label={'Protein'}
+                            label={t.common_protein}
                             value={tmpFood.current.protein}
                             precision={3}
                             onValueChange={(protein: number) => {

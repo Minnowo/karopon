@@ -31,6 +31,7 @@ var sqliteUpMigrations = []database.Migration{
 	database.NewFileMigration(20, 21, "sqlite/0022_fix_session_expire"),
 	database.NewFileMigration(21, 22, "sqlite/0023_fix_settings_ranges"),
 	database.NewFileMigration(22, 23, "sqlite/0024_drop_workout_tags"),
+	database.NewFileMigration(23, 24, "sqlite/0025_user_language"),
 }
 
 func (db *SqliteDatabase) GetMigrationMaxVersion() database.Version {

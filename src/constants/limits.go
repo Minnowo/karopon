@@ -55,3 +55,7 @@ const SHOW_DOWNLOADS_REMAINING bool = true
 const EXPIREY_TIME_FORMAT string = "2006-01-02 15:04:05 MST"
 
 const HOST string = "localhost"
+
+// UI_LANGUAGES are the language codes the web UI is built in, the first being the default.
+// A user's language setting is one of these, or empty to follow the browser.
+var UI_LANGUAGES = []string{"en", "ja"}

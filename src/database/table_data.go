@@ -48,6 +48,9 @@ type TblUser struct {
 
 	// MiscSettings is a JSON blob holding client settings that don't need their own column.
 	MiscSettings string `db:"misc_settings" json:"misc_settings"`
+
+	// Language is the UI language code (see constants.UI_LANGUAGES), or empty to follow the browser.
+	Language string `db:"language" json:"language"`
 }
 
 // NewDefaultTblUser builds a TblUser with the default settings assigned to
@@ -101,6 +104,7 @@ func (u *TblUser) Copy() *TblUser {
 		TimespanHistoryFetchLimit: u.TimespanHistoryFetchLimit,
 		CustomCSS:                 u.CustomCSS,
 		MiscSettings:              u.MiscSettings,
+		Language:                  u.Language,
 	}
 }
 

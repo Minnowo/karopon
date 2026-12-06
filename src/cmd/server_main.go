@@ -99,7 +99,7 @@ func StartServer(
 	apiv1.Register(r)
 
 	// must happen last
-	ui.Register(r)
+	ui.Register(r, userReg)
 
 	srv := &http.Server{
 		Handler: r,

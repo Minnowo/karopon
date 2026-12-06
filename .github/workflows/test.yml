@@ -49,12 +49,15 @@ jobs:
 
       # The UI dist directory is gitignored but is required at compile time
       # by the //go:embed directive in src/ui/serve.go. Create minimal stub
-      # files so the embed compiles without running a full UI build.
+      # files, one build per language in constants.UI_LANGUAGES, so the embed
+      # compiles without running a full UI build.
       - name: Create UI dist stubs
         run: |
-          mkdir -p src/ui/dist/static
-          touch src/ui/dist/static/main.js
-          touch src/ui/dist/static/main.css
+          for lang in en ja; do
+            mkdir -p "src/ui/dist/$lang/static"
+            cp -r src/ui/public/. "src/ui/dist/$lang/"
+            touch "src/ui/dist/$lang/static/main.js" "src/ui/dist/$lang/static/main.css"
+          done
 
       - name: Download dependencies
         run: go mod download

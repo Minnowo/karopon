@@ -7,6 +7,7 @@ import {FieldError} from '../../components/field_error';
 import {DoRender} from '../../hooks/doRender';
 import {NumberInput} from '../../components/number_input';
 import {FoodSearchPanel} from './food_search_panel';
+import {messages as t} from '@i18n';
 
 type AddFoodPanelProps = {
     food: TblUserFood;
@@ -101,68 +102,70 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
     };
 
     return (
-        <EditorDialog title="New Food" saveLabel="Create" saving={saving} onSave={onSaveClick} onClose={onCancel}>
+        <EditorDialog
+            title={t.food_add_title}
+            saveLabel={t.common_create}
+            saving={saving}
+            onSave={onSaveClick}
+            onClose={onCancel}
+        >
             <div className="w-full">
                 <details className="w-full">
-                    <summary className="cursor-pointer">How to add a food</summary>
+                    <summary className="cursor-pointer">{t.food_add_help}</summary>
 
                     <div className="flex flex-col gap-2 pt-2">
-                        <p>Add a food using information from a nutrition label or a built-in data source.</p>
+                        <p>{t.food_add_help_intro}</p>
 
-                        <h4>From a food label</h4>
+                        <h4>{t.food_add_help_label_title}</h4>
 
                         <ol className="list-decimal list-inside space-y-1">
-                            <li>Find the nutrition label on the package.</li>
+                            <li>{t.food_add_help_label_find}</li>
 
                             <li>
-                                Choose a unit and portion size that match the label.
+                                {t.food_add_help_label_unit}
+                                <div className="ml-4 mt-1">{t.food_add_help_label_unit_any}</div>
                                 <div className="ml-4 mt-1">
-                                    You can choose any unit, as long as the portion of that unit represents the same portion as
-                                    the label.
-                                </div>
-                                <div className="ml-4 mt-1">
-                                    Example: <strong>1 bar (45 g)</strong>
+                                    {t.food_add_help_label_example(<strong>{t.food_add_help_label_example_value}</strong>)}
                                 </div>
                                 <ol className="list-disc list-inside space-y-1 ml-4 mt-1">
                                     <li>
-                                        Track in grams:
+                                        {t.food_add_help_label_grams}
                                         <span className="ml-1">
-                                            Unit <strong>g</strong>, Portion <strong>45</strong>
+                                            {t.food_add_help_label_unit_portion(<strong>g</strong>, <strong>45</strong>)}
                                         </span>
                                     </li>
                                     <li>
-                                        Track by kilograms:
+                                        {t.food_add_help_label_kilograms}
                                         <span className="ml-1">
-                                            Unit <strong>kg</strong>, Portion <strong>0.045</strong>
+                                            {t.food_add_help_label_unit_portion(<strong>kg</strong>, <strong>0.045</strong>)}
                                         </span>
                                     </li>
                                     <li>
-                                        Track by item:
+                                        {t.food_add_help_label_item}
                                         <span className="ml-1">
-                                            Unit <strong>bars</strong>, Portion <strong>1</strong>
+                                            {t.food_add_help_label_unit_portion(
+                                                <strong>{t.food_add_help_label_bars}</strong>,
+                                                <strong>1</strong>
+                                            )}
                                         </span>
                                     </li>
                                 </ol>
                             </li>
 
-                            <li>Enter the nutrition values (Fat, Carbs, Fibre, Protein) as shown on the label.</li>
+                            <li>{t.food_add_help_label_values}</li>
 
-                            <li>Create the food.</li>
+                            <li>{t.food_add_help_create}</li>
                         </ol>
-                        <h4>From a built-in data source</h4>
+                        <h4>{t.food_add_help_source_title}</h4>
 
                         <ol className="list-decimal list-inside space-y-1">
-                            <li>
-                                Expand the <strong>Search data sources for food</strong> section below.
-                            </li>
-                            <li>Select the data source you want to search.</li>
-                            <li>Search for the food you want to add.</li>
-                            <li>Review the search results and select the food you want.</li>
-                            <li>
-                                Click <strong>Choose</strong> to copy the food's information.
-                            </li>
-                            <li>Make any final adjustments to the food details.</li>
-                            <li>Create the food.</li>
+                            <li>{t.food_add_help_source_expand(<strong>{t.food_add_search_sources}</strong>)}</li>
+                            <li>{t.food_add_help_source_pick}</li>
+                            <li>{t.food_add_help_source_search}</li>
+                            <li>{t.food_add_help_source_review}</li>
+                            <li>{t.food_add_help_source_choose(<strong>{t.food_source_choose}</strong>)}</li>
+                            <li>{t.food_add_help_source_adjust}</li>
+                            <li>{t.food_add_help_create}</li>
                         </ol>
                     </div>
                 </details>
@@ -180,8 +183,8 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                                 tmpFood.name = e.currentTarget.value;
                                 clearFieldError('#/name');
                             }}
-                            placeholder="Food Name"
-                            aria-label="Food Name"
+                            placeholder={t.food_name_label}
+                            aria-label={t.food_name_label}
                             aria-invalid={fieldErrors.has('#/name') || undefined}
                             aria-describedby={fieldErrors.has('#/name') ? `${nameId}-error` : undefined}
                         />
@@ -196,8 +199,8 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                                 tmpFood.unit = e.currentTarget.value;
                                 clearFieldError('#/unit');
                             }}
-                            placeholder="Portion Unit"
-                            aria-label="Portion Unit"
+                            placeholder={t.food_unit_label}
+                            aria-label={t.food_unit_label}
                             aria-invalid={fieldErrors.has('#/unit') || undefined}
                             aria-describedby={fieldErrors.has('#/unit') ? `${unitId}-error` : undefined}
                         />
@@ -209,7 +212,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                     className="w-full"
                     innerClassName="w-full"
                     min={0}
-                    label={'Portion'}
+                    label={t.common_portion}
                     value={tmpFood.portion}
                     invalid={fieldErrors.has('#/portion')}
                     errorId={`${portionId}-error`}
@@ -226,7 +229,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                 <NumberInput
                     className="flex-1 flex-grow"
                     innerClassName="w-full min-w-12"
-                    label={'Fat'}
+                    label={t.common_fat}
                     min={0}
                     precision={4}
                     value={tmpFood.fat}
@@ -238,7 +241,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                 <NumberInput
                     className="flex-1 flex-grow"
                     innerClassName="w-full min-w-12"
-                    label={'Carb'}
+                    label={t.common_carb}
                     min={0}
                     precision={4}
                     value={tmpFood.carb}
@@ -250,7 +253,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                 <NumberInput
                     className="flex-1 flex-grow"
                     innerClassName="w-full min-w-12"
-                    label={'Fibre'}
+                    label={t.common_fibre}
                     min={0}
                     precision={4}
                     value={tmpFood.fibre}
@@ -262,7 +265,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                 <NumberInput
                     className="flex-1 flex-grow"
                     innerClassName="w-full min-w-12"
-                    label={'Protein'}
+                    label={t.common_protein}
                     min={0}
                     precision={4}
                     value={tmpFood.protein}
@@ -276,13 +279,13 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
             <ErrorDiv errorMsg={errorMsg} />
 
             <details className="w-full">
-                <summary className="cursor-pointer">Search data sources for food</summary>
+                <summary className="cursor-pointer">{t.food_add_search_sources}</summary>
 
                 <div class="w-full pt-2">
                     {dataSources !== null && dataSources.length > 0 ? (
                         <FoodSearchPanel dataSources={dataSources} doRefresh={doRefresh} onChooseFood={onChooseFood} />
                     ) : (
-                        'The server does not have any 3rd party data sources to search food.'
+                        t.food_add_no_sources
                     )}
                 </div>
             </details>

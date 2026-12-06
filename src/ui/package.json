@@ -3,7 +3,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite --host 0.0.0.0",
-        "build": "vite build",
+        "build": "KAROPON_LANG=en vite build && KAROPON_LANG=ja vite build",
         "preview": "vite preview",
         "lint": "eslint . --ext .ts,.tsx",
         "format": "npx prettier . --write"

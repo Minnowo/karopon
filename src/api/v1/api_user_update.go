@@ -8,6 +8,7 @@ import (
 	"karopon/src/constants"
 	"karopon/src/database"
 	"net/http"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -82,6 +83,10 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 			Pointer: "#/user/custom_css",
 			Detail:  fmt.Sprintf("Keep custom CSS under %d KB.", constants.MAX_CUSTOM_CSS_SIZE/constants.KB),
 		})
+	}
+
+	if newUser.User.Language != "" && !slices.Contains(constants.UI_LANGUAGES, newUser.User.Language) {
+		errs = append(errs, api.FieldProblem{Pointer: "#/user/language", Detail: "Pick a language from the list."})
 	}
 
 	// An empty new password means "keep the current one".

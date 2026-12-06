@@ -1,6 +1,7 @@
 import {GroupBy} from '../../api/types_stats';
 import {TimeRange, ChartData, GraphStyle} from './common';
 import {DAY_IN_MS} from '../../utils/time';
+import {LOCALE} from '../../i18n/locale';
 
 export type BaseGraphProps = {
     graphStyle?: GraphStyle;
@@ -61,28 +62,33 @@ export const FormatXLabel = (key: number, groupBy: GroupBy): string => {
             return '*';
         }
         case GroupBy.Second: {
-            return new Date(key).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false});
+            return new Date(key).toLocaleTimeString(LOCALE, {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+            });
         }
         default:
         case GroupBy.Minute: {
-            return new Date(key).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false});
+            return new Date(key).toLocaleTimeString(LOCALE, {hour: '2-digit', minute: '2-digit', hour12: false});
         }
         case GroupBy.Hour: {
-            return new Date(key).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false});
+            return new Date(key).toLocaleTimeString(LOCALE, {hour: '2-digit', minute: '2-digit', hour12: false});
         }
         case GroupBy.Day: {
-            return new Date(key).toLocaleDateString([], {month: 'short', day: '2-digit'});
+            return new Date(key).toLocaleDateString(LOCALE, {month: 'short', day: '2-digit'});
         }
         case GroupBy.Week: {
-            const start = new Date(key).toLocaleDateString([], {month: 'short', day: '2-digit'});
-            const stop = new Date(key + DAY_IN_MS * 7).toLocaleDateString([], {month: 'short', day: '2-digit'});
+            const start = new Date(key).toLocaleDateString(LOCALE, {month: 'short', day: '2-digit'});
+            const stop = new Date(key + DAY_IN_MS * 7).toLocaleDateString(LOCALE, {month: 'short', day: '2-digit'});
             return `${start} - ${stop}`;
         }
         case GroupBy.Month: {
-            return new Date(key).toLocaleDateString([], {year: 'numeric', month: 'short'});
+            return new Date(key).toLocaleDateString(LOCALE, {year: 'numeric', month: 'short'});
         }
         case GroupBy.Year: {
-            return new Date(key).toLocaleDateString([], {year: 'numeric'});
+            return new Date(key).toLocaleDateString(LOCALE, {year: 'numeric'});
         }
     }
 };

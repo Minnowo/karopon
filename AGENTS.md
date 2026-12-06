@@ -251,11 +251,12 @@ src/
   constants/            limits, keys, cookie names
   assets/               static files served by the server
   ui/                   Preact + TypeScript + Tailwind, built by Vite
-    serve.go            embeds ui/dist into the Go binary
+    serve.go            embeds ui/dist into the Go binary, one build per language
     src/api/            typed API client and response types
     src/pages/<page>/   one directory per page
     src/components/     shared components
     src/platform/       Android bridge (window.Android* interfaces)
+    src/i18n/           UI text per language; en.ts is the source
 android/
   golib/                cgo/JNI wrapper that runs the Go server in-process
   app/                  Kotlin app (WebView, alarms, TTS, settings)
@@ -280,7 +281,8 @@ check:    make check           every check below, read-only; must pass before a 
           make -k check        keep going after a failure to see everything
 setup:    make download-tools install-go install-js
 build ui: make generate        (required once before any Go build or test:
-                                src/ui/dist is embedded by //go:embed)
+                                src/ui/dist is embedded by //go:embed;
+                                builds every language into dist/<lang>/)
 build:    make build-site
 test:     make check-go-test   go test with CGO_ENABLED=0 and =1
           TEST_POSTGRES_DSN=... enables the Postgres tests (see .env)
@@ -298,7 +300,8 @@ android:  cd android && gradle :app:lintDebug :app:assembleDebug (in container)
 make dev-api    Go API on 127.0.0.1:9070, SQLite data in data/dev (created
                 with sample data on first run; rm -rf data/dev to reset)
 make dev-ui     Vite dev server with hot reload on http://127.0.0.1:5173,
-                proxies /api to dev-api
+                proxies /api to dev-api. KAROPON_LANG=ja make dev-ui shows
+                the Japanese build.
 ```
 
 Run both as background processes. Open http://127.0.0.1:5173 and log in as
@@ -349,6 +352,11 @@ UI (TypeScript / Preact):
 - Format with prettier (`.prettierrc`); lint rules live in `package.json`.
 - Android-only behaviour goes through `src/platform/android.ts`, and must
   degrade cleanly in a normal browser.
+- User-visible text, including `aria-label`, `title` and screen reader only
+  text, comes from `import {messages as t} from '@i18n'`, never a literal.
+  Add the key to `src/i18n/en.ts` and every other language file (`tsc`
+  fails on a missing key). Text with values is a function. Dates use
+  `LOCALE` from `src/i18n/locale.ts`.
 
 Accessibility is a high priority. New or changed UI must be usable by
 keyboard and screen reader: semantic elements, labels on every control,

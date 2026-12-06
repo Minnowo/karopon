@@ -9,6 +9,8 @@ import {ErrorDiv, ErrorDivMsg} from '../components/error_div';
 import {FieldError} from '../components/field_error';
 import {RefreshOnUnauthorized} from '../utils/error';
 import {ParseMiscSettings, SetMiscSetting} from '../utils/misc_settings';
+import {messages as t} from '@i18n';
+import {LanguageName, LANGUAGES} from '../i18n/languages';
 
 // The settings numbers the server checks (api_user_settings_validate.go), in page order.
 const SETTINGS_NUMBERS = [
@@ -37,6 +39,7 @@ export function SettingsPage(state: BaseState) {
     const newPasswordId = useId();
     const confirmPasswordId = useId();
     const themeId = useId();
+    const languageId = useId();
     const calorieMethodId = useId();
     const customCssId = useId();
     const lockTimersId = useId();
@@ -92,6 +95,8 @@ export function SettingsPage(state: BaseState) {
         });
     };
     const render = DoRender();
+    // Set once the settings are saved and the page is reloading for a new language.
+    const reloading = useRef<boolean>(false);
 
     useEffect(() => {
         userRef.current = {...state.user};
@@ -130,6 +135,9 @@ export function SettingsPage(state: BaseState) {
             }
         };
         const onBeforeUnload = (e: BeforeUnloadEvent) => {
+            if (reloading.current) {
+                return;
+            }
             e.preventDefault();
         };
         document.addEventListener('click', onClick, true);
@@ -204,6 +212,12 @@ export function SettingsPage(state: BaseState) {
         setSaving(true);
         ApiUpdateUser(uuser)
             .then((u: TblUser) => {
+                // Each language is its own build, so a new language needs the page from the server.
+                if (u.language !== state.user.language) {
+                    reloading.current = true;
+                    window.location.reload();
+                    return;
+                }
                 state.setUser(u);
                 setErrorMsg(null);
             })
@@ -375,6 +389,23 @@ export function SettingsPage(state: BaseState) {
                 />
                 <span>Fill Events From Last Instance</span>
             </label>
+
+            <div className="flex flex-col gap-1">
+                <label htmlFor={languageId}>{t.settings_language}</label>
+                <select
+                    id={languageId}
+                    className="w-full"
+                    value={userRef.current.language}
+                    onInput={(e) => update('language', e.currentTarget.value)}
+                >
+                    <option value="">{t.settings_language_auto}</option>
+                    {LANGUAGES.map((code) => (
+                        <option key={code} value={code} lang={code}>
+                            {LanguageName(code)}
+                        </option>
+                    ))}
+                </select>
+            </div>
 
             <div className="flex flex-col gap-1">
                 <label htmlFor={themeId}>Color Theme</label>

@@ -20,6 +20,8 @@ export type TblUser = {
     timespan_history_fetch_limit: number;
     custom_css: string;
     misc_settings: string;
+    // The UI language code, or empty to follow the browser. Changing it reloads the page.
+    language: string;
 };
 
 export type TblUpdateUser = {

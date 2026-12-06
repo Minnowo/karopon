@@ -4,6 +4,7 @@ import {ApiGetDataSourceFoods} from '../../api/api';
 import {GetErrorHandler} from '../../utils/error';
 import {ErrorDiv} from '../../components/error_div';
 import {Fragment} from 'preact/jsx-runtime';
+import {messages as t} from '@i18n';
 
 type FoodSearchPanelProps = {
     readonly doRefresh: () => void;
@@ -49,11 +50,11 @@ export const FoodSearchPanel = (state: FoodSearchPanelProps) => {
 
             <select
                 value={selectedDataSource ?? ''}
-                aria-label="Data source"
+                aria-label={t.food_source_label}
                 onChange={(e) => setSelectedDataSource(Number(e.currentTarget.value))}
             >
                 <option value="" disabled>
-                    Select a datasource
+                    {t.food_source_pick}
                 </option>
                 {state.dataSources.map((ds) => (
                     <option key={ds.id} value={ds.id}>
@@ -69,8 +70,8 @@ export const FoodSearchPanel = (state: FoodSearchPanelProps) => {
                     onInput={(e: Event) => setSearchText((e.target as HTMLInputElement).value)}
                     onKeyPress={handleKeyPress}
                     className="w-full"
-                    placeholder="Type food name..."
-                    aria-label="Search food name"
+                    placeholder={t.food_source_search_placeholder}
+                    aria-label={t.food_source_search_label}
                 />
 
                 <button
@@ -79,7 +80,7 @@ export const FoodSearchPanel = (state: FoodSearchPanelProps) => {
                     className="max-w-32 w-full"
                     disabled={!selectedDataSource || !searchText.trim() || loading}
                 >
-                    {loading ? 'Searching...' : 'Search'}
+                    {loading ? t.common_searching : t.common_search}
                 </button>
             </div>
 
@@ -88,24 +89,23 @@ export const FoodSearchPanel = (state: FoodSearchPanelProps) => {
                     <table className="w-full text-sm border-collapse table-borderless">
                         <thead>
                             <tr className="text-xs">
-                                <th className=" text-left py-1" title="Food Name">
-                                    {' '}
-                                    Name{' '}
+                                <th className=" text-left py-1" title={t.food_source_col_name_title}>
+                                    {t.food_source_col_name}
                                 </th>
-                                <th className=" text-right py-1 pr-2" title="Amount">
-                                    Amt
+                                <th className=" text-right py-1 pr-2" title={t.food_source_col_amount_title}>
+                                    {t.food_source_col_amount}
                                 </th>
-                                <th className=" text-right py-1 pr-2" title="Fat">
-                                    Fat
+                                <th className=" text-right py-1 pr-2" title={t.common_fat}>
+                                    {t.food_source_col_fat}
                                 </th>
-                                <th className=" text-right py-1 pr-2" title="Carbs">
-                                    Carb
+                                <th className=" text-right py-1 pr-2" title={t.common_carbs}>
+                                    {t.food_source_col_carb}
                                 </th>
-                                <th className=" text-right py-1 pr-2" title="Fibre">
-                                    Fib
+                                <th className=" text-right py-1 pr-2" title={t.common_fibre}>
+                                    {t.food_source_col_fibre}
                                 </th>
-                                <th className=" text-right py-1 pr-2" title="Protein">
-                                    Prot
+                                <th className=" text-right py-1 pr-2" title={t.common_protein}>
+                                    {t.food_source_col_protein}
                                 </th>
                             </tr>
                         </thead>
@@ -157,13 +157,13 @@ export const FoodSearchPanel = (state: FoodSearchPanelProps) => {
                                                 >
                                                     <div className="flex flex-row py-2 justify-between px-1">
                                                         <div className="flex flex-col">
-                                                            <span>ID {food.data_source_row_int_id}</span>
+                                                            <span>{t.food_source_row_id(food.data_source_row_int_id)}</span>
                                                         </div>
                                                         <button
                                                             className="btn-success max-w-32 w-full"
                                                             onClick={() => state.onChooseFood(food)}
                                                         >
-                                                            Choose
+                                                            {t.food_source_choose}
                                                         </button>
                                                     </div>
                                                 </td>
@@ -176,7 +176,7 @@ export const FoodSearchPanel = (state: FoodSearchPanelProps) => {
                     </table>
                 </div>
             ) : (
-                <small>No results found.</small>
+                <small>{t.food_source_no_results}</small>
             )}
         </div>
     );

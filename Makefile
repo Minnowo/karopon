@@ -93,9 +93,13 @@ check: check-ascii check-go-lint check-go-test
 	@echo "==> all checks passed"
 
 .PHONY: check-ascii
+# Translation files are the one exception (AGENTS.md rule 1).
+ASCII_EXEMPT := ^src/ui/src/i18n/ja\.ts$$
+
 check-ascii:
 	@echo "==> ascii"
 	@files=$$(git ls-files -z --cached --others --exclude-standard \
+		| grep -zvE '$(ASCII_EXEMPT)' \
 		| xargs -0 grep -IlsP '[^\x00-\x7F]'); \
 	if [ -n "$$files" ]; then \
 		echo "$$files" | xargs grep -nP '[^\x00-\x7F]'; \
@@ -143,6 +147,7 @@ dev-api: generate dev-db
 .PHONY: dev-ui
 dev-ui: $(UI)/node_modules
 	$(DOCKER_RUN) --init --network host --name karopon-dev-ui -w /work/src/ui \
+		-e KAROPON_LANG \
 		$(NODE_IMAGE) npm exec -- vite --host 0.0.0.0 --port 5173 --strictPort
 
 .PHONY: docker-pg

@@ -190,3 +190,17 @@ func TestUserUpdateSkipsHiddenDiabetesFields(t *testing.T) {
 	rr := updateUserAs(t, &userMockDB{}, body)
 	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
 }
+
+func TestUserUpdateChecksLanguage(t *testing.T) {
+
+	for _, lang := range []string{"", "en", "ja"} {
+		rr := updateUserAs(t, &userMockDB{}, settingsBody(t, map[string]any{"language": lang}))
+		require.Equal(t, http.StatusOK, rr.Code, "language=%q: %s", lang, rr.Body.String())
+	}
+
+	for _, lang := range []string{"fr", "EN", "en-US", "../en"} {
+		rr := updateUserAs(t, &userMockDB{}, settingsBody(t, map[string]any{"language": lang}))
+		require.Equal(t, http.StatusUnprocessableEntity, rr.Code, "language=%q", lang)
+		assert.Equal(t, []string{"#/user/language"}, problemPointers(t, rr), "language=%q", lang)
+	}
+}

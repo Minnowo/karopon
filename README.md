@@ -93,5 +93,5 @@ This section explains how to set up Karopon for local development.
    make dev-ui
    ```
 
-**NOTE**: Before you can run the backend, you MUST build the UI at least once, or ensure that `./src/ui/dist/static/main.js` and `./src/ui/dist/static/main.css` both exist.
+**NOTE**: Before you can run the backend, you MUST build the UI at least once, or ensure that `./src/ui/dist/<lang>/static/main.js` and `main.css` exist for `en` (and each other language in `constants.UI_LANGUAGES`).
 

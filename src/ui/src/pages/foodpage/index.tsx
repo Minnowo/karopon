@@ -11,6 +11,7 @@ import {TblUserFoodFactory} from '../../api/factories';
 import {LoadMore, useListPaging} from '../../components/load_more';
 import {FoodBuilderPanel} from './food_builder_panel';
 import {GetErrorHandler, RefreshOnUnauthorized} from '../../utils/error';
+import {messages as t} from '@i18n';
 
 export const FoodPage = (state: BaseState) => {
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
@@ -33,7 +34,7 @@ export const FoodPage = (state: BaseState) => {
     };
 
     const deleteFood = (food: TblUserFood) => {
-        if (confirm('Delete this food?')) {
+        if (confirm(t.food_delete_confirm)) {
             ApiDeleteUserFood(food)
                 .then(() => {
                     const foods = state.foods.filter((x) => x.id !== food.id);
@@ -83,14 +84,14 @@ export const FoodPage = (state: BaseState) => {
                         setBaseFood(TblUserFoodFactory.empty());
                     }}
                 >
-                    New Food
+                    {t.food_new}
                 </button>
                 <button
                     onClick={() => {
                         setShowBuildFoodPanel(true);
                     }}
                 >
-                    Build Food
+                    {t.food_build}
                 </button>
             </div>
 
@@ -115,14 +116,20 @@ export const FoodPage = (state: BaseState) => {
                 />
             )}
             <div className="flex justify-evenly mb-4">
-                <input onInput={searchChange} className="w-full" type="text" placeholder="search" aria-label="Search foods" />
+                <input
+                    onInput={searchChange}
+                    className="w-full"
+                    type="text"
+                    placeholder={t.food_search_placeholder}
+                    aria-label={t.food_search_label}
+                />
             </div>
 
             <div className="flex flex-col items-center justify-center gap-4">
                 {state.foods.length === 0 ? (
                     <div className="text-center py-32">
-                        <h3>The list is empty.</h3>
-                        <small>Try giving it some food!</small>
+                        <h3>{t.food_empty_title}</h3>
+                        <small>{t.food_empty_hint}</small>
                     </div>
                 ) : (
                     <div ref={paging.listRef} className="contents">
@@ -145,7 +152,7 @@ export const FoodPage = (state: BaseState) => {
                 )}
             </div>
 
-            <LoadMore paging={paging} itemsName="foods" order="alphabetical" />
+            <LoadMore paging={paging} itemsName={t.food_items} order="alphabetical" />
         </>
     );
 };

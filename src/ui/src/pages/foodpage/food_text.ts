@@ -1,6 +1,7 @@
 // Plain-text form of a saved food, for "Copy as Text".
 import {TblUser, TblUserFood} from '../../api/types';
 import {CalculateCalories, Str2CalorieFormula} from '../../utils/calories';
+import {messages as t} from '@i18n';
 
 // Up to 3 decimals like the food panel, without trailing zeros.
 const num = (x: number): string => String(Number(x.toFixed(3)));
@@ -14,7 +15,15 @@ export const FoodText = (user: TblUser, food: TblUserFood, portion: number): str
     const kcal = CalculateCalories(protein, carb - fibre, fibre, fat, Str2CalorieFormula(user.caloric_calc_method));
     return [
         `${food.name} (${food.unit})`,
-        `Per ${num(portion)} ${food.unit}: fat ${num(fat)}g, carb ${num(carb)}g, fibre ${num(fibre)}g, ` +
-            `protein ${num(protein)}g, net carb ${num(carb - fibre)}g, ${kcal.toFixed(1)} kcal`,
+        t.food_text_per_portion({
+            portion: num(portion),
+            unit: food.unit,
+            fat: num(fat),
+            carb: num(carb),
+            fibre: num(fibre),
+            protein: num(protein),
+            netCarb: num(carb - fibre),
+            kcal: kcal.toFixed(1),
+        }),
     ].join('\n');
 };

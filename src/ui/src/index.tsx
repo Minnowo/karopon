@@ -11,7 +11,7 @@ import {Navigation, PageTitle} from './components/navigation';
 import {LoginDialog, LoginPage} from './pages/login_page.jsx';
 import {StatsPage} from './pages/statspage';
 
-import {useCallback, useEffect, useLayoutEffect, useState} from 'preact/hooks';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'preact/hooks';
 import {UnlockAudioContext} from './utils/sound';
 import {
     TblUser,
@@ -30,6 +30,7 @@ import {
     WorkoutLogWithSteps,
 } from './api/types';
 import {
+    ApiError,
     ApiGetUserFoods,
     ApiGetUserEvents,
     ApiGetUserEventFoodLog,
@@ -71,6 +72,7 @@ import {ReminderPromptPanel} from './pages/activitypage/reminder_prompt_panel';
 import {useSyncNativeAlarms} from './pages/activitypage/native_alarm_bridge';
 import {SyncAndroidTheme, WatchAndroidRefresh} from './platform/android';
 import {ErrorBoundary} from './components/error_boundary';
+import {lang} from '@i18n';
 
 export const App = () => {
     // This cookie is set when there is a valid auth token cookie.
@@ -98,6 +100,9 @@ export const App = () => {
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
     const [refresh, setRefresh] = useState<number>(0);
     const doRefresh = useCallback(() => setRefresh((x) => x + 1), []);
+    // Whether the first session check found a user. The server serves the page in the user's
+    // language only when it knows the user, so a page loaded before logging in may need a reload.
+    const loggedInAtLoad = useRef<boolean | null>(null);
 
     useSyncNativeAlarms(reminders);
 
@@ -166,6 +171,11 @@ export const App = () => {
     useLayoutEffect(() => {
         ApiWhoAmI()
             .then((me) => {
+                if (loggedInAtLoad.current === false && me.language !== '' && me.language !== lang) {
+                    window.location.reload();
+                    return;
+                }
+                loggedInAtLoad.current = true;
                 setUser(me);
 
                 const requests = [
@@ -202,7 +212,12 @@ export const App = () => {
                     }
                 });
             })
-            .catch(setErrorMsg)
+            .catch((e: unknown) => {
+                if (loggedInAtLoad.current === null && e instanceof ApiError && e.isUnauthorizedError()) {
+                    loggedInAtLoad.current = false;
+                }
+                setErrorMsg(e instanceof Error ? e : String(e));
+            })
             .finally(() => setSessionChecked(true));
     }, [refresh]);
 

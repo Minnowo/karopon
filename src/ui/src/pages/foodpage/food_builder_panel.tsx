@@ -8,6 +8,7 @@ import {ApiError} from '../../api/api';
 import {DoRender} from '../../hooks/doRender';
 import {TblUserFoodLogFactory} from '../../api/factories';
 import {AddFoodlogPanelRow} from '../../components/add_foodlog_row';
+import {messages as t} from '@i18n';
 
 type FoodBuilderPanelProps = {
     user: TblUser;
@@ -130,19 +131,19 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
     const summary = (
         <dl className="editor-summary">
             <div>
-                <dt>Fat</dt>
+                <dt>{t.common_fat}</dt>
                 <dd>{totals.fat.toFixed(1)}</dd>
             </div>
             <div>
-                <dt>Carbs</dt>
+                <dt>{t.common_carbs}</dt>
                 <dd>{totals.carb.toFixed(1)}</dd>
             </div>
             <div>
-                <dt>Fibre</dt>
+                <dt>{t.common_fibre}</dt>
                 <dd>{totals.fibre.toFixed(1)}</dd>
             </div>
             <div>
-                <dt>Protein</dt>
+                <dt>{t.common_protein}</dt>
                 <dd>{totals.protein.toFixed(1)}</dd>
             </div>
         </dl>
@@ -150,8 +151,8 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
 
     return (
         <EditorDialog
-            title="Food Builder"
-            saveLabel="Build"
+            title={t.food_builder_title}
+            saveLabel={t.food_builder_build}
             saving={saving}
             onSave={onCreateClick}
             onClose={p.onCancel}
@@ -159,54 +160,45 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
         >
             <div>
                 <details className="w-full">
-                    <summary className="cursor-pointer">How to build a food</summary>
+                    <summary className="cursor-pointer">{t.food_builder_help}</summary>
 
                     <div className="flex flex-col gap-2 pt-2">
-                        <p>Combine existing foods to create a new food. Best for home cooking and recipes.</p>
+                        <p>{t.food_builder_help_intro}</p>
 
-                        <h4>Example: home cooking</h4>
+                        <h4>{t.food_builder_help_cooking_title}</h4>
 
                         <ol className="list-decimal list-inside space-y-1">
-                            <li>Add each ingredient as its own food.</li>
-                            <li>Enter the amount of each ingredient in the table below.</li>
-                            <li>Cook the food.</li>
-                            <li>
-                                Weigh the final result
-                                <strong> (important!)</strong> - this should be the total cooked weight of everything.
-                            </li>
-                            <li>Give the food a name, then enter the final weight and unit of measure.</li>
-                            <li>Build the food.</li>
+                            <li>{t.food_builder_help_cooking_add}</li>
+                            <li>{t.food_builder_help_cooking_amounts}</li>
+                            <li>{t.food_builder_help_cooking_cook}</li>
+                            <li>{t.food_builder_help_cooking_weigh(<strong>{t.food_builder_help_cooking_important}</strong>)}</li>
+                            <li>{t.food_builder_help_cooking_name}</li>
+                            <li>{t.food_builder_help_cooking_build}</li>
                         </ol>
 
-                        <h4>Example: baking 3-ingredient cookies</h4>
+                        <h4>{t.food_builder_help_cookies_title}</h4>
 
                         <ol className="list-decimal list-inside space-y-1">
                             <li>
-                                Add these ingredients as separate foods:
+                                {t.food_builder_help_cookies_add}
                                 <ul className="list-disc list-inside ml-4">
-                                    <li>Peanut butter</li>
-                                    <li>Sugar</li>
-                                    <li>Eggs</li>
+                                    <li>{t.food_builder_help_cookies_peanut_butter}</li>
+                                    <li>{t.food_builder_help_cookies_sugar}</li>
+                                    <li>{t.food_builder_help_cookies_eggs}</li>
                                 </ul>
                             </li>
-                            <li>
-                                Enter the portions for each ingredient in the table (e.g., 1 cup peanut butter, 1/2 cup sugar, 1
-                                egg).
-                            </li>
-                            <li>Mix and bake your cookies.</li>
-                            <li>Weigh the total batch after baking.</li>
-                            <li>
-                                Name your food (e.g., "Peanut Butter Cookies") and enter the final weight and unit (e.g., 12
-                                cookies / 300g).
-                            </li>
-                            <li>Build the food to save it.</li>
+                            <li>{t.food_builder_help_cookies_portions}</li>
+                            <li>{t.food_builder_help_cookies_bake}</li>
+                            <li>{t.food_builder_help_cookies_weigh}</li>
+                            <li>{t.food_builder_help_cookies_name}</li>
+                            <li>{t.food_builder_help_cookies_build}</li>
                         </ol>
                     </div>
                 </details>
             </div>
 
-            <h3>Ingredients</h3>
-            <ul aria-label="Ingredients" className="flex flex-col gap-2">
+            <h3>{t.food_builder_ingredients}</h3>
+            <ul aria-label={t.food_builder_ingredients} className="flex flex-col gap-2">
                 {foods.map((f: TblUserFoodLogWithKey, index: number) => (
                     <AddFoodlogPanelRow
                         key={f.key}
@@ -231,11 +223,11 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
                     render();
                 }}
             >
-                Add Row
+                {t.food_builder_add_row}
             </button>
 
             <div className="flex flex-col gap-2">
-                <h3>The new food</h3>
+                <h3>{t.food_builder_new_food}</h3>
                 <div className="flex flex-row flex-wrap gap-2">
                     <div className="flex flex-auto flex-col gap-1">
                         <input
@@ -246,8 +238,8 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
                                 food.current.name = e.currentTarget.value;
                                 clearFieldError('#/name');
                             }}
-                            placeholder="Food Name"
-                            aria-label="Food Name"
+                            placeholder={t.food_name_label}
+                            aria-label={t.food_name_label}
                             aria-invalid={fieldErrors.has('#/name') || undefined}
                             aria-describedby={fieldErrors.has('#/name') ? `${baseId}-name-error` : undefined}
                         />
@@ -262,8 +254,8 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
                                 food.current.unit = e.currentTarget.value;
                                 clearFieldError('#/unit');
                             }}
-                            placeholder="Portion Unit"
-                            aria-label="Portion Unit"
+                            placeholder={t.food_unit_label}
+                            aria-label={t.food_unit_label}
                             aria-invalid={fieldErrors.has('#/unit') || undefined}
                             aria-describedby={fieldErrors.has('#/unit') ? `${baseId}-unit-error` : undefined}
                         />
@@ -275,7 +267,7 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
                     className={'w-full'}
                     innerClassName={'w-full'}
                     min={0}
-                    label={'Portion'}
+                    label={t.common_portion}
                     value={food.current.portion}
                     invalid={fieldErrors.has('#/portion')}
                     errorId={`${baseId}-portion-error`}

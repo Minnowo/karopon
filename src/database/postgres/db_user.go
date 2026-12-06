@@ -52,7 +52,8 @@ func (db *PGDatabase) AddUser(ctx context.Context, user *database.TblUser) (int,
 				FILL_EVENTLOG_FROM_LAST,
 				TIMESPAN_HISTORY_FETCH_LIMIT,
 				CUSTOM_CSS,
-				MISC_SETTINGS
+				MISC_SETTINGS,
+				LANGUAGE
 			) VALUES (
 				:name, :password,
 				:theme, :show_diabetes, :caloric_calc_method,
@@ -65,7 +66,8 @@ func (db *PGDatabase) AddUser(ctx context.Context, user *database.TblUser) (int,
 				:fill_eventlog_from_last,
 				:timespan_history_fetch_limit,
 				:custom_css,
-				:misc_settings
+				:misc_settings,
+				:language
 			)
     	    RETURNING ID;
     	`
@@ -103,7 +105,8 @@ func (db *PGDatabase) UpdateUser(ctx context.Context, user *database.TblUser) er
 	FILL_EVENTLOG_FROM_LAST=:fill_eventlog_from_last,
 	TIMESPAN_HISTORY_FETCH_LIMIT=:timespan_history_fetch_limit,
 	CUSTOM_CSS=:custom_css,
-	MISC_SETTINGS=:misc_settings
+	MISC_SETTINGS=:misc_settings,
+	LANGUAGE=:language
 	WHERE ID=:id
 	`
 
