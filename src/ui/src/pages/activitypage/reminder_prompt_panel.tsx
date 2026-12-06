@@ -9,6 +9,7 @@ import {FormatDuration} from '../../utils/time';
 import {TagToString} from '../../utils/tags';
 import {PlayReminderSound} from '../../utils/sound';
 import {TagChip} from '../../components/tag_chip';
+import {messages as t} from '@i18n';
 
 const SNOOZE_MINUTES = 5;
 
@@ -60,7 +61,7 @@ const computeActivityTime = (
         if (ts.timespan.start_time < since) {
             continue;
         }
-        if (!ts.tags.some((t) => TagToString(t) === tagStr)) {
+        if (!ts.tags.some((tag) => TagToString(tag) === tagStr)) {
             continue;
         }
 
@@ -132,7 +133,7 @@ const ReminderPromptCard = ({state, dueReminder, session}: ReminderPromptCardPro
 
     const stopActivity = (activityWithTag: ActivityWithTag) => {
         const timespanID = activeTimers[activityWithTag.activity.id];
-        const running = state.timespans.find((t) => t.timespan.id === timespanID);
+        const running = state.timespans.find((ts) => ts.timespan.id === timespanID);
 
         if (!running) {
             return;
@@ -144,7 +145,7 @@ const ReminderPromptCard = ({state, dueReminder, session}: ReminderPromptCardPro
         ApiUpdateUserTimespan(updatedTimespan)
             .then(() => {
                 state.setTimespans((old) =>
-                    old.map((t) => (t.timespan.id === timespanID ? {...t, timespan: updatedTimespan} : t))
+                    old.map((ts) => (ts.timespan.id === timespanID ? {...ts, timespan: updatedTimespan} : ts))
                 );
 
                 const rest = {...activeTimers};
@@ -166,7 +167,7 @@ const ReminderPromptCard = ({state, dueReminder, session}: ReminderPromptCardPro
         const now = Date.now();
 
         const ops = timespanIDs.map((timespanID) => {
-            const running = state.timespans.find((t) => t.timespan.id === timespanID);
+            const running = state.timespans.find((ts) => ts.timespan.id === timespanID);
 
             if (!running) {
                 return Promise.resolve();
@@ -177,7 +178,7 @@ const ReminderPromptCard = ({state, dueReminder, session}: ReminderPromptCardPro
 
             return ApiUpdateUserTimespan(updatedTimespan).then(() => {
                 state.setTimespans((old) =>
-                    old.map((t) => (t.timespan.id === timespanID ? {...t, timespan: updatedTimespan} : t))
+                    old.map((ts) => (ts.timespan.id === timespanID ? {...ts, timespan: updatedTimespan} : ts))
                 );
             });
         });
@@ -230,18 +231,21 @@ const ReminderPromptCard = ({state, dueReminder, session}: ReminderPromptCardPro
                             <div key={activityWithTag.activity.id} className="flex items-center justify-between gap-2">
                                 <div className="min-w-0">
                                     <p className="word-break-word">
-                                        {activityWithTag.activity.name} - {activityWithTag.activity.duration} min
-                                        {activityWithTag.activity.note ? ` - ${activityWithTag.activity.note}` : ''}
+                                        {t.reminder_activity_summary(
+                                            activityWithTag.activity.name,
+                                            activityWithTag.activity.duration,
+                                            activityWithTag.activity.note
+                                        )}
                                     </p>
                                     <TagChip tag={activityWithTag.tag} color={tagColorMap.get(activityWithTag.tag.namespace)} />
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <ActivityTotalDuration completedMs={completedMs} runningStartTime={runningStartTime} />
                                     {isRunning ? (
-                                        <button onClick={() => stopActivity(activityWithTag)}>Stop</button>
+                                        <button onClick={() => stopActivity(activityWithTag)}>{t.reminder_stop_activity}</button>
                                     ) : (
                                         <button className="btn-success" onClick={() => startActivity(activityWithTag)}>
-                                            Start
+                                            {t.reminder_start_activity}
                                         </button>
                                     )}
                                 </div>
@@ -253,11 +257,11 @@ const ReminderPromptCard = ({state, dueReminder, session}: ReminderPromptCardPro
 
             <div className="flex justify-between flex-wrap">
                 <div className="flex justify-end gap-2 flex-wrap">
-                    <button onClick={dismiss}>Skip</button>
-                    <button onClick={snooze}>Snooze {SNOOZE_MINUTES}m</button>
+                    <button onClick={dismiss}>{t.reminder_skip}</button>
+                    <button onClick={snooze}>{t.reminder_snooze(SNOOZE_MINUTES)}</button>
                 </div>
                 <button className="btn-success" onClick={dismiss}>
-                    Done
+                    {t.common_done}
                 </button>
             </div>
         </div>

@@ -1,8 +1,10 @@
+import {messages as t} from '@i18n';
+
 export const SOUND_OPTIONS: Array<{value: string; label: string}> = [
-    {value: 'none', label: 'None'},
-    {value: 'chime', label: 'Chime'},
-    {value: 'beep', label: 'Beep'},
-    {value: 'ding', label: 'Ding'},
+    {value: 'none', label: t.comp_sound_none},
+    {value: 'chime', label: t.comp_sound_chime},
+    {value: 'beep', label: t.comp_sound_beep},
+    {value: 'ding', label: t.comp_sound_ding},
 ];
 
 let sharedCtx: AudioContext | null = null;

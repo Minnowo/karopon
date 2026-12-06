@@ -1,6 +1,8 @@
 // Plain-text form of a dashboard chart, for "Copy as Text": read from the card's data table (the
 // one screen readers get for drawn charts) or the pie chart's legend list.
 
+import {messages as t} from '@i18n';
+
 const tableText = (table: HTMLTableElement): string => {
     const rows: string[][] = [];
     for (const tr of Array.from(table.rows)) {
@@ -36,15 +38,15 @@ export const ChartText = (title: string, card: HTMLElement): string => {
     const parts = [title];
     const tables = card.querySelectorAll('table');
     if (tables.length > 0) {
-        for (const t of Array.from(tables)) {
-            parts.push(tableText(t));
+        for (const table of Array.from(tables)) {
+            parts.push(tableText(table));
         }
         return parts.join('\n\n');
     }
     // Not the card's own actions menu, which may still be open while this runs.
     const items = Array.from(card.querySelectorAll('li')).filter((li) => li.closest('[role=menu]') === null);
     if (items.length === 0) {
-        parts.push('(no data)');
+        parts.push(t.chart_no_data);
         return parts.join('\n');
     }
     for (const li of items) {

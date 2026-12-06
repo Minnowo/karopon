@@ -1,6 +1,7 @@
 // Plain-text form of a body log, for "Copy as Text".
 import {TblUserBodyMetric, UserBodyLog} from '../../api/types';
 import {FormatFullTimestamp} from '../../utils/date_utils';
+import {messages as t} from '@i18n';
 
 // BodyLogText lists the log's metrics by name, like the panel; metrics no longer defined are left out.
 export const BodyLogText = (log: UserBodyLog, bodyMetrics: TblUserBodyMetric[]): string => {
@@ -13,5 +14,5 @@ export const BodyLogText = (log: UserBodyLog, bodyMetrics: TblUserBodyMetric[]):
         }
     }
     rows.sort((a, b) => a.name.localeCompare(b.name));
-    return [`Body log ${FormatFullTimestamp(log.bodylog.user_time)}`, ...rows.map((r) => r.text)].join('\n');
+    return [t.bodylog_text_title(FormatFullTimestamp(log.bodylog.user_time)), ...rows.map((r) => r.text)].join('\n');
 };

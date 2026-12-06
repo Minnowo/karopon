@@ -6,6 +6,7 @@ import {DoRender} from '../../hooks/doRender';
 import {TblUserBodyMetric, UserBodyLog} from '../../api/types';
 import {NumberInput} from '../../components/number_input';
 import {JSX} from 'preact';
+import {messages as t} from '@i18n';
 
 type AddBodyPanelProps = {
     bodylog: UserBodyLog;
@@ -94,9 +95,7 @@ export function AddBodyPanel({
             <div className="flex flex-col gap-2 justify-between">
                 <div className="flex flex-col gap-2">
                     {sortedMetrics.length === 0 ? (
-                        <small>
-                            No body metrics defined yet. Add some from the <a href="#body-metrics">Body Metrics</a> page.
-                        </small>
+                        <small>{t.bodylog_no_metrics_help(<a href="#body-metrics">{t.nav_body_metrics}</a>)}</small>
                     ) : (
                         sortedMetrics.map((metric) => (
                             <NumberInput

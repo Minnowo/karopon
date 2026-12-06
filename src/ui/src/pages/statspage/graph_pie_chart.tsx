@@ -1,6 +1,6 @@
 import {useMemo, useState} from 'preact/hooks';
-import {NoInformationMessage} from './common';
-import {BaseGraphProps, FormatWithUnit} from './graph';
+import {messages as t} from '@i18n';
+import {BaseGraphProps, FormatWithUnit, SeriesName} from './graph';
 import {GraphStyleSelect} from './graph_style_select';
 
 type Point2D = {
@@ -44,12 +44,12 @@ export const PieChart = ({
 
     const slices = useMemo(
         () =>
-            data.labels.map((label, i) => {
+            data.labels.map((_, i) => {
                 let value = 0;
                 for (const row of data.rows) {
                     value += row.y[i] ?? 0;
                 }
-                return {label, value, color: data.colors[i], unit: data.units?.[i] ?? ''};
+                return {label: SeriesName(data, i), value, color: data.colors[i], unit: data.units?.[i] ?? ''};
             }),
         [data]
     );
@@ -75,7 +75,7 @@ export const PieChart = ({
                     <select
                         className={`px-3 py-1`}
                         value={curTimeRange}
-                        aria-label="Time range"
+                        aria-label={t.chart_time_range}
                         onInput={(e) => onTimeRangeChange(Number((e.target as HTMLSelectElement).value))}
                     >
                         {timeRanges &&
@@ -90,7 +90,7 @@ export const PieChart = ({
             </div>
 
             {total === 0 ? (
-                <div className="p-4 text-center text-c-primary">{NoInformationMessage}</div>
+                <div className="p-4 text-center text-c-primary">{t.chart_no_information}</div>
             ) : (
                 <>
                     <div className="surface-2 p-0 flex flex-col items-center">
@@ -108,7 +108,14 @@ export const PieChart = ({
                                         strokeWidth="2"
                                         onMouseEnter={() =>
                                             setHoverText(
-                                                `${slice.label} - ${FormatWithUnit(formatValue?.(slice.value) ?? slice.value.toFixed(2), slice.unit)} (${((slice.value / total) * 100).toFixed(1)}%)`
+                                                t.chart_pie_hover(
+                                                    slice.label,
+                                                    FormatWithUnit(
+                                                        formatValue?.(slice.value) ?? slice.value.toFixed(2),
+                                                        slice.unit
+                                                    ),
+                                                    ((slice.value / total) * 100).toFixed(1)
+                                                )
                                             )
                                         }
                                         onMouseLeave={() => setHoverText(null)}
@@ -123,9 +130,11 @@ export const PieChart = ({
                             <li key={i} className="flex items-center gap-1">
                                 <div style={{backgroundColor: slice.color}} className="min-w-4 w-4 min-h-4 h-4 rounded-full" />
                                 <span className="text-sm word-break-word">
-                                    {slice.label} {((slice.value / total) * 100).toFixed(1)}
-                                    {'% '}{' '}
-                                    {FormatWithUnit(formatValue?.(slice.value) ?? slice.value.toFixed(precision), slice.unit)}
+                                    {t.chart_pie_legend(
+                                        slice.label,
+                                        ((slice.value / total) * 100).toFixed(1),
+                                        FormatWithUnit(formatValue?.(slice.value) ?? slice.value.toFixed(precision), slice.unit)
+                                    )}
                                 </span>
                             </li>
                         ))}

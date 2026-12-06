@@ -1,10 +1,11 @@
-import {NoInformationMessage} from './common';
-import {FormatXLabel, BaseGraphProps, CommonUnit} from './graph';
+import {GROUP_BY_LABELS} from './common';
+import {messages as t} from '@i18n';
+import {FormatXLabel, BaseGraphProps, CommonUnit, SeriesName} from './graph';
 import {GroupBy} from '../../api/types_stats';
 import {GraphStyleSelect} from './graph_style_select';
 
 const SUM_ROW_KEY = '${SUM}';
-const SUM_ROW_LABEL = 'Sum';
+const SUM_ROW_LABEL = t.chart_sum;
 
 export function TableGraph2({
     data,
@@ -45,7 +46,7 @@ export function TableGraph2({
                     <select
                         className={`px-3 py-1`}
                         value={curTimeRange}
-                        aria-label="Time range"
+                        aria-label={t.chart_time_range}
                         onInput={(e) => onTimeRangeChange(Number((e.target as HTMLSelectElement).value))}
                     >
                         {timeRanges &&
@@ -60,12 +61,12 @@ export function TableGraph2({
                     <select
                         className={`px-3 py-1`}
                         value={groupBy}
-                        aria-label="Group by"
+                        aria-label={t.chart_group_by}
                         onInput={(e) => onGroupByChange((e.target as HTMLSelectElement).value as GroupBy)}
                     >
                         {Object.values(GroupBy).map((value) => (
                             <option key={value} value={value}>
-                                {value}
+                                {GROUP_BY_LABELS[value]}
                             </option>
                         ))}
                     </select>
@@ -74,7 +75,7 @@ export function TableGraph2({
             </div>
 
             {data.rows.length === 0 ? (
-                <div className="p-4 text-center text-c-primary">{NoInformationMessage}</div>
+                <div className="p-4 text-center text-c-primary">{t.chart_no_information}</div>
             ) : (
                 <>
                     <div className="overflow-x-auto surface-2 p-0">
@@ -82,7 +83,7 @@ export function TableGraph2({
                             <thead>
                                 <tr>
                                     <th className="sticky left-0 bg-c-surface-container-1 px-3 py-1 text-left border-b border-c-outline-variant">
-                                        <span className="sr-only">Series</span>
+                                        <span className="sr-only">{t.chart_series_header}</span>
                                     </th>
                                     {data.rows.map((row) => (
                                         <th
@@ -116,7 +117,7 @@ export function TableGraph2({
                                             className="sticky left-0 bg-c-surface-container-1 px-3 py-1 text-left min-w-32 word-break-word"
                                             style={{color: data.colors[key]}}
                                         >
-                                            {withUnit(data.labels[key], data.units?.[key] ?? '')}
+                                            {withUnit(SeriesName(data, key), data.units?.[key] ?? '')}
                                         </th>
                                         {data.rows.map((row) => (
                                             <td key={row.x} className="px-3 py-1 text-right whitespace-nowrap">
@@ -165,7 +166,7 @@ export function TableGraph2({
                                         className="min-w-4 w-4 min-h-4 h-4 rounded-sm"
                                         style={{backgroundColor: data.colors[i]}}
                                     />
-                                    <span className="word-break-word">{k}</span>
+                                    <span className="word-break-word">{SeriesName(data, i)}</span>
                                 </div>
                             );
                         })}

@@ -2,6 +2,7 @@
 
 import {ApiError} from '../api/api';
 import {NoServerMessage} from '../utils/error';
+import {messages as t} from '@i18n';
 
 export type ErrorDivMsg = Error[] | Error | string;
 
@@ -19,9 +20,9 @@ function userMessage(error: ErrorDivMsg): string {
         return error.userMessage() ?? NoServerMessage;
     }
     if (error instanceof Error) {
-        return error.message || 'Something went wrong.';
+        return error.message || t.common_something_went_wrong;
     }
-    return error || 'Something went wrong.';
+    return error || t.common_something_went_wrong;
 }
 
 // browserStack returns the stack trace of errors thrown in the browser, or null when there are none.
@@ -53,7 +54,7 @@ export function ErrorDiv({errorMsg, className}: ErrorDivProps) {
             {stack !== null && (
                 <details>
                     <summary className="cursor-pointer">
-                        <small>Technical details</small>
+                        <small>{t.comp_error_div_technical_details}</small>
                     </summary>
                     <pre className="text-xs mt-1 whitespace-pre-wrap">{stack}</pre>
                 </details>

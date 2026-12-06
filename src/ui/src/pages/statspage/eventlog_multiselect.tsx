@@ -1,10 +1,4 @@
-import {EventLogType, EventLogTypeKeys} from './common';
-
-const EVENTLOG_LABELS: Record<EventLogType, string> = {
-    blood_glucose: 'Blood Glucose',
-    recommended_insulin_amount: 'Recommended Insulin',
-    actual_insulin_taken: 'Actual Insulin Taken',
-};
+import {EVENTLOG_NAMES, EventLogType, EventLogTypeKeys} from './common';
 
 type EventLogMultiSelectProps = {
     selected: EventLogType[];
@@ -25,7 +19,7 @@ export function EventLogMultiSelect({selected, onChange}: EventLogMultiSelectPro
             {EventLogTypeKeys.map((m) => (
                 <label key={m} className="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" checked={selected.includes(m)} onChange={() => toggle(m)} />
-                    <span>{EVENTLOG_LABELS[m]}</span>
+                    <span>{EVENTLOG_NAMES[m]}</span>
                 </label>
             ))}
         </div>

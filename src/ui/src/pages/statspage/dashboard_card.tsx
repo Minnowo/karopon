@@ -30,6 +30,7 @@ import {DashboardCardEditor} from './dashboard_card_editor';
 import {FormatDuration} from '../../utils/time';
 import {CopyText} from '../../utils/clipboard';
 import {ChartText} from './chart_text';
+import {messages as t} from '@i18n';
 
 const EMPTY_CHART_DATA: ChartData = {labels: [], rows: [], colors: []};
 
@@ -570,12 +571,12 @@ export function DashboardCardComponent({
                 <h2 className="wsnw overflow-hidden text-ellipsis">{card.title}</h2>
                 {/* Kept while editing, so focus can return to it when the editor dialog closes. */}
                 <DropdownButton
-                    ariaLabel={`Actions for ${card.title}`}
+                    ariaLabel={t.common_actions_for(card.title)}
                     actions={[
-                        {label: 'Edit', onClick: onStartEdit},
-                        {label: 'Duplicate', onClick: onDuplicate},
+                        {label: t.common_edit, onClick: onStartEdit},
+                        {label: t.common_duplicate, onClick: onDuplicate},
                         {
-                            label: 'Copy as Text',
+                            label: t.common_copy_as_text,
                             // The chart is not shown while it is being edited.
                             disabled: editing,
                             onClick: () => {
@@ -584,20 +585,20 @@ export function DashboardCardComponent({
                                 }
                             },
                         },
-                        {label: 'Move Up', disabled: isFirst, onClick: handleMoveUP},
-                        {label: 'Move Down', disabled: isLast, onClick: handleMoveDown},
-                        {label: 'Delete', dangerous: true, onClick: onRemove},
+                        {label: t.stats_move_up, disabled: isFirst, onClick: handleMoveUP},
+                        {label: t.stats_move_down, disabled: isLast, onClick: handleMoveDown},
+                        {label: t.common_delete, dangerous: true, onClick: onRemove},
                     ]}
                 />
             </div>
 
             {/* While the editor dialog is open it shows the chart; this card waits behind it. */}
-            {editing ? <small>This chart is being edited.</small> : renderChart()}
+            {editing ? <small>{t.stats_card_being_edited}</small> : renderChart()}
 
             {editing && draft !== null && (
                 <EditorDialog
-                    title="Edit Chart"
-                    saveLabel="Save"
+                    title={t.stats_card_edit_title}
+                    saveLabel={t.common_save}
                     saving={saving}
                     onSave={() => onSave(draft)}
                     onClose={onCancelEdit}
@@ -614,7 +615,7 @@ export function DashboardCardComponent({
                         saveError={saveError}
                     />
 
-                    <h3>Preview</h3>
+                    <h3>{t.stats_card_preview}</h3>
                     <div className="relative">
                         <div
                             className={`transition-opacity ${previewStale ? 'opacity-40 pointer-events-none no-drag' : ''}`}
@@ -628,9 +629,9 @@ export function DashboardCardComponent({
                                 <button
                                     className="btn-secondary wsnw shadow-lg"
                                     onClick={() => setPreviewCard(draft)}
-                                    title="Redraw the chart using the current settings"
+                                    title={t.stats_card_refresh_hint}
                                 >
-                                    Refresh Chart
+                                    {t.stats_card_refresh}
                                 </button>
                             </div>
                         )}

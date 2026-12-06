@@ -5,6 +5,7 @@ import {ApiDeleteDashboard, ApiError, ApiNewDashboard, ApiUpdateDashboard} from 
 import {ErrorDivMsg} from '../../components/error_div';
 import {DashboardComponent} from './dashboard';
 import {AddEditDashboardPanel} from './add_edit_dashboard_panel';
+import {messages as t} from '@i18n';
 
 export function StatsPage(state: BaseState) {
     const [curDashboard, setCurDashboard] = useState<number>(0);
@@ -56,7 +57,7 @@ export function StatsPage(state: BaseState) {
     };
 
     const onDelete = (dashboard: UserDashboard) => {
-        if (confirm('Do you want to delete this dashboard?')) {
+        if (confirm(t.stats_view_delete_confirm)) {
             ApiDeleteDashboard(dashboard.id).then(() => {
                 const next = state.dashboards.filter((db) => db.id !== dashboard.id);
                 state.setDashboards(next);
@@ -74,13 +75,13 @@ export function StatsPage(state: BaseState) {
                         setShowAddPanel(true);
                     }}
                 >
-                    New View
+                    {t.stats_view_new}
                 </button>
                 {state.dashboards.length > 0 && (
                     <select
                         className="px-2 max-w-32 sm:max-w-4/6"
                         value={curDashboard}
-                        aria-label="Select dashboard"
+                        aria-label={t.stats_view_select}
                         onChange={(e) => setCurDashboard(Number((e.target as HTMLSelectElement).value))}
                     >
                         {state.dashboards.map((db, i) => (
@@ -94,9 +95,9 @@ export function StatsPage(state: BaseState) {
 
             {showAddPanel && (
                 <AddEditDashboardPanel
-                    titleLabel="New View"
+                    titleLabel={t.stats_view_new}
                     initialName=""
-                    confirmLabel="Create"
+                    confirmLabel={t.common_create}
                     saving={adding}
                     error={addError}
                     onConfirm={onAdd}

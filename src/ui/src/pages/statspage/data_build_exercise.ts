@@ -2,6 +2,7 @@ import {AggregationFunc, GroupBy} from '../../api/types_stats';
 import {ExerciseMeasure} from '../../api/types_stats_exercises';
 import {ApiGetExerciseStats} from '../../api/api';
 import {ChartData} from './common';
+import {messages as t} from '@i18n';
 
 // ExerciseLabels names each series. Labels key the legend and the hidden series, so they must be
 // unique: a deleted exercise, or a name used twice, gets its ID added.
@@ -17,10 +18,10 @@ export const ExerciseLabels = (exerciseIDs: number[], names: Map<number, string>
     return exerciseIDs.map((id) => {
         const name = names.get(id);
         if (name === undefined) {
-            return `(deleted exercise #${id})`;
+            return t.stats_exercise_deleted(id);
         }
 
-        return (counts.get(name) ?? 0) > 1 ? `${name} (#${id})` : name;
+        return (counts.get(name) ?? 0) > 1 ? t.chart_exercise_same_name(name, id) : name;
     });
 };
 

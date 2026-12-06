@@ -18,10 +18,11 @@ import {NumberInput} from '../../components/number_input';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
-import {SnakeCaseToTitle} from '../../utils/strings';
 import {TagInput} from '../../components/tag_input';
 import {SplitTag, TagToString} from '../../utils/tags';
 import {DecodeGoalTags, EncodeGoalTags} from './goal_progress';
+import {GoalAggregationLabel, GoalComparisonLabel, GoalTargetColumnLabel, GoalTimeExprLabel} from './goal_text';
+import {messages as t} from '@i18n';
 
 type Props = {
     userGoal: TblUserGoal;
@@ -109,8 +110,8 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
 
     return (
         <EditorDialog
-            title={isEditing ? 'Edit Goal' : 'New Goal'}
-            saveLabel={isEditing ? 'Save' : 'Create'}
+            title={isEditing ? t.goal_edit_title : t.goal_new}
+            saveLabel={isEditing ? t.common_save : t.common_create}
             saving={saving}
             onSave={doCreateOrUpdate}
             onClose={onCancel}
@@ -119,9 +120,9 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 <input
                     className="w-full"
                     value={goal.name}
-                    placeholder="Your goal name"
-                    title="Enter the name of your goal here"
-                    aria-label="Goal name"
+                    placeholder={t.goal_name_placeholder}
+                    title={t.goal_name_title}
+                    aria-label={t.goal_name_label}
                     id={nameId}
                     {...invalidProps('#/name')}
                     onInput={(e) => {
@@ -132,11 +133,8 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 {errorFor('#/name')}
 
                 <div className="flex flex-col sm:flex-row gap-2">
-                    <div
-                        className="flex-1 flex flex-col gap-1"
-                        title="Time Range is the interval for the goal to start, finish, and repeat."
-                    >
-                        <label htmlFor={timeRangeId}>Time Range</label>
+                    <div className="flex-1 flex flex-col gap-1" title={t.goal_time_range_help}>
+                        <label htmlFor={timeRangeId}>{t.goal_time_range}</label>
                         <select
                             id={timeRangeId}
                             {...invalidProps('#/time_expr')}
@@ -150,18 +148,15 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                         >
                             {GoalTimeExprValues.map((v) => (
                                 <option key={v} value={v}>
-                                    {v}
+                                    {GoalTimeExprLabel[v]}
                                 </option>
                             ))}
                         </select>
                         {errorFor('#/time_expr')}
                     </div>
 
-                    <div
-                        className="flex-1 flex flex-col gap-1"
-                        title="Aggregation is how your current progress should be counted and grouped."
-                    >
-                        <label htmlFor={aggregationId}>Aggregation</label>
+                    <div className="flex-1 flex flex-col gap-1" title={t.goal_aggregation_help}>
+                        <label htmlFor={aggregationId}>{t.goal_aggregation}</label>
                         <select
                             id={aggregationId}
                             {...invalidProps('#/aggregation_type')}
@@ -176,7 +171,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                         >
                             {GoalAggregationTypeValues.map((v) => (
                                 <option key={v} value={v}>
-                                    {v}
+                                    {GoalAggregationLabel[v]}
                                 </option>
                             ))}
                         </select>
@@ -185,8 +180,8 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-2">
-                    <div className="flex-1 flex flex-col gap-1" title="Target defines what kind of data is your goal for.">
-                        <label htmlFor={targetId}>Target</label>
+                    <div className="flex-1 flex flex-col gap-1" title={t.goal_target_help}>
+                        <label htmlFor={targetId}>{t.goal_target}</label>
                         <select
                             id={targetId}
                             {...invalidProps('#/target_col')}
@@ -201,18 +196,15 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                         >
                             {GoalTargetColumnValues.map((v) => (
                                 <option key={v} value={v}>
-                                    {v}
+                                    {GoalTargetColumnLabel[v]}
                                 </option>
                             ))}
                         </select>
                         {errorFor('#/target_col')}
                     </div>
 
-                    <div
-                        className="flex-1 flex flex-col gap-1"
-                        title="Comparison is how your currently progress value should be compared to your target value."
-                    >
-                        <label htmlFor={comparisonId}>Comparison</label>
+                    <div className="flex-1 flex flex-col gap-1" title={t.goal_comparison_help}>
+                        <label htmlFor={comparisonId}>{t.goal_comparison}</label>
                         <select
                             id={comparisonId}
                             {...invalidProps('#/value_comparison')}
@@ -226,7 +218,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                         >
                             {GoalComparisonTypeValues.map((v) => (
                                 <option key={v} value={v}>
-                                    {v}
+                                    {GoalComparisonLabel[v]}
                                 </option>
                             ))}
                         </select>
@@ -235,10 +227,10 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 </div>
 
                 {goal.target_col === 'BODY_METRIC' && (
-                    <div className="flex flex-col gap-1" title="The specific body metric this goal tracks.">
-                        <label htmlFor={targetMetricId}>Body Metric</label>
+                    <div className="flex flex-col gap-1" title={t.goal_body_metric_help}>
+                        <label htmlFor={targetMetricId}>{t.goal_body_metric}</label>
                         {bodyMetrics.length === 0 ? (
-                            <small>No body metrics defined yet.</small>
+                            <small>{t.bodymetric_empty}</small>
                         ) : (
                             <select
                                 id={targetMetricId}
@@ -252,7 +244,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                                 }}
                             >
                                 <option value="" disabled>
-                                    Select a body metric
+                                    {t.goal_select_body_metric}
                                 </option>
                                 {[...bodyMetrics]
                                     .sort((a, b) => a.name.localeCompare(b.name))
@@ -269,8 +261,8 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 )}
 
                 {goal.target_col === 'TIME' && (
-                    <div className="flex flex-col gap-1" title="Tags this goal tracks. Their durations are summed together.">
-                        <label htmlFor={targetMetricId}>Tags</label>
+                    <div className="flex flex-col gap-1" title={t.goal_tags_help}>
+                        <label htmlFor={targetMetricId}>{t.goal_tags}</label>
                         <TagInput
                             id={targetMetricId}
                             namespaces={namespaces}
@@ -288,8 +280,8 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                     </div>
                 )}
 
-                <div className="flex flex-col gap-1" title="Target value is the target number you want to reach.">
-                    <label htmlFor={targetValueId}>Target Value</label>
+                <div className="flex flex-col gap-1" title={t.goal_target_value_help}>
+                    <label htmlFor={targetValueId}>{t.goal_target_value}</label>
                     <NumberInput
                         id={targetValueId}
                         innerClassName="w-full"
@@ -306,14 +298,19 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 </div>
 
                 <div>
-                    My {SnakeCaseToTitle(goal.time_expr)} goal is for the {SnakeCaseToTitle(goal.aggregation_type)} of my{' '}
-                    {goal.target_col === 'BODY_METRIC'
-                        ? goal.target_metric || '...'
-                        : goal.target_col === 'TIME'
-                          ? DecodeGoalTags(goal.target_metric).join(', ') || '...'
-                          : SnakeCaseToTitle(goal.target_col)}{' '}
-                    to be {SnakeCaseToTitle(goal.value_comparison)} {goal.target_value}
-                    {goal.target_col === 'TIME' ? ' hours' : ''}.
+                    {t.goal_summary({
+                        period: GoalTimeExprLabel[goal.time_expr],
+                        aggregation: GoalAggregationLabel[goal.aggregation_type],
+                        target:
+                            goal.target_col === 'BODY_METRIC'
+                                ? goal.target_metric || '...'
+                                : goal.target_col === 'TIME'
+                                  ? DecodeGoalTags(goal.target_metric).join(', ') || '...'
+                                  : GoalTargetColumnLabel[goal.target_col],
+                        comparison: GoalComparisonLabel[goal.value_comparison],
+                        value: goal.target_value,
+                        hours: goal.target_col === 'TIME',
+                    })}
                 </div>
 
                 <ErrorDiv errorMsg={error} />

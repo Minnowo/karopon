@@ -5,6 +5,7 @@ import {BaseState} from '../../state/basestate';
 import {Tabs} from '../../components/tabs';
 import {EventsPage} from '../eventpage';
 import {FoodPage} from '../foodpage';
+import {messages as t} from '@i18n';
 
 export const FOOD_LOG_ROUTE = '#food';
 export const FOOD_LIBRARY_ROUTE = '#food/library';
@@ -17,8 +18,8 @@ export const OLD_FOOD_ROUTES: Record<string, string> = {
 };
 
 const FOOD_TABS = [
-    {href: FOOD_LOG_ROUTE, label: 'Log'},
-    {href: FOOD_LIBRARY_ROUTE, label: 'Foods'},
+    {href: FOOD_LOG_ROUTE, label: t.foodarea_tab_log},
+    {href: FOOD_LIBRARY_ROUTE, label: t.foodarea_tab_foods},
 ];
 
 type FoodAreaProps = BaseState & {
@@ -31,7 +32,7 @@ export function FoodAreaPage({route, ...state}: FoodAreaProps) {
 
     return (
         <div className="pt-4">
-            <Tabs label="Food" tabs={FOOD_TABS} selected={selected}>
+            <Tabs label={t.nav_food} tabs={FOOD_TABS} selected={selected}>
                 {selected === FOOD_LIBRARY_ROUTE ? <FoodPage {...state} /> : <EventsPage {...state} />}
             </Tabs>
         </div>

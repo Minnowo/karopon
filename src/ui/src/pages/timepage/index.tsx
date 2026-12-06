@@ -1,4 +1,5 @@
 import {useMemo, useState} from 'preact/hooks';
+import {messages as t} from '@i18n';
 import {PageErrorMessage, RefreshOnUnauthorized} from '../../utils/error';
 import {BaseState} from '../../state/basestate';
 import {
@@ -32,9 +33,9 @@ export function TimespansPage(state: BaseState) {
         onUnauthorized: state.doRefresh,
         fetchOlder: (n: number) =>
             ApiGetUserTimespans(n, state.timespans.length).then((older: TaggedTimespan[]) => {
-                state.setTimespans((t: TaggedTimespan[]) => {
-                    const have = new Set(t.map((x) => x.timespan.id));
-                    return [...t, ...older.filter((x) => !have.has(x.timespan.id))];
+                state.setTimespans((ts: TaggedTimespan[]) => {
+                    const have = new Set(ts.map((x) => x.timespan.id));
+                    return [...ts, ...older.filter((x) => !have.has(x.timespan.id))];
                 });
                 return older.length;
             }),
@@ -60,7 +61,7 @@ export function TimespansPage(state: BaseState) {
         } else if (e instanceof Error) {
             setErrorMsg(e);
         } else {
-            setErrorMsg(`An unknown error occurred: ${e}`);
+            setErrorMsg(t.error_unknown(e));
         }
     };
 
@@ -68,11 +69,11 @@ export function TimespansPage(state: BaseState) {
         ApiUpdateUserTimespanTags(timer)
             .then(() =>
                 state.setTimespans((oldTs: TaggedTimespan[]) =>
-                    oldTs.map((t: TaggedTimespan) => {
-                        if (t.timespan.id === timer.timespan.id) {
+                    oldTs.map((ts: TaggedTimespan) => {
+                        if (ts.timespan.id === timer.timespan.id) {
                             return timer;
                         }
-                        return t;
+                        return ts;
                     })
                 )
             )
@@ -93,11 +94,11 @@ export function TimespansPage(state: BaseState) {
         return ApiUpdateUserTimespan(newTimespan)
             .then(() =>
                 state.setTimespans((oldTs: TaggedTimespan[]) =>
-                    oldTs.map((t: TaggedTimespan) => {
-                        if (t.timespan.id === newTimespan.id) {
-                            t.timespan = newTimespan;
+                    oldTs.map((ts: TaggedTimespan) => {
+                        if (ts.timespan.id === newTimespan.id) {
+                            ts.timespan = newTimespan;
                         }
-                        return t;
+                        return ts;
                     })
                 )
             )
@@ -148,14 +149,14 @@ export function TimespansPage(state: BaseState) {
     };
 
     const deleteTimer = (timer: TaggedTimespan) => {
-        if (confirm('Delete this timer?')) {
+        if (confirm(t.timer_delete_confirm)) {
             const payload = {
                 id: timer.timespan.id,
             } as TblUserTimespan;
 
             ApiDeleteUserTimespan(payload)
                 .then(() => {
-                    state.setTimespans((oldTs) => oldTs.filter((t) => t.timespan.id !== timer.timespan.id));
+                    state.setTimespans((oldTs) => oldTs.filter((ts) => ts.timespan.id !== timer.timespan.id));
                 })
                 .catch(handleErr);
         }
@@ -164,7 +165,7 @@ export function TimespansPage(state: BaseState) {
     return (
         <>
             <div className="w-full flex flex-wrap justify-evenly gap-2 my-4">
-                <button onClick={() => startTimerNow()}>Start Timer</button>
+                <button onClick={() => startTimerNow()}>{t.timer_start_timer}</button>
 
                 <button
                     onClick={() => {
@@ -172,7 +173,7 @@ export function TimespansPage(state: BaseState) {
                         setTmpTimer(NewTaggedTimespan());
                     }}
                 >
-                    New Timer
+                    {t.timer_new}
                 </button>
             </div>
 
@@ -185,7 +186,7 @@ export function TimespansPage(state: BaseState) {
                     tagColors={tagColorMap}
                     timer={tmpTimer}
                     showTimeEditing={false}
-                    saveButtonTitle="Start"
+                    saveButtonTitle={t.timer_start}
                     onCreate={createTimer}
                     onCancel={() => setShowNewTimespan(false)}
                 />
@@ -207,7 +208,7 @@ export function TimespansPage(state: BaseState) {
                 />
 
                 {state.timespans.length === 0 ? (
-                    <h3 className="text-center py-32">No timespans found.</h3>
+                    <h3 className="text-center py-32">{t.timer_empty}</h3>
                 ) : (
                     <div ref={paging.listRef} className="contents">
                         {stoppedTimers.slice(0, paging.shown).map((ts: TaggedTimespan) => (
@@ -231,7 +232,7 @@ export function TimespansPage(state: BaseState) {
                 )}
             </div>
 
-            <LoadMore paging={paging} itemsName="timers" />
+            <LoadMore paging={paging} itemsName={t.timer_items} />
         </>
     );
 }

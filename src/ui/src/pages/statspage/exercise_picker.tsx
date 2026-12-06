@@ -1,6 +1,7 @@
 import {useMemo, useState} from 'preact/hooks';
 import {TblUserExercise} from '../../api/types';
 import {FuzzySearch} from '../../components/select_list';
+import {messages as t} from '@i18n';
 
 type ExercisePickerProps = {
     exercises: TblUserExercise[];
@@ -21,16 +22,16 @@ export function ExercisePicker({exercises, selected, onChange}: ExercisePickerPr
             {selected.length > 0 && (
                 <div className="flex flex-col gap-2">
                     {selected.map((id) => {
-                        const name = byId.get(id)?.name ?? `(deleted exercise #${id})`;
+                        const name = byId.get(id)?.name ?? t.stats_exercise_deleted(id);
                         return (
                             <div key={id} className="flex items-center gap-2">
                                 <span className="flex-1 min-w-0 word-break-word">{name}</span>
                                 <button
                                     className="btn-outlined-error"
-                                    aria-label={`Remove ${name}`}
+                                    aria-label={t.stats_exercise_remove(name)}
                                     onClick={() => onChange(selected.filter((s) => s !== id))}
                                 >
-                                    Remove
+                                    {t.reminder_remove}
                                 </button>
                             </div>
                         );
@@ -39,15 +40,15 @@ export function ExercisePicker({exercises, selected, onChange}: ExercisePickerPr
             )}
 
             <FuzzySearch<TblUserExercise>
-                label="Add Exercise"
+                label={t.stats_exercise_add}
                 query={query}
                 onQueryChange={setQuery}
                 data={unselected}
                 dataDisplayStr={(e) => e.name}
                 dataSearchStr={(e) => e.name}
                 className="w-full"
-                placeholder={exercises.length === 0 ? 'No exercises yet' : 'Search exercises'}
-                noResultsText="No matching exercise"
+                placeholder={exercises.length === 0 ? t.stats_exercise_none : t.stats_exercise_search}
+                noResultsText={t.stats_exercise_no_match}
                 onSelect={(e) => {
                     if (!e) {
                         return;

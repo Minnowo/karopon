@@ -2,6 +2,7 @@
 import {useState} from 'preact/hooks';
 import {TblUserExercise} from '../../api/types';
 import {FuzzySearch} from '../../components/select_list';
+import {messages as t} from '@i18n';
 
 type StepExerciseFieldProps = {
     exercises: TblUserExercise[];
@@ -29,7 +30,7 @@ export function StepExerciseField(p: StepExerciseFieldProps) {
             dataSearchStr={(e) => e.name}
             className="flex-1 min-w-0"
             placeholder={p.placeholder}
-            noResultsText="No matching exercise"
+            noResultsText={t.workout_no_matching_exercise}
             onSelect={(e) => {
                 if (!e) {
                     return;

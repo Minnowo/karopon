@@ -3,6 +3,7 @@ import {EditorDialog} from '../../components/editor_dialog';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
+import {messages as t} from '@i18n';
 
 type AddBodyMetricPanelProps = {
     // Saves the metric; rejects with an ApiError when the server refuses it.
@@ -43,15 +44,21 @@ export const AddBodyMetricPanel = ({onCreate, onCancel}: AddBodyMetricPanelProps
     };
 
     return (
-        <EditorDialog title="New Body Metric" saveLabel="Create" saving={saving} onSave={handleSubmit} onClose={onCancel}>
+        <EditorDialog
+            title={t.bodymetric_new}
+            saveLabel={t.common_create}
+            saving={saving}
+            onSave={handleSubmit}
+            onClose={onCancel}
+        >
             <div className="flex flex-col sm:flex-row gap-2">
                 <div className="flex-1 flex flex-col gap-1">
                     <input
                         id={nameId}
                         type="text"
                         className="px-2 py-1"
-                        placeholder="Name (e.g. Waist)"
-                        aria-label="Name"
+                        placeholder={t.bodymetric_name_placeholder}
+                        aria-label={t.common_name}
                         aria-invalid={nameError !== undefined || undefined}
                         aria-describedby={nameError !== undefined ? `${nameId}-error` : undefined}
                         value={name}
@@ -65,8 +72,8 @@ export const AddBodyMetricPanel = ({onCreate, onCancel}: AddBodyMetricPanelProps
                 <input
                     type="text"
                     className="sm:w-32 px-2 py-1 self-start"
-                    placeholder="Unit (e.g. cm)"
-                    aria-label="Unit"
+                    placeholder={t.bodymetric_unit_placeholder}
+                    aria-label={t.common_unit}
                     value={unit}
                     onInput={(e) => setUnit(e.currentTarget.value)}
                 />

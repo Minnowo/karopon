@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useId, useRef, useState} from 'preact/hooks';
 import {HoldButton} from './hold_button';
 import {Icon} from './icons';
+import {messages as t} from '@i18n';
 
 type FloatInputProps = {
     className?: string;
@@ -149,7 +150,7 @@ export function NumberInput({
                         disabled={disabled}
                         onStep={() => stepBy(1)}
                         className="flex min-h-0 flex-1 select-none items-center justify-center overflow-hidden border-none bg-transparent p-0 hover:bg-c-surface-container-5"
-                        ariaLabel={`Increase ${ariaLabel || label || 'value'}`}
+                        ariaLabel={t.comp_number_input_increase(ariaLabel || label || t.comp_number_input_value)}
                     >
                         <Icon name="keyboardArrowUp" />
                     </HoldButton>
@@ -158,7 +159,7 @@ export function NumberInput({
                         disabled={disabled}
                         onStep={() => stepBy(-1)}
                         className="flex min-h-0 flex-1 select-none items-center justify-center overflow-hidden border-none bg-transparent p-0 hover:bg-c-surface-container-5"
-                        ariaLabel={`Decrease ${ariaLabel || label || 'value'}`}
+                        ariaLabel={t.comp_number_input_decrease(ariaLabel || label || t.comp_number_input_value)}
                     >
                         <Icon name="keyboardArrowDown" />
                     </HoldButton>

@@ -1,4 +1,5 @@
 import {Dispatch, StateUpdater, useId, useLayoutEffect, useState} from 'preact/hooks';
+import {messages as t} from '@i18n';
 import {FormatDateForInput} from '../../utils/date_utils';
 import {ChangeEvent} from 'preact/compat';
 import {TaggedTimespan, TblUserTag} from '../../api/types';
@@ -72,47 +73,37 @@ export const AddTimerPanel = ({
     };
 
     return (
-        <EditorDialog title="New Timer" saveLabel={saveButtonTitle} saving={saving} onSave={doCreate} onClose={onCancel}>
+        <EditorDialog title={t.timer_new} saveLabel={saveButtonTitle} saving={saving} onSave={doCreate} onClose={onCancel}>
             <details className="w-full">
-                <summary className="cursor-pointer">How to use timers</summary>
+                <summary className="cursor-pointer">{t.timer_help}</summary>
 
                 <div className="flex flex-col gap-2 pt-2">
+                    <p>{t.timer_help_intro}</p>
+
+                    <h4>{t.timer_help_tags_title}</h4>
+                    <p>{t.timer_help_tags_text}</p>
                     <p>
-                        Create a new timer with tags and an optional note. The timer will be started once you hit create, and it
-                        will continue until you choose to stop it.
+                        {t.timer_help_tags_example(
+                            <span className="w-full flex flex-row flex-wrap gap-2 my-2">
+                                {[
+                                    {namespace: 'project', name: 'karopon'},
+                                    {namespace: 'work', name: 'development'},
+                                    {namespace: 'issue', name: '312'},
+                                ].map((tag) => (
+                                    <TagChip key={tag} tag={tag} />
+                                ))}
+                            </span>
+                        )}
                     </p>
 
-                    <h4>Adding tags</h4>
-                    <p>
-                        Tags consist of three parts, a namespace, separator, and a value. Using multiple tags, you can describe
-                        what the timer is tracking.
-                    </p>
-                    <p>
-                        For example, adding the tags:
-                        <span className="w-full flex flex-row flex-wrap gap-2 my-2">
-                            {[
-                                {namespace: 'project', name: 'karopon'},
-                                {namespace: 'work', name: 'development'},
-                                {namespace: 'issue', name: '312'},
-                            ].map((t) => (
-                                <TagChip key={t} tag={t} />
-                            ))}
-                        </span>
-                        Describes what project was being worked on, what type of work was done, and what specific issue was being
-                        fixed.
-                    </p>
-
-                    <h4>Adding a note</h4>
-                    <p>
-                        A note is any other text you want to include on a timer, that doesn't fit well using tags. It could be a
-                        summary of a conversation, a detailed description of what work was done, etc...
-                    </p>
+                    <h4>{t.timer_help_note_title}</h4>
+                    <p>{t.timer_help_note_text}</p>
                 </div>
             </details>
 
             {showTimeEditing && (
                 <label className="flex flex-col gap-1">
-                    Start Time
+                    {t.timer_start_time}
                     <input
                         type="datetime-local"
                         name="Event Date"
@@ -123,7 +114,7 @@ export const AddTimerPanel = ({
             )}
             {showTimeEditing && (
                 <label className="flex flex-col gap-1">
-                    Stop Time
+                    {t.timer_stop_time}
                     <input
                         type="datetime-local"
                         name="Event Date"
@@ -134,7 +125,7 @@ export const AddTimerPanel = ({
             )}
 
             <div className="flex flex-col gap-1">
-                <label htmlFor={tagsId}>Tags</label>
+                <label htmlFor={tagsId}>{t.timer_tags}</label>
                 <TagInput
                     id={tagsId}
                     namespaces={namespaces}
@@ -146,12 +137,12 @@ export const AddTimerPanel = ({
             </div>
 
             <label className="flex flex-col gap-1">
-                Note
+                {t.timer_note}
                 <textarea
                     className="w-full"
                     rows={4}
                     value={note ?? ''}
-                    placeholder={'Note'}
+                    placeholder={t.timer_note}
                     onInput={(e) => setNote(e.currentTarget.value)}
                 />
             </label>

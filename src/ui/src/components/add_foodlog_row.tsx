@@ -5,6 +5,7 @@ import {NumberInput} from './number_input';
 import {FieldError} from './field_error';
 import {CalculateCalories, Str2CalorieFormula} from '../utils/calories';
 import {Icon} from './icons';
+import {messages as t} from '@i18n';
 
 type AddFoodlogPanelRowState = {
     user: TblUser;
@@ -63,11 +64,11 @@ export function AddFoodlogPanelRow({
         Str2CalorieFormula(user.caloric_calc_method)
     );
     const macros = [
-        `Fat ${food.fat.toFixed(1)}`,
-        `Carb ${food.carb.toFixed(1)}`,
-        `Fibre ${food.fibre.toFixed(1)}`,
-        `Protein ${food.protein.toFixed(1)}`,
-        ...(showNetCarb ? [`Net ${(food.carb - food.fibre).toFixed(1)}`] : []),
+        t.comp_foodlog_row_fat(food.fat.toFixed(1)),
+        t.comp_foodlog_row_carb(food.carb.toFixed(1)),
+        t.comp_foodlog_row_fibre(food.fibre.toFixed(1)),
+        t.comp_foodlog_row_protein(food.protein.toFixed(1)),
+        ...(showNetCarb ? [t.comp_foodlog_row_net((food.carb - food.fibre).toFixed(1))] : []),
         ...(showCalories ? [`${calories.toFixed(0)} kcal`] : []),
     ];
 
@@ -89,8 +90,8 @@ export function AddFoodlogPanelRow({
                         dataDisplayStr={(d: TblUserFood) => `${d.name} (${d.unit})`}
                         dataSearchStr={(d: TblUserFood) => d.name}
                         className="w-full"
-                        placeholder="Food Name"
-                        noResultsText="No saved food found"
+                        placeholder={t.comp_foodlog_row_food_name}
+                        noResultsText={t.comp_foodlog_row_no_saved_food}
                         invalid={nameError !== undefined}
                         errorId={nameErrorId}
                         onSelect={(newFood: TblUserFood | null) => {
@@ -123,7 +124,7 @@ export function AddFoodlogPanelRow({
                             precision={1}
                             min={0}
                             label={food.unit || undefined}
-                            ariaLabel="Amount"
+                            ariaLabel={t.comp_foodlog_row_amount}
                             // The unit comes from the picked saved food; without one there is nothing to measure.
                             disabled={!food.unit}
                             value={food.portion}
@@ -147,7 +148,7 @@ export function AddFoodlogPanelRow({
                         type="button"
                         tabindex={-1}
                         className="btn-outlined-error"
-                        aria-label={food.name ? `Remove ${food.name}` : 'Remove food row'}
+                        aria-label={food.name ? t.comp_foodlog_row_remove(food.name) : t.comp_foodlog_row_remove_empty}
                         onClick={() => deleteSelf()}
                     >
                         <Icon name="close" size="1lh" />

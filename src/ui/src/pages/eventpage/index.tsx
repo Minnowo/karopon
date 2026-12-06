@@ -10,6 +10,7 @@ import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {EventPanel} from './event_panel';
 import {CopyText} from '../../utils/clipboard';
 import {GenerateEventTableText} from '../../utils/download';
+import {messages as t} from '@i18n';
 
 export const EventsPage = (state: BaseState) => {
     const [showNewEventPanel, setShowNewEventPanel] = useState<boolean>(false);
@@ -40,7 +41,7 @@ export const EventsPage = (state: BaseState) => {
         } else if (e instanceof Error) {
             setErrorMsg(e);
         } else {
-            setErrorMsg(`An unknown error occurred: ${e}`);
+            setErrorMsg(t.error_unknown(e));
         }
     };
 
@@ -97,7 +98,7 @@ export const EventsPage = (state: BaseState) => {
     };
 
     const onDeleteEvent = (eventlog: UserEventFoodLog) => {
-        if (confirm('Delete this event?')) {
+        if (confirm(t.event_delete_confirm)) {
             ApiDeleteUserEventLog(eventlog.eventlog)
                 .then(() => {
                     state.setEventLogs((old: UserEventFoodLog[]) => {
@@ -119,7 +120,7 @@ export const EventsPage = (state: BaseState) => {
                         setNewEvent(UserEventFoodLogFactory.empty());
                     }}
                 >
-                    New Event
+                    {t.event_new}
                 </button>
             </div>
 
@@ -127,8 +128,8 @@ export const EventsPage = (state: BaseState) => {
 
             {showNewEventPanel && (
                 <AddEventsPanel
-                    dialogTitle={'New Event'}
-                    saveButtonTitle="Create"
+                    dialogTitle={t.event_new}
+                    saveButtonTitle={t.common_create}
                     user={state.user}
                     foods={state.foods}
                     events={state.events}
@@ -143,8 +144,8 @@ export const EventsPage = (state: BaseState) => {
                 <AddEventsPanel
                     key={`e-${editEvent.eventlog.id}`}
                     copyDate={true}
-                    dialogTitle={'Edit Event'}
-                    saveButtonTitle="Save"
+                    dialogTitle={t.event_edit_title}
+                    saveButtonTitle={t.common_save}
                     user={state.user}
                     foods={state.foods}
                     events={state.events}
@@ -158,8 +159,8 @@ export const EventsPage = (state: BaseState) => {
             <div className="w-full flex flex-col gap-4">
                 {state.eventlogs.length === 0 && (
                     <div className="text-center py-32">
-                        <h3>Shhh... the list is taking a nap right now.</h3>
-                        <small>Try adding something to wake it up!</small>
+                        <h3>{t.event_empty_title}</h3>
+                        <small>{t.event_empty_hint}</small>
                     </div>
                 )}
                 <div ref={paging.listRef} className="contents">
@@ -170,22 +171,22 @@ export const EventsPage = (state: BaseState) => {
                             foodGroup={foodGroup}
                             actions={[
                                 {
-                                    label: 'Duplicate',
+                                    label: t.common_duplicate,
                                     onClick: () => {
                                         setNewEvent(foodGroup);
                                         setShowNewEventPanel(true);
                                     },
                                 },
                                 {
-                                    label: 'Edit',
+                                    label: t.common_edit,
                                     onClick: () => setEditEvent(foodGroup),
                                 },
                                 {
-                                    label: 'Copy as Text',
+                                    label: t.common_copy_as_text,
                                     onClick: () => void CopyText(GenerateEventTableText(state.user, [foodGroup])),
                                 },
                                 {
-                                    label: 'Delete',
+                                    label: t.common_delete,
                                     dangerous: true,
                                     onClick: () => onDeleteEvent(foodGroup),
                                 },
@@ -195,7 +196,7 @@ export const EventsPage = (state: BaseState) => {
                 </div>
             </div>
 
-            <LoadMore paging={paging} itemsName="events" />
+            <LoadMore paging={paging} itemsName={t.event_items} />
         </>
     );
 };

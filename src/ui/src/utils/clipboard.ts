@@ -1,6 +1,8 @@
 // Copies text to the clipboard and confirms it with a short "Copied" snackbar, which is also
 // announced to screen readers.
 
+import {messages as t} from '@i18n';
+
 const SNACKBAR_MS = 2000;
 const SNACKBAR_ATTR = 'data-snackbar';
 
@@ -50,7 +52,7 @@ const copyWithTextarea = (text: string): void => {
     ta.remove();
     focused?.focus();
     if (!ok) {
-        throw new Error('the browser refused');
+        throw new Error(t.comp_clipboard_refused);
     }
 };
 
@@ -67,8 +69,8 @@ export const CopyText = async (text: string): Promise<void> => {
         } catch {
             copyWithTextarea(text);
         }
-        showSnackbar('Copied');
+        showSnackbar(t.common_copied);
     } catch (e: unknown) {
-        showSnackbar(`Could not copy: ${e instanceof Error ? e.message : String(e)}`);
+        showSnackbar(t.common_could_not_copy(e instanceof Error ? e.message : String(e)));
     }
 };

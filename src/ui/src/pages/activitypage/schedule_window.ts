@@ -5,6 +5,8 @@
 // can't be typed by the user, and unlike NUL (0x00) it's a valid byte in a Postgres
 // text/varchar column. This is entirely a frontend concern - the backend just stores
 // the opaque string (TblUserReminder.cron).
+import {LOCALE} from '../../i18n/locale';
+
 const WINDOW_DELIMITER = '\x1f';
 
 export type ScheduleWindow = {
@@ -13,7 +15,10 @@ export type ScheduleWindow = {
     endMinute: number; // 0-1439, inclusive, >= startMinute
 };
 
-export const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// Short weekday names in the build's locale, Sunday first to match Date.getDay().
+// 2024-01-07 was a Sunday.
+const WEEKDAY_FORMAT = new Intl.DateTimeFormat(LOCALE, {weekday: 'short'});
+export const DAY_NAMES: string[] = [0, 1, 2, 3, 4, 5, 6].map((d) => WEEKDAY_FORMAT.format(new Date(2024, 0, 7 + d)));
 
 const pad2 = (n: number): string => n.toString().padStart(2, '0');
 

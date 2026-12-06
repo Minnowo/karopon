@@ -1,7 +1,6 @@
 import {AggregationFunc, GroupBy} from '../../api/types_stats';
 import {ExerciseMeasure} from '../../api/types_stats_exercises';
-
-export const NoInformationMessage = 'There is no information to show for this time range';
+import {messages as t} from '@i18n';
 
 export type DataRow = {
     x: number;
@@ -18,6 +17,9 @@ export type ChartData = {
     // colors[1] = dog color
     labels: string[];
     colors: string[];
+    // names[i] is the text shown for labels[i], when the label is a key (a macro, a blood glucose
+    // series). Without names, labels[i] is shown.
+    names?: string[];
     // units[i] is the unit for labels[i], '' when unknown.
     units?: string[];
     rows: DataRow[];
@@ -35,6 +37,32 @@ export const GraphStyleKeys = ['line', 'bar', 'table', 'pie'] as const;
 export type GraphStyle = (typeof GraphStyleKeys)[number];
 
 export type TimeUnit = 'hours' | 'minutes' | 'days' | 'mixed';
+
+export const MACRO_NAMES: Record<MacroType, string> = {
+    fat: t.common_fat,
+    carbs: t.common_carbs,
+    net_carbs: t.goal_target_net_carbs,
+    fibre: t.common_fibre,
+    protein: t.common_protein,
+    calorie: t.goal_target_calories,
+};
+
+export const EVENTLOG_NAMES: Record<EventLogType, string> = {
+    blood_glucose: t.stats_eventlog_blood_glucose,
+    recommended_insulin_amount: t.stats_eventlog_recommended_insulin,
+    actual_insulin_taken: t.stats_eventlog_actual_insulin,
+};
+
+export const GROUP_BY_LABELS: Record<GroupBy, string> = {
+    [GroupBy.Second]: t.stats_group_by_second,
+    [GroupBy.Minute]: t.stats_group_by_minute,
+    [GroupBy.Hour]: t.stats_group_by_hour,
+    [GroupBy.Day]: t.stats_group_by_day,
+    [GroupBy.Week]: t.stats_group_by_week,
+    [GroupBy.Month]: t.stats_group_by_month,
+    [GroupBy.Year]: t.stats_group_by_year,
+    [GroupBy.One]: t.stats_group_by_one,
+};
 
 export type TimeRange = {
     name: string;
@@ -75,21 +103,21 @@ export type UserDashboard = {
 
 export const CommonRanges: TimeRange[] = [
     {
-        name: '24 hours',
+        name: t.chart_range_24_hours,
         rangeStart: 'now-24h',
         rangeEnd: 'now+24h',
         groupBy: GroupBy.Minute,
         aggregationFunc: AggregationFunc.Sum,
     },
     {
-        name: '7 days',
+        name: t.chart_range_7_days,
         rangeStart: 'now-7d',
         rangeEnd: 'now+1d',
         groupBy: GroupBy.Day,
         aggregationFunc: AggregationFunc.Sum,
     },
     {
-        name: '28 days',
+        name: t.chart_range_28_days,
         rangeStart: 'now-28d',
         rangeEnd: 'now+1d',
         groupBy: GroupBy.Day,
@@ -98,11 +126,11 @@ export const CommonRanges: TimeRange[] = [
 ];
 
 export const CHART_LABELS: Record<ChartType, string> = {
-    macros: 'Macros / Calories',
-    eventlogs: 'Blood Glucose / Insulin',
-    bodylog: 'Body Metrics',
-    time: 'Time Spent by Tag',
-    exercise: 'Exercises',
+    macros: t.stats_section_macros,
+    eventlogs: t.stats_section_eventlogs,
+    bodylog: t.stats_section_body_metrics,
+    time: t.chart_type_time,
+    exercise: t.chart_type_exercise,
 };
 
 // ShowsTime is true for cards whose values are durations, which the card's time unit scales.
@@ -114,10 +142,10 @@ export const ShowsTime = (card: DashboardCard): boolean =>
 export const CardTimeUnit = (card: DashboardCard): TimeUnit => card.timeUnit ?? (card.type === 'exercise' ? 'minutes' : 'hours');
 
 export const EXERCISE_MEASURE_LABELS: Record<ExerciseMeasure, string> = {
-    TIME: 'Time spent',
-    REPS: 'Reps',
-    WEIGHT: 'Weight',
-    VOLUME: 'Volume (reps x weight)',
+    TIME: t.chart_measure_time,
+    REPS: t.workout_reps,
+    WEIGHT: t.workout_weight,
+    VOLUME: t.chart_measure_volume,
 };
 
 // A new chart starts with its type's usual series selected, otherwise it renders
@@ -144,12 +172,12 @@ export const NewDashboardCard = (type: ChartType): DashboardCard => ({
 
 export const DEFAULT_DASHBOARD: UserDashboard = {
     id: -1,
-    name: 'Default',
+    name: t.chart_default_dashboard_name,
     cards: [
         {
             id: 0,
             type: 'macros',
-            title: 'Macronutrients Consumed (g)',
+            title: t.chart_default_macros_title,
             visibleMacros: ['fat', 'net_carbs', 'fibre', 'protein'],
             visibleEventLogs: [],
             selectedTags: [],
@@ -161,7 +189,7 @@ export const DEFAULT_DASHBOARD: UserDashboard = {
         {
             id: 1,
             type: 'eventlogs',
-            title: 'Blood Glucose & Insulin',
+            title: t.chart_default_eventlogs_title,
             visibleMacros: [],
             visibleEventLogs: ['blood_glucose', 'actual_insulin_taken'],
             selectedTags: [],

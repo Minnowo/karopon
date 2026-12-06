@@ -6,6 +6,7 @@ import {ErrorDiv, ErrorDivMsg} from '../components/error_div';
 import {FieldError} from '../components/field_error';
 import {FormatSmartTimestamp} from '../utils/date_utils';
 import {DropdownButton} from '../components/drop_down_button';
+import {messages as t} from '@i18n';
 
 function SessionRow({
     session,
@@ -23,7 +24,7 @@ function SessionRow({
     const [saving, setSaving] = useState<boolean>(false);
     const nameErrorId = `${useId()}-name-error`;
 
-    const label = session.user_agent || 'Unknown device';
+    const label = session.user_agent || t.sessions_unknown_device;
 
     const startEdit = () => {
         setEditName(session.user_agent || '');
@@ -57,7 +58,7 @@ function SessionRow({
         <div className={`surface-1 flex flex-col gap-2 ${session.is_current ? 'surface-border border-c-success' : ''}`}>
             <div className="flex items-start justify-between gap-2">
                 <h4 className="break-all">{label}</h4>
-                {session.is_current && <small className="text-c-success wsnw">current</small>}
+                {session.is_current && <small className="text-c-success wsnw">{t.sessions_current}</small>}
             </div>
 
             {editing ? (
@@ -65,7 +66,7 @@ function SessionRow({
                     <input
                         className="w-full"
                         value={editName}
-                        aria-label="Session name"
+                        aria-label={t.sessions_name_label}
                         aria-invalid={nameError !== undefined || undefined}
                         aria-describedby={nameError !== undefined ? nameErrorId : undefined}
                         onInput={(e) => {
@@ -84,27 +85,27 @@ function SessionRow({
                     />
                     <FieldError id={nameErrorId} message={nameError} />
                     <div className="flex justify-end gap-2">
-                        <button onClick={cancelEdit}>Cancel</button>
+                        <button onClick={cancelEdit}>{t.common_cancel}</button>
                         <button className="btn-success" aria-disabled={saving || undefined} onClick={saveEdit}>
-                            Save
+                            {t.common_save}
                         </button>
                     </div>
                 </div>
             ) : (
                 <div className="flex flex-wrap justify-between items-end gap-2">
                     <div className="flex flex-col">
-                        <small>Created: {FormatSmartTimestamp(session.created)}</small>
-                        <small>Expires: {FormatSmartTimestamp(session.expires)}</small>
+                        <small>{t.sessions_created(FormatSmartTimestamp(session.created))}</small>
+                        <small>{t.sessions_expires(FormatSmartTimestamp(session.expires))}</small>
                     </div>
                     <DropdownButton
-                        ariaLabel={`Actions for session ${label}`}
+                        ariaLabel={t.sessions_actions_for(label)}
                         actions={[
-                            {label: 'Rename', onClick: startEdit},
+                            {label: t.sessions_rename, onClick: startEdit},
                             {
-                                label: 'Revoke',
+                                label: t.sessions_revoke,
                                 dangerous: true,
                                 onClick: () => {
-                                    if (confirm('Revoke this session? The device will be signed out.')) {
+                                    if (confirm(t.sessions_revoke_confirm)) {
                                         onDelete(session);
                                     }
                                 },
@@ -143,14 +144,14 @@ export function SessionsPage() {
     return (
         <div className="flex flex-col items-center justify-center gap-4">
             <div className="w-full flex flex-col gap-4">
-                <h1>Active Sessions</h1>
+                <h1>{t.sessions_title}</h1>
 
                 <ErrorDiv errorMsg={errorMsg} />
 
                 {sessions === null ? (
-                    <div>There are no sessions, reload the page.</div>
+                    <div>{t.sessions_none_reload}</div>
                 ) : sessions.length === 0 ? (
-                    <div>No active sessions.</div>
+                    <div>{t.sessions_none}</div>
                 ) : (
                     <div className="flex flex-col gap-3">
                         {sessions.map((s) => (

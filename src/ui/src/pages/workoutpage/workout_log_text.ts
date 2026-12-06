@@ -3,6 +3,7 @@ import {TblUserWorkoutStepLog, WorkoutLogWithSteps} from '../../api/types';
 import {FormatFullTimestamp} from '../../utils/date_utils';
 import {FormatDuration} from '../../utils/time';
 import {TargetText} from './structure';
+import {messages as t} from '@i18n';
 
 // StepTargetText is what the step asked for, e.g. "10 reps" or "30s".
 export const StepTargetText = (s: TblUserWorkoutStepLog): string =>
@@ -30,23 +31,19 @@ export const StepActualText = (s: TblUserWorkoutStepLog): string =>
 export const WorkoutLogText = (log: WorkoutLogWithSteps): string => {
     const w = log.workoutlog;
     const activeMs = w.stop_time - w.start_time - w.paused_ms;
-    const lines = [
-        w.name,
-        `${FormatFullTimestamp(w.start_time)} - ${FormatDuration(activeMs)} - ${w.completed ? 'completed' : 'ended early'}`,
-    ];
+    const status = w.completed ? t.workout_log_completed : t.workout_log_ended_early;
+    const lines = [w.name, t.workout_log_text_header(FormatFullTimestamp(w.start_time), FormatDuration(activeMs), status)];
     if (w.note) {
-        lines.push(`Note: ${w.note}`);
+        lines.push(t.workout_text_note(w.note));
     }
     lines.push('');
     for (const s of log.steps) {
         if (s.actual_seconds === 0) {
-            lines.push(`  ${s.name} - ${StepTargetText(s)} - skipped`);
+            lines.push(`  ${t.workout_log_text_step_skipped(s.name, StepTargetText(s))}`);
             continue;
         }
         const actual = StepActualText(s);
-        lines.push(
-            `  ${s.name} - ${StepTargetText(s)} - ${FormatDuration(s.actual_seconds * 1000)}${actual ? `, did ${actual}` : ''}`
-        );
+        lines.push(`  ${t.workout_log_text_step(s.name, StepTargetText(s), FormatDuration(s.actual_seconds * 1000), actual)}`);
     }
     return lines.join('\n');
 };

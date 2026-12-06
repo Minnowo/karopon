@@ -72,7 +72,7 @@ import {ReminderPromptPanel} from './pages/activitypage/reminder_prompt_panel';
 import {useSyncNativeAlarms} from './pages/activitypage/native_alarm_bridge';
 import {SyncAndroidTheme, WatchAndroidRefresh} from './platform/android';
 import {ErrorBoundary} from './components/error_boundary';
-import {lang} from '@i18n';
+import {lang, messages as t} from '@i18n';
 
 export const App = () => {
     // This cookie is set when there is a valid auth token cookie.
@@ -251,13 +251,13 @@ export const App = () => {
     useEffect(WatchAndroidRefresh, []);
 
     useEffect(() => {
-        document.title = user === null ? 'Log in - Karopon' : PageTitle(hashRoute);
+        document.title = user === null ? t.app_login_title : PageTitle(hashRoute);
     }, [hashRoute, user]);
 
     if (user === null && !sessionChecked) {
         return (
             <main className="pt-32 text-center">
-                <p role="status">Loading...</p>
+                <p role="status">{t.common_loading}</p>
             </main>
         );
     }
@@ -277,7 +277,7 @@ export const App = () => {
                     document.getElementById('main-content')?.focus();
                 }}
             >
-                Skip to content
+                {t.app_skip_to_content}
             </a>
 
             {/* On wide windows the rail and the page sit side by side, centered as one group.
@@ -297,7 +297,7 @@ export const App = () => {
                         ) : (
                             <div className="flex flex-col justify-center items-center py-4 mb-4">
                                 <LoginDialog error={errorMsg} setErrorMsg={setErrorMsg} doRefresh={doRefresh} />
-                                <strong>Your session has expired, please login again.</strong>
+                                <strong>{t.app_session_expired}</strong>
                             </div>
                         )}
                     </>

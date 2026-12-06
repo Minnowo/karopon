@@ -8,8 +8,10 @@ import {
     ComputeYAxisTicks,
     CommonUnit,
     FormatWithUnit,
+    SeriesName,
 } from './graph';
-import {NoInformationMessage} from './common';
+import {GROUP_BY_LABELS} from './common';
+import {messages as t} from '@i18n';
 import {useElementWidth} from '../../hooks/useElementWidth';
 import {GroupBy} from '../../api/types_stats';
 import {GraphSrTable} from './graph_sr_table';
@@ -155,7 +157,7 @@ export function StackedBarGraph2({
                     <select
                         className={`px-3 py-1`}
                         value={curTimeRange}
-                        aria-label="Time range"
+                        aria-label={t.chart_time_range}
                         onInput={(e) => onTimeRangeChange(Number((e.target as HTMLSelectElement).value))}
                     >
                         {timeRanges &&
@@ -170,12 +172,12 @@ export function StackedBarGraph2({
                     <select
                         className={`px-3 py-1`}
                         value={groupBy}
-                        aria-label="Group by"
+                        aria-label={t.chart_group_by}
                         onInput={(e) => onGroupByChange((e.target as HTMLSelectElement).value as GroupBy)}
                     >
                         {Object.values(GroupBy).map((value) => (
                             <option key={value} value={value}>
-                                {value}
+                                {GROUP_BY_LABELS[value]}
                             </option>
                         ))}
                     </select>
@@ -184,10 +186,10 @@ export function StackedBarGraph2({
             </div>
 
             {data.rows.length === 0 ? (
-                <div className="p-4 text-center text-c-primary">{NoInformationMessage}</div>
+                <div className="p-4 text-center text-c-primary">{t.chart_no_information}</div>
             ) : (
                 <>
-                    <GraphSrTable caption="Chart data" data={data} cols={visibleCols} groupBy={groupBy} fmt={fmt} />
+                    <GraphSrTable caption={t.chart_data_caption} data={data} cols={visibleCols} groupBy={groupBy} fmt={fmt} />
                     <div className="relative">
                         <svg
                             aria-hidden="true"
@@ -219,24 +221,24 @@ export function StackedBarGraph2({
                                             {commonUnit}
                                         </text>
                                     )}
-                                    {yAxisTicks.map((t) => (
-                                        <g key={t.label + t.y}>
+                                    {yAxisTicks.map((tick) => (
+                                        <g key={tick.label + tick.y}>
                                             <line
                                                 x1={PAD - 4}
-                                                y1={t.y}
+                                                y1={tick.y}
                                                 x2={PAD}
-                                                y2={t.y}
+                                                y2={tick.y}
                                                 stroke="currentColor"
                                                 strokeOpacity="0.4"
                                             />
                                             <text
                                                 x={PAD - 6}
-                                                y={t.y + 3}
+                                                y={tick.y + 3}
                                                 fill="currentColor"
                                                 className="text-chart-sm"
                                                 text-anchor="end"
                                             >
-                                                {t.label}
+                                                {tick.label}
                                             </text>
                                         </g>
                                     ))}
@@ -317,7 +319,11 @@ export function StackedBarGraph2({
                                                     }}
                                                 />
                                                 <span>
-                                                    {data.labels[k]}: {FormatWithUnit(fmt(val), data.units?.[k] ?? '')} ({pct}%)
+                                                    {t.chart_bar_tooltip_item(
+                                                        SeriesName(data, k),
+                                                        FormatWithUnit(fmt(val), data.units?.[k] ?? ''),
+                                                        pct
+                                                    )}
                                                 </span>
                                             </div>
                                         );
@@ -326,7 +332,7 @@ export function StackedBarGraph2({
                                     style={{whiteSpace: 'nowrap'}}
                                     className="font-bold mt-0.5 border-t border-c-outline-variant pt-0.5"
                                 >
-                                    Total: {FormatWithUnit(fmt(clickedBar.total), commonUnit)}
+                                    {t.chart_total(FormatWithUnit(fmt(clickedBar.total), commonUnit))}
                                 </div>
                             </div>
                         )}
@@ -349,7 +355,7 @@ export function StackedBarGraph2({
                                         className="min-w-4 w-4 min-h-4 h-4 rounded-sm"
                                         style={{backgroundColor: data.colors[i]}}
                                     />
-                                    <span className="word-break-word">{k}</span>
+                                    <span className="word-break-word">{SeriesName(data, i)}</span>
                                 </div>
                             );
                         })}

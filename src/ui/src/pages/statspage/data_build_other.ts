@@ -3,6 +3,7 @@ import {AggregationFunc, GroupBy} from '../../api/types_stats';
 import {ApiGetBodyLogStatsTime} from '../../api/api';
 import {DateToGroupByBucket} from './data_build';
 import {ChartData, DataRow} from './common';
+import {messages as t} from '@i18n';
 
 export const BuildChartData = (
     events: UserEventFoodLog[],
@@ -17,13 +18,13 @@ export const BuildChartData = (
 
     for (let i = events.length - 1; i >= 0; i--) {
         const event = events[i];
-        const t = event.eventlog.user_time;
+        const userTime = event.eventlog.user_time;
 
-        if (t < rangeStartMs || t > rangeEndMs) {
+        if (userTime < rangeStartMs || userTime > rangeEndMs) {
             continue;
         }
 
-        const bucketKey = DateToGroupByBucket(groupBy, new Date(t));
+        const bucketKey = DateToGroupByBucket(groupBy, new Date(userTime));
         const val = keyGetter(event);
 
         let entry = buckets.get(bucketKey);
@@ -72,7 +73,7 @@ export const BuildChartData = (
     })).sort((a, b) => a.x - b.x);
 
     return {
-        labels: ['value'],
+        labels: [t.chart_value_series],
         colors: [color],
         rows,
     };

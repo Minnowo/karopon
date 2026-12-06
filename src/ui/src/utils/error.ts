@@ -1,10 +1,11 @@
 import {ApiError} from '../api/api';
+import {messages as t} from '@i18n';
 
 // UnreachableMessage is shown when a proxy in front of the server reports it is down.
-export const UnreachableMessage = 'Could not reach the server. Check the server URL or try again later.';
+export const UnreachableMessage = t.error_unreachable;
 
 // NoServerMessage is shown for an API error that came without a message, e.g. a proxy's error page.
-export const NoServerMessage = 'The server returned an unexpected error. Try again.';
+export const NoServerMessage = t.error_no_server;
 
 // PageErrorMessage returns the message to show for e on a page that has no
 // fields to put field errors on: the field messages themselves when there are
@@ -27,7 +28,7 @@ export const ErrorText = (e: unknown): string => {
     if (e instanceof Error) {
         return e.message;
     }
-    return `An unknown error occurred: ${e}`;
+    return t.error_unknown(e);
 };
 
 export const GetErrorHandler =
@@ -41,7 +42,7 @@ export const GetErrorHandler =
         } else if (e instanceof Error) {
             setErrorMsgFunc(e.message);
         } else {
-            setErrorMsgFunc(`An unknown error occurred: ${e}`);
+            setErrorMsgFunc(t.error_unknown(e));
         }
     };
 

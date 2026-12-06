@@ -8,6 +8,7 @@ import {TblUserDashboard, TblUserExercise} from '../../api/types';
 import {ApiGetUserExercises} from '../../api/api';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {DropdownButton} from '../../components/drop_down_button';
+import {messages as t} from '@i18n';
 
 type DashboardProps = {
     baseState: BaseState;
@@ -45,12 +46,12 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
             const parsed = JSON.parse(dashboard.data);
 
             if (!Array.isArray(parsed)) {
-                return {savedCards: [], parseError: 'Dashboard data is not a list of charts'};
+                return {savedCards: [], parseError: t.stats_view_not_list};
             }
 
             return {savedCards: NormalizeCardIds(parsed as DashboardCard[]), parseError: null};
         } catch (e) {
-            return {savedCards: [], parseError: e instanceof Error ? e.message : `An unknown error occurred: ${e}`};
+            return {savedCards: [], parseError: e instanceof Error ? e.message : t.error_unknown(e)};
         }
     }, [dashboard.data]);
 
@@ -163,7 +164,7 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
         // write - drop it the same way cancelling its editor would.
         const isDraft = isDraftCard(removed.id);
 
-        if (!isDraft && !confirm(`Do you want to delete the chart "${removed.title}"?`)) {
+        if (!isDraft && !confirm(t.stats_card_delete_confirm(removed.title))) {
             return;
         }
 
@@ -188,7 +189,7 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
             return;
         }
 
-        const copy = {...source, id: NextCardId(cards), title: `${source.title} Copy`};
+        const copy = {...source, id: NextCardId(cards), title: t.stats_copy_name(source.title)};
         const insertAt = index + 1;
         const next = [...cards.slice(0, insertAt), copy, ...cards.slice(insertAt)];
 
@@ -237,32 +238,32 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
                     <select
                         className="px-2 py-1"
                         value={addType}
-                        aria-label="New chart type"
+                        aria-label={t.stats_card_type_label}
                         onChange={(e) => setAddType((e.target as HTMLSelectElement).value as ChartType)}
                     >
-                        {(Object.keys(CHART_LABELS) as ChartType[]).map((t) => (
-                            <option key={t} value={t}>
-                                {CHART_LABELS[t]}
+                        {(Object.keys(CHART_LABELS) as ChartType[]).map((ct) => (
+                            <option key={ct} value={ct}>
+                                {CHART_LABELS[ct]}
                             </option>
                         ))}
                     </select>
                     <button className="btn-outlined-success px-3 py-1 wsnw" onClick={handleAddChart} disabled={saving}>
-                        + Add Chart
+                        {t.stats_card_add}
                     </button>
                 </div>
 
                 <DropdownButton
-                    ariaLabel="Dashboard actions"
+                    ariaLabel={t.stats_view_actions}
                     actions={[
                         {
-                            label: 'Rename View',
+                            label: t.stats_view_rename,
                             onClick: () => {
                                 setRenameError(null);
                                 setRenaming(true);
                             },
                         },
                         {
-                            label: 'Delete View',
+                            label: t.stats_view_delete,
                             dangerous: true,
                             onClick: () => onDelete({id: dashboard.id, name: dashboard.name, cards}),
                         },
@@ -272,9 +273,9 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
 
             {renaming && (
                 <AddEditDashboardPanel
-                    titleLabel="Rename View"
+                    titleLabel={t.stats_view_rename}
                     initialName={dashboard.name}
-                    confirmLabel="Save"
+                    confirmLabel={t.common_save}
                     saving={saving}
                     error={renameError}
                     onConfirm={handleRename}

@@ -1,5 +1,5 @@
 import {Dispatch, StateUpdater, useId, useState} from 'preact/hooks';
-import {CardTimeUnit, CommonRanges, DashboardCard, EXERCISE_MEASURE_LABELS, TimeRange, TimeUnit} from './common';
+import {CardTimeUnit, CommonRanges, DashboardCard, EXERCISE_MEASURE_LABELS, GROUP_BY_LABELS, TimeRange, TimeUnit} from './common';
 import {TblUserBodyMetric, TblUserExercise} from '../../api/types';
 import {ExerciseMeasure, ExerciseMeasureValues} from '../../api/types_stats_exercises';
 import {AggregationFunc, GroupBy} from '../../api/types_stats';
@@ -14,6 +14,14 @@ import {MacroMultiSelect} from './macro_multiselect';
 import {EventLogMultiSelect} from './eventlog_multiselect';
 import {ExercisePicker} from './exercise_picker';
 import {ErrorDiv} from '../../components/error_div';
+import {messages as t} from '@i18n';
+
+const AGGREGATION_LABELS: Record<AggregationFunc, string> = {
+    [AggregationFunc.Sum]: t.stats_aggregation_sum,
+    [AggregationFunc.Avg]: t.stats_aggregation_avg,
+    [AggregationFunc.Min]: t.stats_aggregation_min,
+    [AggregationFunc.Max]: t.stats_aggregation_max,
+};
 
 type TimeRangePanelProps = {
     range: TimeRange;
@@ -57,19 +65,19 @@ function TimeRangePanel({
                     className="px-2"
                     onClick={onToggleExpand}
                     aria-expanded={expanded}
-                    aria-label={expanded ? 'Close time range' : 'Edit time range'}
+                    aria-label={expanded ? t.stats_range_close_label : t.stats_range_edit_label}
                 >
                     {expanded ? '\u25BE' : '\u25B8'}
                 </button>
                 <h5 className="flex-1 wsnw overflow-hidden text-ellipsis">{range.name}</h5>
                 <DropdownButton
-                    ariaLabel={`Actions for ${range.name}`}
+                    ariaLabel={t.common_actions_for(range.name)}
                     actions={[
-                        {label: expanded ? 'Close' : 'Edit', onClick: onToggleExpand},
-                        {label: 'Move Up', disabled: isFirst, onClick: onMoveUp},
-                        {label: 'Move Down', disabled: isLast, onClick: onMoveDown},
-                        {label: 'Duplicate', onClick: onDuplicate},
-                        {label: 'Delete', dangerous: true, disabled: !canRemove, onClick: onRemove},
+                        {label: expanded ? t.common_close : t.common_edit, onClick: onToggleExpand},
+                        {label: t.stats_move_up, disabled: isFirst, onClick: onMoveUp},
+                        {label: t.stats_move_down, disabled: isLast, onClick: onMoveDown},
+                        {label: t.common_duplicate, onClick: onDuplicate},
+                        {label: t.common_delete, dangerous: true, disabled: !canRemove, onClick: onRemove},
                     ]}
                 />
             </div>
@@ -77,7 +85,7 @@ function TimeRangePanel({
             {expanded && (
                 <div className="surface-2 flex flex-col gap-2">
                     <label className="flex flex-col gap-1">
-                        Name
+                        {t.common_name}
                         <input
                             className="w-full"
                             type="text"
@@ -86,11 +94,11 @@ function TimeRangePanel({
                         />
                     </label>
                     <div className="flex flex-col gap-1">
-                        <label htmlFor={startId}>Start Time</label>
+                        <label htmlFor={startId}>{t.stats_range_start}</label>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1">
                             <TimeRangeInput
                                 id={startId}
-                                label="Start time"
+                                label={t.stats_range_start_input}
                                 range={range.rangeStart}
                                 onChange={(v) => onChange({...range, rangeStart: v})}
                             />
@@ -100,11 +108,11 @@ function TimeRangePanel({
                         </div>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <label htmlFor={endId}>End Time</label>
+                        <label htmlFor={endId}>{t.stats_range_end}</label>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1">
                             <TimeRangeInput
                                 id={endId}
-                                label="End time"
+                                label={t.stats_range_end_input}
                                 range={range.rangeEnd}
                                 onChange={(v) => onChange({...range, rangeEnd: v})}
                             />
@@ -114,20 +122,20 @@ function TimeRangePanel({
                         </div>
                     </div>
                     <label className="flex flex-col gap-1">
-                        Group By
+                        {t.stats_group_by}
                         <select
                             value={range.groupBy}
                             onInput={(e) => onChange({...range, groupBy: (e.target as HTMLSelectElement).value as GroupBy})}
                         >
                             {Object.values(GroupBy).map((value) => (
                                 <option key={value} value={value}>
-                                    {value}
+                                    {GROUP_BY_LABELS[value]}
                                 </option>
                             ))}
                         </select>
                     </label>
                     <label className="flex flex-col gap-1">
-                        Aggregation
+                        {t.goal_aggregation}
                         <select
                             value={range.aggregationFunc}
                             onInput={(e) =>
@@ -136,7 +144,7 @@ function TimeRangePanel({
                         >
                             {Object.values(AggregationFunc).map((value) => (
                                 <option key={value} value={value}>
-                                    {value}
+                                    {AGGREGATION_LABELS[value]}
                                 </option>
                             ))}
                         </select>
@@ -156,15 +164,15 @@ type TimeUnitSelectProps = {
 function TimeUnitSelect({draft, onDraftChange}: TimeUnitSelectProps) {
     return (
         <label className="flex flex-col gap-1">
-            Time Unit
+            {t.stats_time_unit}
             <select
                 value={CardTimeUnit(draft)}
                 onInput={(e) => onDraftChange({...draft, timeUnit: (e.target as HTMLSelectElement).value as TimeUnit})}
             >
-                <option value="hours">Hours</option>
-                <option value="minutes">Minutes</option>
-                <option value="days">Days</option>
-                <option value="mixed">Mixed (1d 3h 23m)</option>
+                <option value="hours">{t.stats_time_unit_hours}</option>
+                <option value="minutes">{t.stats_time_unit_minutes}</option>
+                <option value="days">{t.stats_time_unit_days}</option>
+                <option value="mixed">{t.stats_time_unit_mixed}</option>
             </select>
         </label>
     );
@@ -214,9 +222,9 @@ export function DashboardCardEditor({
         const template = group === 'current' ? timeRanges[idx] : CommonRanges[idx];
 
         const newRange: TimeRange = template
-            ? {...template, name: `${template.name} Copy`}
+            ? {...template, name: t.stats_copy_name(template.name)}
             : {
-                  name: 'New Range',
+                  name: t.stats_range_new,
                   rangeStart: 'now-24h',
                   rangeEnd: 'now',
                   groupBy: GroupBy.Minute,
@@ -254,7 +262,7 @@ export function DashboardCardEditor({
 
     const handleDuplicateTimeRange = (index: number) => {
         const insertAt = index + 1;
-        const duplicate: TimeRange = {...timeRanges[index], name: `${timeRanges[index].name} Copy`};
+        const duplicate: TimeRange = {...timeRanges[index], name: t.stats_copy_name(timeRanges[index].name)};
         setTimeRanges([...timeRanges.slice(0, insertAt), duplicate, ...timeRanges.slice(insertAt)]);
         setExpandedRangeIndex(insertAt);
     };
@@ -268,7 +276,7 @@ export function DashboardCardEditor({
             <ErrorDiv errorMsg={saveError} />
 
             <label className="flex flex-col gap-1">
-                Title
+                {t.stats_title}
                 <input
                     className="w-full"
                     value={draft.title}
@@ -278,7 +286,7 @@ export function DashboardCardEditor({
 
             {draft.type === 'time' && (
                 <div className="flex flex-col gap-2">
-                    <h4>Tags</h4>
+                    <h4>{t.goal_tags}</h4>
                     <TagInput
                         namespaces={namespaces}
                         setNamespaces={setNamespaces}
@@ -292,7 +300,7 @@ export function DashboardCardEditor({
 
             {draft.type === 'bodylog' && (
                 <div className="flex flex-col gap-2">
-                    <h4>Body Metrics</h4>
+                    <h4>{t.stats_section_body_metrics}</h4>
                     <BodyMetricMultiSelect
                         bodyMetrics={bodyMetrics}
                         selected={draft.selectedMetrics ?? []}
@@ -304,7 +312,7 @@ export function DashboardCardEditor({
             {draft.type === 'exercise' && (
                 <div className="flex flex-col gap-2">
                     <label className="flex flex-col gap-1">
-                        Measure
+                        {t.stats_measure}
                         <select
                             value={draft.exerciseMeasure ?? 'TIME'}
                             onChange={(e) =>
@@ -324,7 +332,7 @@ export function DashboardCardEditor({
                     {(draft.exerciseMeasure ?? 'TIME') === 'TIME' && (
                         <TimeUnitSelect draft={draft} onDraftChange={onDraftChange} />
                     )}
-                    <h4>Exercises</h4>
+                    <h4>{t.workout_tab_exercises}</h4>
                     <ExercisePicker
                         exercises={exercises}
                         selected={draft.selectedExercises ?? []}
@@ -335,7 +343,7 @@ export function DashboardCardEditor({
 
             {draft.type === 'macros' && (
                 <div className="flex flex-col gap-2">
-                    <h4>Macros / Calories</h4>
+                    <h4>{t.stats_section_macros}</h4>
                     <MacroMultiSelect
                         selected={draft.visibleMacros ?? []}
                         onChange={(visibleMacros) => onDraftChange({...draft, visibleMacros})}
@@ -345,7 +353,7 @@ export function DashboardCardEditor({
 
             {draft.type === 'eventlogs' && (
                 <div className="flex flex-col gap-2">
-                    <h4>Blood Glucose / Insulin</h4>
+                    <h4>{t.stats_section_eventlogs}</h4>
                     <EventLogMultiSelect
                         selected={draft.visibleEventLogs ?? []}
                         onChange={(visibleEventLogs) => onDraftChange({...draft, visibleEventLogs})}
@@ -354,15 +362,15 @@ export function DashboardCardEditor({
             )}
 
             <div className="flex flex-col gap-2">
-                <h4>Time Ranges</h4>
+                <h4>{t.stats_time_ranges}</h4>
                 <div class="flex flex-row flex-wrap gap-2 items-center">
                     <select
                         className="px-2 py-1"
                         value={addTemplateKey}
-                        aria-label="Add from template"
+                        aria-label={t.stats_range_template}
                         onChange={(e) => setAddTemplateKey((e.target as HTMLSelectElement).value)}
                     >
-                        <optgroup label="Defaults">
+                        <optgroup label={t.stats_range_defaults}>
                             {CommonRanges.map((r, i) => (
                                 <option key={`default-${i}`} value={`default-${i}`}>
                                     {r.name}
@@ -370,7 +378,7 @@ export function DashboardCardEditor({
                             ))}
                         </optgroup>
                         {timeRanges.length > 0 && (
-                            <optgroup label="Current">
+                            <optgroup label={t.stats_range_current}>
                                 {timeRanges.map((r, i) => (
                                     <option key={`current-${i}`} value={`current-${i}`}>
                                         {r.name}
@@ -380,7 +388,7 @@ export function DashboardCardEditor({
                         )}
                     </select>
                     <button className="btn-outlined-success wsnw" onClick={handleAddTimeRange}>
-                        + Add
+                        {t.stats_range_add}
                     </button>
                 </div>
                 <div className="flex flex-col gap-1">
@@ -406,47 +414,41 @@ export function DashboardCardEditor({
             </div>
 
             <div className="flex flex-col gap-2">
-                <h4>Other Options</h4>
+                <h4>{t.stats_other_options}</h4>
                 {/* Exercise charts always come from the server. */}
                 {draft.type !== 'exercise' && (
-                    <label
-                        className="flex items-center gap-2 cursor-pointer"
-                        title="If chart data should come from the server or only in-memory. If using large time ranges, this is recommended."
-                    >
+                    <label className="flex items-center gap-2 cursor-pointer" title={t.stats_use_network_hint}>
                         <input
                             type="checkbox"
                             checked={draft.useNetwork}
                             onChange={(e) => onDraftChange({...draft, useNetwork: e.currentTarget.checked})}
                         />
-                        <span>Use Network Data</span>
+                        <span>{t.stats_use_network}</span>
                     </label>
                 )}
-                <label
-                    className="flex items-center gap-2 cursor-pointer"
-                    title="Don't show the numeric value text for data points that are 0."
-                >
+                <label className="flex items-center gap-2 cursor-pointer" title={t.stats_hide_zero_hint}>
                     <input
                         type="checkbox"
                         checked={draft.hideZeroValues ?? false}
                         onChange={(e) => onDraftChange({...draft, hideZeroValues: e.currentTarget.checked})}
                     />
-                    <span>Hide Zero Values</span>
+                    <span>{t.stats_hide_zero}</span>
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer" title="Don't show any numeric value text on the chart.">
+                <label className="flex items-center gap-2 cursor-pointer" title={t.stats_hide_value_labels_hint}>
                     <input
                         type="checkbox"
                         checked={draft.hideValueLabels ?? false}
                         onChange={(e) => onDraftChange({...draft, hideValueLabels: e.currentTarget.checked})}
                     />
-                    <span>Hide Value Labels</span>
+                    <span>{t.stats_hide_value_labels}</span>
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer" title="Show a Y-axis with approximate values.">
+                <label className="flex items-center gap-2 cursor-pointer" title={t.stats_show_y_axis_hint}>
                     <input
                         type="checkbox"
                         checked={draft.showYAxis ?? false}
                         onChange={(e) => onDraftChange({...draft, showYAxis: e.currentTarget.checked})}
                     />
-                    <span>Show Y-Axis</span>
+                    <span>{t.stats_show_y_axis}</span>
                 </label>
             </div>
         </div>

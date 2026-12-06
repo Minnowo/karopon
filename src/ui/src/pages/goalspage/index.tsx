@@ -8,6 +8,7 @@ import {NewTblUserGoal} from '../../api/factories';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {GoalPanel} from './goal_panel';
 import {LoadMore, useListPaging} from '../../components/load_more';
+import {messages as t} from '@i18n';
 
 export function GoalsPage(state: BaseState) {
     const [showNewGoalPanel, setShowNewGoalPanel] = useState<boolean>(false);
@@ -26,7 +27,7 @@ export function GoalsPage(state: BaseState) {
         } else if (e instanceof Error) {
             setErrorMsg(e);
         } else {
-            setErrorMsg(`An unknown error occurred: ${e}`);
+            setErrorMsg(t.error_unknown(e));
         }
     };
 
@@ -51,7 +52,7 @@ export function GoalsPage(state: BaseState) {
     };
 
     const deleteGoal = (goal: TblUserGoal) => {
-        if (confirm('Delete this goal?')) {
+        if (confirm(t.goal_delete_confirm)) {
             ApiDeleteUserGoal(goal)
                 .then(() => state.setGoals((oldGoals) => oldGoals.filter((g) => g.id !== goal.id)))
                 .catch(handleErr);
@@ -67,7 +68,7 @@ export function GoalsPage(state: BaseState) {
                         newGoal.current = NewTblUserGoal({target_value: 1500});
                     }}
                 >
-                    New Goal
+                    {t.goal_new}
                 </button>
             </div>
 
@@ -99,7 +100,7 @@ export function GoalsPage(state: BaseState) {
 
             <div className="grid gap-4">
                 {state.goals.length === 0 ? (
-                    <h3 className="text-center py-32">No goals found.</h3>
+                    <h3 className="text-center py-32">{t.goal_empty}</h3>
                 ) : (
                     <div ref={paging.listRef} className="contents">
                         {state.goals.slice(0, paging.shown).map((g: TblUserGoal) => (
@@ -115,7 +116,7 @@ export function GoalsPage(state: BaseState) {
                 )}
             </div>
 
-            <LoadMore paging={paging} itemsName="goals" />
+            <LoadMore paging={paging} itemsName={t.goal_items} />
         </>
     );
 }

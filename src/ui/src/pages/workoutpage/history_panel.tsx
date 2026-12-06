@@ -7,6 +7,7 @@ import {StepActualText, StepTargetText, WorkoutLogText} from './workout_log_text
 import {ActualInputs} from './runner';
 import {Actuals} from './run_state';
 import {LOCALE} from '../../i18n/locale';
+import {messages as t} from '@i18n';
 
 type WorkoutLogPanelProps = {
     log: WorkoutLogWithSteps;
@@ -31,7 +32,7 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                     <h2 className="inline">{workoutlog.name}</h2>
                     <small className="block">
                         {new Date(workoutlog.start_time).toLocaleString(LOCALE, {hour12})} - {FormatDuration(activeMs)} -{' '}
-                        {workoutlog.completed ? 'completed' : 'ended early'}
+                        {workoutlog.completed ? t.workout_log_completed : t.workout_log_ended_early}
                     </small>
                 </summary>
 
@@ -43,10 +44,12 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                                     <strong>{s.name}</strong> - {StepTargetText(s)}
                                 </span>
                                 <small>
-                                    {s.actual_seconds === 0 ? 'skipped' : FormatDuration(s.actual_seconds * 1000)}
-                                    {draft === null && StepActualText(s) && s.actual_seconds > 0
-                                        ? ` - did ${StepActualText(s)}`
-                                        : ''}
+                                    {s.actual_seconds === 0
+                                        ? t.workout_skipped
+                                        : t.workout_step_time(
+                                              FormatDuration(s.actual_seconds * 1000),
+                                              draft === null ? StepActualText(s) : ''
+                                          )}
                                 </small>
                             </div>
                             {draft !== null && s.actual_seconds > 0 && s.kind !== 'timed' && (
@@ -58,7 +61,7 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                     {draft !== null ? (
                         <>
                             <label className="flex flex-col gap-1">
-                                Note
+                                {t.workout_note}
                                 <textarea
                                     rows={2}
                                     value={draft.workoutlog.note}
@@ -69,7 +72,7 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                                 />
                             </label>
                             <div className="flex justify-end gap-2">
-                                <button onClick={() => setDraft(null)}>Cancel</button>
+                                <button onClick={() => setDraft(null)}>{t.common_cancel}</button>
                                 <button
                                     className="btn-success"
                                     onClick={() => {
@@ -77,7 +80,7 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                                         setDraft(null);
                                     }}
                                 >
-                                    Save
+                                    {t.common_save}
                                 </button>
                             </div>
                         </>
@@ -87,11 +90,11 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                 </div>
             </details>
             <DropdownButton
-                ariaLabel={`Actions for ${workoutlog.name}`}
+                ariaLabel={t.common_actions_for(workoutlog.name)}
                 actions={[
-                    {label: 'Edit', onClick: () => setDraft(structuredClone(log))},
-                    {label: 'Copy as Text', onClick: () => void CopyText(WorkoutLogText(log))},
-                    {label: 'Delete', dangerous: true, onClick: () => deleteLog(log)},
+                    {label: t.common_edit, onClick: () => setDraft(structuredClone(log))},
+                    {label: t.common_copy_as_text, onClick: () => void CopyText(WorkoutLogText(log))},
+                    {label: t.common_delete, dangerous: true, onClick: () => deleteLog(log)},
                 ]}
             />
         </div>

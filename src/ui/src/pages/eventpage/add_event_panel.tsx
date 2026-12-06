@@ -24,6 +24,7 @@ import {DAY_IN_MS, TimeLocalMS} from '../../utils/time';
 import {AddFoodlogPanelRow} from '../../components/add_foodlog_row';
 import {NumberInput} from '../../components/number_input';
 import {TimeInput} from '../../components/time_input';
+import {messages as t} from '@i18n';
 
 // RowErrors holds the server's messages for one food row.
 type RowErrors = {
@@ -269,25 +270,30 @@ export function AddEventsPanel(p: AddEventsPanelState) {
                 <>
                     {/* For type 1 diabetes: the injection and finger-prick side changes daily, so it is not always the same spot. */}
                     <div>
-                        <dt>Side today</dt>
-                        <dd>{`${days % 2 === 0 ? 'Left' : 'Right'}-${days % 4 <= 1 ? 'Upper' : 'Lower'}`}</dd>
+                        <dt>{t.event_side_today}</dt>
+                        <dd>
+                            {t.event_side_today_value(
+                                days % 2 === 0 ? t.event_side_left : t.event_side_right,
+                                days % 4 <= 1 ? t.event_side_upper : t.event_side_lower
+                            )}
+                        </dd>
                     </div>
                     <div>
-                        <dt>Insulin calc</dt>
+                        <dt>{t.event_insulin_calc}</dt>
                         <dd>{insulin.toFixed(1)}</dd>
                     </div>
                 </>
             )}
             <div>
-                <dt>Carbs</dt>
+                <dt>{t.common_carbs}</dt>
                 <dd>{totals.carb.toFixed(1)}</dd>
             </div>
             <div>
-                <dt>Net carbs</dt>
+                <dt>{t.event_net_carbs}</dt>
                 <dd>{netCarb.toFixed(1)}</dd>
             </div>
             <div>
-                <dt>Calories</dt>
+                <dt>{t.event_calories}</dt>
                 <dd>{calories}</dd>
             </div>
         </dl>
@@ -316,8 +322,8 @@ export function AddEventsPanel(p: AddEventsPanelState) {
                             dataDisplayStr={(d: TblUserEvent) => d.name}
                             dataSearchStr={(d: TblUserEvent) => d.name}
                             className="w-full"
-                            placeholder="Event Name"
-                            noResultsText="New Event"
+                            placeholder={t.event_name_placeholder}
+                            noResultsText={t.event_new}
                             allowFreeText
                             invalid={eventNameError !== undefined}
                             errorId={eventNameErrorId}
@@ -343,7 +349,7 @@ export function AddEventsPanel(p: AddEventsPanelState) {
                     </div>
 
                     <TimeInput
-                        ariaLabel="Event time"
+                        ariaLabel={t.event_time_label}
                         skipTabIndex={true}
                         value={new Date(eventTime)}
                         onChange={setEventTime}
@@ -355,7 +361,7 @@ export function AddEventsPanel(p: AddEventsPanelState) {
                         <NumberInput
                             className="flex-1 flex-grow"
                             innerClassName="w-full min-w-12"
-                            label="Blood Sugar"
+                            label={t.event_blood_sugar}
                             value={bloodSugar}
                             onValueChange={setBloodSugar}
                             min={0}
@@ -363,7 +369,7 @@ export function AddEventsPanel(p: AddEventsPanelState) {
                     )}
                 </div>
 
-                <ul aria-label="Foods" className="flex flex-col gap-2">
+                <ul aria-label={t.event_foods_label} className="flex flex-col gap-2">
                     {foods.current.map((food: TblUserFoodLogWithKey, index: number) => {
                         return (
                             <AddFoodlogPanelRow
@@ -392,7 +398,7 @@ export function AddEventsPanel(p: AddEventsPanelState) {
                         <NumberInput
                             className="flex-1 flex-grow"
                             innerClassName="w-full min-w-12"
-                            label="Insulin To Carb Ratio"
+                            label={t.event_insulin_to_carb_ratio}
                             value={insulinToCarbRatio}
                             onValueChange={setInsulinToCarbRatio}
                             min={0}
@@ -400,7 +406,7 @@ export function AddEventsPanel(p: AddEventsPanelState) {
                         <NumberInput
                             className="flex-1 flex-grow"
                             innerClassName="w-full min-w-12"
-                            label="Insulin Taken"
+                            label={t.event_insulin_taken}
                             value={insulinTaken}
                             onValueChange={setInsulinTaken}
                             min={0}

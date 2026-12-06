@@ -3,6 +3,7 @@ import {ActivityWithTag, UpdateUserActivityRequest} from '../../api/types';
 import {DropdownButton} from '../../components/drop_down_button';
 import {TagChip} from '../../components/tag_chip';
 import {AddActivityPanel} from './add_activity_panel';
+import {messages as t} from '@i18n';
 
 type ActivityEditPanelProps = {
     namespaces: string[];
@@ -32,15 +33,13 @@ export function ActivityEditPanel({
                         <h2 className="min-w-0 word-break-word">{activity.name}</h2>
                         <TagChip tag={tag} color={tagColors?.get(tag.namespace)} />
                     </div>
-                    <small className="word-break-word">
-                        {activity.duration} min{activity.note ? ` - ${activity.note}` : ''}
-                    </small>
+                    <small className="word-break-word">{t.activity_duration(activity.duration, activity.note)}</small>
                 </div>
                 <DropdownButton
-                    ariaLabel={`Actions for ${activity.name}`}
+                    ariaLabel={t.common_actions_for(activity.name)}
                     actions={[
-                        {label: 'Edit', onClick: () => setShowEdit(true)},
-                        {label: 'Delete', dangerous: true, onClick: () => deleteActivity(activityWithTag)},
+                        {label: t.common_edit, onClick: () => setShowEdit(true)},
+                        {label: t.common_delete, dangerous: true, onClick: () => deleteActivity(activityWithTag)},
                     ]}
                 />
             </div>
@@ -49,8 +48,8 @@ export function ActivityEditPanel({
                     namespaces={namespaces}
                     setNamespaces={setNamespaces}
                     tagColors={tagColors}
-                    title="Edit Break Activity"
-                    submitLabel="Save"
+                    title={t.activity_edit_title}
+                    submitLabel={t.common_save}
                     initial={{
                         name: activity.name,
                         tag_namespace: tag.namespace,

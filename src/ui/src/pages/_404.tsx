@@ -1,8 +1,10 @@
+import {messages as t} from '@i18n';
+
 export function NotFound() {
     return (
         <section>
-            <h1>404: Not Found</h1>
-            <p>It's gone :(</p>
+            <h1>{t.notfound_title}</h1>
+            <p>{t.notfound_text}</p>
         </section>
     );
 }

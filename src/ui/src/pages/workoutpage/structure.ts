@@ -1,4 +1,5 @@
 import {StepKind, TblUserExercise, TblUserWorkout} from '../../api/types';
+import {messages as t} from '@i18n';
 
 export type WorkoutStep = {
     exercise_id: number;
@@ -52,10 +53,10 @@ export type WorkoutStructure = {
 export const EmptyStructure = (): WorkoutStructure => ({v: 1, sets: [], cues: {...DEFAULT_CUES}});
 
 export const STEP_KIND_LABELS: Record<StepKind, string> = {
-    timed: 'Timed',
-    reps: 'Reps',
-    weighted: 'Weighted reps',
-    distance: 'Distance',
+    timed: t.workout_kind_timed,
+    reps: t.workout_reps,
+    weighted: t.workout_kind_weighted,
+    distance: t.workout_distance,
 };
 
 export const NewWorkoutStep = (exerciseID: number): WorkoutStep => ({
@@ -93,33 +94,33 @@ export const ParseStructure = (s: string): WorkoutStructure => {
 export const StringifyStructure = (s: WorkoutStructure): string => JSON.stringify(s);
 
 // Short text for a step target, e.g. "20s", "10 reps", "8 x 60 kg", "5 km".
-export const TargetText = (kind: StepKind, t: Pick<WorkoutStep, 'seconds' | 'reps' | 'weight' | 'distance' | 'unit'>): string => {
+export const TargetText = (kind: StepKind, v: Pick<WorkoutStep, 'seconds' | 'reps' | 'weight' | 'distance' | 'unit'>): string => {
     switch (kind) {
         case 'timed':
-            return `${t.seconds}s`;
+            return `${v.seconds}s`;
         case 'reps':
-            return `${t.reps} reps`;
+            return t.workout_target_reps(v.reps);
         case 'weighted':
-            return `${t.reps} x ${t.weight} ${t.unit}`.trim();
+            return `${v.reps} x ${v.weight} ${v.unit}`.trim();
         case 'distance':
-            return `${t.distance} ${t.unit}`.trim();
+            return `${v.distance} ${v.unit}`.trim();
     }
 };
 
 export const ExerciseText = (exercise: TblUserExercise): string =>
-    [exercise.name, exercise.note ? `Note: ${exercise.note}` : null].filter((x) => x !== null).join('\n');
+    [exercise.name, exercise.note ? t.exercise_text_note(exercise.note) : null].filter((x) => x !== null).join('\n');
 
 export const WorkoutText = (workout: TblUserWorkout, exercises: TblUserExercise[]): string => {
     const exMap = new Map(exercises.map((e) => [e.id, e]));
     const s = ParseStructure(workout.structure);
 
-    const lines = [workout.name, workout.note ? `Note: ${workout.note}` : null].filter((x) => x !== null);
+    const lines = [workout.name, workout.note ? t.workout_text_note(workout.note) : null].filter((x) => x !== null);
 
     s.sets.forEach((set, i) => {
-        lines.push('', `${set.name || `Set ${i + 1}`}${set.rounds > 1 ? ` (x${set.rounds})` : ''}`);
+        lines.push('', `${set.name || t.workout_set_default(i + 1)}${set.rounds > 1 ? ` (x${set.rounds})` : ''}`);
         for (const st of set.steps) {
             const ex = exMap.get(st.exercise_id);
-            lines.push(`  ${ex ? ex.name : '(deleted exercise)'} - ${TargetText(st.kind, st)}`);
+            lines.push(`  ${ex ? ex.name : t.workout_deleted_exercise} - ${TargetText(st.kind, st)}`);
         }
     });
 

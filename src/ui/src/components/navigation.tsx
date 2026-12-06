@@ -9,6 +9,7 @@ import {useEffect, useRef} from 'preact/hooks';
 import {TblUser} from '../api/types';
 import {DropdownButton} from './drop_down_button';
 import {Icon, IconName} from './icons';
+import {messages as t} from '@i18n';
 
 type NavPage = {
     href: string;
@@ -19,22 +20,22 @@ type NavPage = {
 };
 
 export const NAV_PAGES: NavPage[] = [
-    {href: '#food', label: 'Food', icon: 'restaurant', inBar: true},
-    {href: '#time', label: 'Time', icon: 'timer', inBar: true},
-    {href: '#goals', label: 'Goals', icon: 'flag', inBar: false},
-    {href: '#body', label: 'Body', icon: 'monitorWeight', inBar: false},
-    {href: '#stats', label: 'Stats', icon: 'barChart', inBar: true},
-    {href: '#activity', label: 'Activity', icon: 'directionsRun', inBar: false},
-    {href: '#workout', label: 'Workout', icon: 'fitnessCenter', inBar: true},
+    {href: '#food', label: t.nav_food, icon: 'restaurant', inBar: true},
+    {href: '#time', label: t.nav_time, icon: 'timer', inBar: true},
+    {href: '#goals', label: t.nav_goals, icon: 'flag', inBar: false},
+    {href: '#body', label: t.nav_body, icon: 'monitorWeight', inBar: false},
+    {href: '#stats', label: t.nav_stats, icon: 'barChart', inBar: true},
+    {href: '#activity', label: t.nav_activity, icon: 'directionsRun', inBar: false},
+    {href: '#workout', label: t.nav_workout, icon: 'fitnessCenter', inBar: true},
 ];
 
 export const ACCOUNT_PAGES = [
-    {href: '#settings', label: 'Settings'},
-    {href: '#sessions', label: 'Sessions'},
-    {href: '#tags', label: 'Tags'},
-    {href: '#body-metrics', label: 'Body Metrics'},
-    {href: '#data-export', label: 'Data Export'},
-    {href: '#logout', label: 'Log out'},
+    {href: '#settings', label: t.nav_settings},
+    {href: '#sessions', label: t.nav_sessions},
+    {href: '#tags', label: t.nav_tags},
+    {href: '#body-metrics', label: t.nav_body_metrics},
+    {href: '#data-export', label: t.nav_data_export},
+    {href: '#logout', label: t.nav_log_out},
 ];
 
 // CurrentPage returns the href of the nav or account page that route shows.
@@ -53,7 +54,7 @@ export function CurrentPage(route: string): string {
 export function PageTitle(route: string): string {
     const current = CurrentPage(route);
     const page = [...NAV_PAGES, ...ACCOUNT_PAGES].find((p) => p.href === current);
-    return `${page?.label ?? 'Food'} - Karopon`;
+    return t.nav_page_title(page?.label ?? t.nav_food);
 }
 
 type NavItemProps = {
@@ -133,7 +134,7 @@ export function Navigation({user, route}: NavigationProps) {
                 more. When they fit, the items share the width equally. */}
             <nav
                 ref={barRef}
-                aria-label="Main"
+                aria-label={t.nav_main}
                 className="fixed inset-x-0 bottom-0 z-30 bg-c-surface-container-2 pb-[env(safe-area-inset-bottom)] expanded:hidden"
             >
                 <ul ref={barListRef} className="flex overflow-x-auto [scrollbar-width:none]">
@@ -153,7 +154,7 @@ export function Navigation({user, route}: NavigationProps) {
                             <span className="nav-bar-indicator">
                                 <Icon name="moreHoriz" filled={moreIsCurrent} />
                             </span>
-                            <span className="px-1">More</span>
+                            <span className="px-1">{t.nav_more}</span>
                         </button>
                     </li>
                 </ul>
@@ -177,9 +178,9 @@ export function Navigation({user, route}: NavigationProps) {
                 <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-2">
                         <h2 id="nav-sheet-title" className="flex-1">
-                            More
+                            {t.nav_more}
                         </h2>
-                        <button type="button" aria-label="Close" onClick={closeMore}>
+                        <button type="button" aria-label={t.common_close} onClick={closeMore}>
                             <Icon name="close" />
                         </button>
                     </div>
@@ -200,7 +201,7 @@ export function Navigation({user, route}: NavigationProps) {
                     </ul>
                     <hr />
                     <div className="flex flex-col gap-1">
-                        <small>Signed in as {user.name}</small>
+                        <small>{t.nav_signed_in_as(user.name)}</small>
                         <ul className="flex flex-col">
                             {ACCOUNT_PAGES.map((p) => (
                                 <li key={p.href}>
@@ -223,7 +224,7 @@ export function Navigation({user, route}: NavigationProps) {
                 A column of rows beside the page, not pinned to the window edge: it
                 scrolls with nothing and stays in view (sticky). */}
             <nav
-                aria-label="Main"
+                aria-label={t.nav_main}
                 className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col justify-between pt-12 pb-6 pl-4 expanded:flex"
             >
                 <ul className="flex flex-col gap-1">

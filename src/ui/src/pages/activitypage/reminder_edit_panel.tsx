@@ -3,6 +3,7 @@ import {ActivityWithTag, ReminderActivityMode, ReminderAlarmMode, ReminderWithAc
 import {DropdownButton} from '../../components/drop_down_button';
 import {AddReminderPanel} from './add_reminder_panel';
 import {FormatDuration} from '../../utils/time';
+import {messages as t} from '@i18n';
 import {DAY_NAMES, MinutesToTimeInputValue, ParseCronSchedule} from './schedule_window';
 
 type ReminderEditPanelProps = {
@@ -28,7 +29,7 @@ const FormatScheduleSummary = (cron: string): string => {
     const windows = ParseCronSchedule(cron);
 
     if (windows.length === 0) {
-        return 'No active windows - this reminder will never fire';
+        return t.reminder_no_windows;
     }
 
     return windows
@@ -60,41 +61,43 @@ export function ReminderEditPanel({
                 <div className="flex-1 min-w-0 flex flex-col gap-1">
                     <div className="flex items-center gap-2 flex-wrap">
                         <h2 className="min-w-0 word-break-word">
-                            {reminder.name ? reminder.name : `Every ${reminder.interval_minutes} min`}
+                            {reminder.name ? reminder.name : t.reminder_every(reminder.interval_minutes)}
                         </h2>
                         <small className={reminder.enabled ? 'text-c-success' : 'text-c-error'}>
-                            {reminder.enabled ? 'Enabled' : 'Disabled'}
+                            {reminder.enabled ? t.reminder_enabled : t.reminder_disabled}
                         </small>
                     </div>
 
                     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-0.5">
                         {reminder.name && (
                             <>
-                                <small>Interval</small>
-                                <span>Every {reminder.interval_minutes} min</span>
+                                <small>{t.reminder_interval}</small>
+                                <span>{t.reminder_every(reminder.interval_minutes)}</span>
                             </>
                         )}
                         {reminder.enabled && (
                             <>
-                                <small>Next</small>
-                                <span>{msUntilDue <= 0 ? 'Due now' : `In ${FormatDuration(msUntilDue)}`}</span>
+                                <small>{t.reminder_next}</small>
+                                <span>{msUntilDue <= 0 ? t.reminder_due_now : t.reminder_in(FormatDuration(msUntilDue))}</span>
                             </>
                         )}
-                        <small>Active</small>
+                        <small>{t.reminder_active}</small>
                         <span>{FormatScheduleSummary(reminder.cron)}</span>
-                        <small>Activities</small>
+                        <small>{t.reminder_activities}</small>
                         <span className="word-break-word">
                             {linkedActivities.length === 0
-                                ? 'Plain reminder, no activities'
+                                ? t.reminder_plain
                                 : linkedActivities.map((a) => a.activity.name).join(', ')}
                         </span>
                     </div>
                 </div>
                 <DropdownButton
-                    ariaLabel={`Actions for ${reminder.name ? reminder.name : `reminder every ${reminder.interval_minutes} min`}`}
+                    ariaLabel={t.common_actions_for(
+                        reminder.name ? reminder.name : t.reminder_actions_fallback(reminder.interval_minutes)
+                    )}
                     actions={[
-                        {label: 'Edit', onClick: () => setShowEdit(true)},
-                        {label: 'Delete', dangerous: true, onClick: () => deleteReminder(reminderWithActivities)},
+                        {label: t.common_edit, onClick: () => setShowEdit(true)},
+                        {label: t.common_delete, dangerous: true, onClick: () => deleteReminder(reminderWithActivities)},
                     ]}
                 />
             </div>
@@ -102,8 +105,8 @@ export function ReminderEditPanel({
                 <AddReminderPanel
                     activities={activities}
                     hour12={hour12}
-                    title="Edit Reminder"
-                    submitLabel="Save"
+                    title={t.reminder_edit_title}
+                    submitLabel={t.common_save}
                     initial={{
                         enabled: reminder.enabled,
                         intervalMinutes: reminder.interval_minutes,

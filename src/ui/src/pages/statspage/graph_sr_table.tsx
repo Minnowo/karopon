@@ -1,5 +1,6 @@
 import {ChartData} from './common';
-import {FormatXLabel, FormatWithUnit} from './graph';
+import {FormatXLabel, FormatWithUnit, SeriesName} from './graph';
+import {messages as t} from '@i18n';
 import {GroupBy} from '../../api/types_stats';
 
 type GraphSrTableProps = {
@@ -20,10 +21,10 @@ export function GraphSrTable({caption, data, cols, groupBy, fmt}: GraphSrTablePr
                 <caption>{caption}</caption>
                 <thead>
                     <tr>
-                        <th scope="col">Date</th>
+                        <th scope="col">{t.chart_date_header}</th>
                         {cols.map((k) => (
                             <th key={k} scope="col">
-                                {data.labels[k]}
+                                {SeriesName(data, k)}
                             </th>
                         ))}
                     </tr>

@@ -2,26 +2,27 @@ import {useEffect} from 'preact/hooks';
 import {PlayReminderSound} from '../../utils/sound';
 import {CueEvent, RunStep} from './run_state';
 import {CueSettings} from './structure';
+import {messages as t} from '@i18n';
 
 // e.g. "Push-ups, 12 reps" or "Squat, 8 reps, 60 kg".
 const spokenStep = (st: RunStep): string => {
-    const t = st.target;
+    const target = st.target;
     if (st.between) {
-        return `${st.name} starts in ${t.seconds} seconds`;
+        return t.workout_cue_starts_in(st.name, target.seconds);
     }
     switch (st.kind) {
         case 'timed':
-            return `${st.name}, ${t.seconds} seconds`;
+            return t.workout_cue_timed(st.name, target.seconds);
         case 'reps':
-            return `${st.name}, ${t.reps} reps`;
+            return t.workout_cue_reps(st.name, target.reps);
         case 'weighted':
-            return `${st.name}, ${t.reps} reps, ${t.weight} ${t.unit}`.trim();
+            return t.workout_cue_weighted(st.name, target.reps, target.weight, target.unit);
         case 'distance':
-            return `${st.name}, ${t.distance} ${t.unit}`.trim();
+            return t.workout_cue_distance(st.name, target.distance, target.unit);
     }
 };
 
-const setName = (st: RunStep): string => st.set_name || `Set ${st.set + 1}`;
+const setName = (st: RunStep): string => st.set_name || t.workout_set_default(st.set + 1);
 
 // interrupt drops anything still being said, so the new line is on time.
 const speak = (text: string, interrupt: boolean): void => {
@@ -53,7 +54,7 @@ export const Cue = (e: CueEvent, cues: CueSettings): void => {
     switch (e.type) {
         case 'next':
             if (cues.sayNext) {
-                speak(`Next, ${e.next.name}`, true);
+                speak(t.workout_cue_next(e.next.name), true);
             }
             break;
         case 'countdown':
@@ -71,19 +72,19 @@ export const Cue = (e: CueEvent, cues: CueSettings): void => {
             }
             const lines: string[] = [];
             if (e.type === 'start' && cues.sayStep) {
-                lines.push('Workout begin');
+                lines.push(t.workout_cue_begin);
             }
             if (e.type === 'step' && e.setEnded && cues.saySetEnd) {
-                lines.push(`${setName(e.setEnded)} complete`);
+                lines.push(t.workout_cue_set_complete(setName(e.setEnded)));
             }
             if (e.type === 'step' && e.setStarted && cues.saySetStart) {
-                lines.push(`Starting ${setName(e.step)}`);
+                lines.push(t.workout_cue_set_starting(setName(e.step)));
             }
             if (cues.sayStep) {
                 lines.push(spokenStep(e.step));
             }
             if (e.step.between && e.next && cues.sayNext) {
-                lines.push(`Next, ${e.next.name}`);
+                lines.push(t.workout_cue_next(e.next.name));
             }
             if (lines.length > 0) {
                 speak(lines.join('. '), true);
@@ -96,10 +97,10 @@ export const Cue = (e: CueEvent, cues: CueSettings): void => {
             }
             const lines: string[] = [];
             if (cues.saySetEnd) {
-                lines.push(`${setName(e.last)} complete`);
+                lines.push(t.workout_cue_set_complete(setName(e.last)));
             }
             if (cues.sayDone) {
-                lines.push('Workout complete');
+                lines.push(t.workout_complete);
             }
             if (lines.length > 0) {
                 speak(lines.join('. '), true);

@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'preact/hooks';
 import {RelTimeRe} from '../utils/timerange';
 import {NumberInput} from './number_input';
+import {messages as t} from '@i18n';
 
 type Props = {
     // Accessible name of the range, e.g. "Start time"; the visible text is just "Now +".
@@ -18,6 +19,14 @@ enum RangeType {
     MONTH = 'MONTH',
     YEAR = 'YEAR',
 }
+
+const RANGE_NAMES: Record<RangeType, string> = {
+    [RangeType.HOUR]: t.comp_timerange_hour,
+    [RangeType.DAY]: t.comp_timerange_day,
+    [RangeType.WEEK]: t.comp_timerange_week,
+    [RangeType.MONTH]: t.comp_timerange_month,
+    [RangeType.YEAR]: t.comp_timerange_year,
+};
 
 export const TimeRangeInput = ({label, id, range, onChange}: Props) => {
     const [startRangeType, setStartRangeType] = useState(RangeType.DAY);
@@ -63,8 +72,8 @@ export const TimeRangeInput = ({label, id, range, onChange}: Props) => {
         }
     }, [range]);
 
-    const update = (n: number, t: string) => {
-        const ts = `now${n >= 0 ? '+' : ''}${n}${t[0].toLowerCase()}`;
+    const update = (n: number, unit: string) => {
+        const ts = `now${n >= 0 ? '+' : ''}${n}${unit[0].toLowerCase()}`;
         onChange(ts);
     };
 
@@ -73,17 +82,17 @@ export const TimeRangeInput = ({label, id, range, onChange}: Props) => {
         update(n, startRangeType);
     };
 
-    const onSelectChange = (t: string) => {
-        setStartRangeType(t as RangeType);
-        update(startAddAmt, t);
+    const onSelectChange = (unit: string) => {
+        setStartRangeType(unit as RangeType);
+        update(startAddAmt, unit);
     };
 
     return (
         <div className="flex flex-row input-like w-fit">
             <NumberInput
                 id={id}
-                label={`Now +`}
-                ariaLabel={`${label}, amount relative to now`}
+                label={t.comp_timerange_now_plus}
+                ariaLabel={t.comp_timerange_amount_aria(label)}
                 value={startAddAmt}
                 onValueChange={onNumberChange}
                 min={-10000}
@@ -93,13 +102,13 @@ export const TimeRangeInput = ({label, id, range, onChange}: Props) => {
             />
             <select
                 className="mx-2 border-none"
-                aria-label={`${label}, unit`}
+                aria-label={t.comp_timerange_unit_aria(label)}
                 value={startRangeType}
                 onInput={(e) => onSelectChange((e.target as HTMLSelectElement).value)}
             >
                 {[RangeType.HOUR, RangeType.DAY, RangeType.WEEK, RangeType.MONTH, RangeType.YEAR].map((x) => (
                     <option key={x} value={x}>
-                        {x}
+                        {RANGE_NAMES[x]}
                     </option>
                 ))}
             </select>

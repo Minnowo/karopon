@@ -17,6 +17,7 @@ import {DropdownButton} from '../../components/drop_down_button';
 import {LoadMore, useListPaging} from '../../components/load_more';
 import {TagColorPanel} from './tag_color_panel';
 import {AddTagPanel} from './add_tag_panel';
+import {messages as t} from '@i18n';
 
 export const TagsPage = (state: BaseState) => {
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
@@ -38,7 +39,7 @@ export const TagsPage = (state: BaseState) => {
             } else if (e instanceof Error) {
                 setErrorMsg(e);
             } else {
-                setErrorMsg(`An unknown error occurred: ${e}`);
+                setErrorMsg(t.error_unknown(e));
             }
         },
         [state.doRefresh]
@@ -55,17 +56,17 @@ export const TagsPage = (state: BaseState) => {
         if (!q) {
             return allTags;
         }
-        return allTags.filter((t) => t.namespace.toLowerCase().includes(q) || t.name.toLowerCase().includes(q));
+        return allTags.filter((item) => item.namespace.toLowerCase().includes(q) || item.name.toLowerCase().includes(q));
     }, [allTags, search]);
     const paging = useListPaging({total: filteredTags.length});
 
     const deleteTag = (tag: TblUserTag) => {
-        if (!confirm(`Delete tag "${TagToString(tag)}"?`)) {
+        if (!confirm(t.tags_delete_confirm(TagToString(tag)))) {
             return;
         }
         ApiDeleteUserTag(tag)
             .then(() => {
-                setAllTags((old) => old.filter((t) => !(t.namespace === tag.namespace && t.name === tag.name)));
+                setAllTags((old) => old.filter((item) => !(item.namespace === tag.namespace && item.name === tag.name)));
             })
             .catch(handleErr);
     };
@@ -92,11 +93,13 @@ export const TagsPage = (state: BaseState) => {
             .then(() => {
                 if (merge) {
                     // The old tag is deleted server-side; its usages moved onto the existing tag at (ns, nm).
-                    setAllTags((old) => old.filter((t) => !(t.namespace === tag.namespace && t.name === tag.name)));
+                    setAllTags((old) => old.filter((item) => !(item.namespace === tag.namespace && item.name === tag.name)));
                 } else {
                     setAllTags((old) =>
                         old
-                            .map((t) => (t.namespace === tag.namespace && t.name === tag.name ? {namespace: ns, name: nm} : t))
+                            .map((item) =>
+                                item.namespace === tag.namespace && item.name === tag.name ? {namespace: ns, name: nm} : item
+                            )
                             .sort((a, b) => TagToString(a).localeCompare(TagToString(b)))
                     );
                 }
@@ -104,16 +107,16 @@ export const TagsPage = (state: BaseState) => {
                 state.setTimespans((old) =>
                     old.map((ts) => {
                         if (merge) {
-                            const hasNewTag = ts.tags.some((t) => t.namespace === ns && t.name === nm);
+                            const hasNewTag = ts.tags.some((item) => item.namespace === ns && item.name === nm);
                             if (hasNewTag) {
-                                ts.tags = ts.tags.filter((t) => !(t.namespace === tag.namespace && t.name === tag.name));
+                                ts.tags = ts.tags.filter((item) => !(item.namespace === tag.namespace && item.name === tag.name));
                                 return ts;
                             }
                         }
-                        for (const t of ts.tags) {
-                            if (t.namespace === tag.namespace && t.name === tag.name) {
-                                t.namespace = ns;
-                                t.name = nm;
+                        for (const item of ts.tags) {
+                            if (item.namespace === tag.namespace && item.name === tag.name) {
+                                item.namespace = ns;
+                                item.name = nm;
                             }
                         }
                         return ts;
@@ -132,12 +135,12 @@ export const TagsPage = (state: BaseState) => {
         const toDelete: string[] = [];
 
         for (const ns of state.namespaces) {
-            const t = (newTagColors[ns] ?? '').trim();
+            const item = (newTagColors[ns] ?? '').trim();
             const saved = state.tagColors.find((c) => c.namespace === ns)?.color;
-            if (t === '' && saved !== undefined) {
+            if (item === '' && saved !== undefined) {
                 toDelete.push(ns);
-            } else if (t !== '' && t !== saved) {
-                toSet.push({user_id: state.user.id, namespace: ns, color: t});
+            } else if (item !== '' && item !== saved) {
+                toSet.push({user_id: state.user.id, namespace: ns, color: item});
             }
         }
 
@@ -176,9 +179,9 @@ export const TagsPage = (state: BaseState) => {
                         setErrorMsg(null);
                     }}
                 >
-                    New Tag
+                    {t.tags_new}
                 </button>
-                <button onClick={() => setShowColorPanel(true)}>Tag Colors</button>
+                <button onClick={() => setShowColorPanel(true)}>{t.tags_colors}</button>
             </div>
 
             <ErrorDiv errorMsg={errorMsg} />
@@ -198,8 +201,8 @@ export const TagsPage = (state: BaseState) => {
                 <input
                     type="text"
                     className="flex-1 px-2 py-1"
-                    placeholder="Search tags..."
-                    aria-label="Search tags"
+                    placeholder={t.tags_search_placeholder}
+                    aria-label={t.tags_search_label}
                     value={search}
                     onInput={(e) => setSearch(e.currentTarget.value)}
                 />
@@ -210,8 +213,8 @@ export const TagsPage = (state: BaseState) => {
                     key={TagToString(editingTag)}
                     initialNamespace={editingTag.namespace}
                     initialName={editingTag.name}
-                    title="Edit Tag"
-                    submitLabel="Save"
+                    title={t.tags_edit}
+                    submitLabel={t.common_save}
                     showMergeOption
                     onCreate={(ns, nm, merge) => saveEdit(editingTag, ns, nm, merge)}
                     onCancel={() => {
@@ -223,18 +226,18 @@ export const TagsPage = (state: BaseState) => {
 
             <div ref={paging.listRef} className="flex flex-col gap-2">
                 {filteredTags.length === 0 ? (
-                    <p>{allTags.length === 0 ? 'No tags found.' : 'No tags match your search.'}</p>
+                    <p>{allTags.length === 0 ? t.tags_none : t.tags_no_match}</p>
                 ) : (
-                    filteredTags.slice(0, paging.shown).map((t: TblUserTag) => {
-                        const tagStr = TagToString(t);
+                    filteredTags.slice(0, paging.shown).map((tag: TblUserTag) => {
+                        const tagStr = TagToString(tag);
                         return (
                             <div key={tagStr} className="surface-1 flex items-center gap-2">
                                 <span className="flex-1 min-w-0 word-break-word">{tagStr}</span>
                                 <DropdownButton
-                                    ariaLabel={`Actions for ${tagStr}`}
+                                    ariaLabel={t.common_actions_for(tagStr)}
                                     actions={[
-                                        {label: 'Edit', onClick: () => setEditingTag(t)},
-                                        {label: 'Delete', dangerous: true, onClick: () => deleteTag(t)},
+                                        {label: t.common_edit, onClick: () => setEditingTag(tag)},
+                                        {label: t.common_delete, dangerous: true, onClick: () => deleteTag(tag)},
                                     ]}
                                 />
                             </div>
@@ -243,7 +246,7 @@ export const TagsPage = (state: BaseState) => {
                 )}
             </div>
 
-            <LoadMore paging={paging} itemsName="tags" order="alphabetical" />
+            <LoadMore paging={paging} itemsName={t.tags_items_name} order="alphabetical" />
         </>
     );
 };

@@ -6,6 +6,7 @@ import {NumberInput} from '../../components/number_input';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
+import {messages as t} from '@i18n';
 
 type AddActivityPanelProps = {
     namespaces: string[];
@@ -23,8 +24,8 @@ export function AddActivityPanel({
     namespaces,
     setNamespaces,
     tagColors,
-    title = 'New Break Activity',
-    submitLabel = 'Create',
+    title = t.activity_new_title,
+    submitLabel = t.common_create,
     initial,
     onCreate,
     onCancel,
@@ -108,14 +109,14 @@ export function AddActivityPanel({
                         setName(e.currentTarget.value);
                         clearFieldError('#/name');
                     }}
-                    placeholder="Activity Name (e.g. Calf raises)"
-                    aria-label="Activity Name"
+                    placeholder={t.activity_name_placeholder}
+                    aria-label={t.activity_name_label}
                 />
                 <FieldError id={`${baseId}-name-error`} message={fieldErrors.get('#/name')} />
 
                 <div className="flex flex-col gap-1">
                     <TagInput
-                        label="Tag"
+                        label={t.activity_tag}
                         namespaces={namespaces}
                         setNamespaces={setNamespaces}
                         thisTags={tag ? [tag] : []}
@@ -124,7 +125,7 @@ export function AddActivityPanel({
                             clearFieldError('#/tag_name');
                         }}
                         tagColors={tagColors}
-                        placeholder="Tag"
+                        placeholder={t.activity_tag}
                         id={fieldIds.get('#/tag_name')}
                         invalid={fieldErrors.has('#/tag_name')}
                         errorId={`${baseId}-tag-error`}
@@ -135,7 +136,7 @@ export function AddActivityPanel({
                 <NumberInput
                     className="w-full"
                     innerClassName="w-full"
-                    label={'Duration (min)'}
+                    label={t.activity_duration_label}
                     min={1}
                     value={duration}
                     id={fieldIds.get('#/duration')}
@@ -149,11 +150,11 @@ export function AddActivityPanel({
                 <FieldError id={`${baseId}-duration-error`} message={fieldErrors.get('#/duration')} />
 
                 <label className="flex flex-col gap-1">
-                    Note
+                    {t.activity_note}
                     <textarea
                         rows={2}
                         value={note}
-                        placeholder="Note (optional)"
+                        placeholder={t.activity_note_placeholder}
                         onInput={(e) => setNote(e.currentTarget.value)}
                     />
                 </label>

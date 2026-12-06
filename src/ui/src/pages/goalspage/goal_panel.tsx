@@ -1,11 +1,10 @@
 import {useEffect, useState} from 'preact/hooks';
 import {TblUserGoal} from '../../api/types';
-import {SnakeCaseToTitle} from '../../utils/strings';
-import {FormatDuration} from '../../utils/time';
 import {DropdownButton} from '../../components/drop_down_button';
 import {GetGoalCurrentValue, GoalTargetTimeRemaining} from './goal_progress';
 import {CopyText} from '../../utils/clipboard';
-import {GoalTargetLabel, GoalText} from './goal_text';
+import {GoalCurrentText, GoalText, GoalTimeRemainingText, GoalWantText} from './goal_text';
+import {messages as t} from '@i18n';
 
 type GoalPanelProps = {
     goal: TblUserGoal;
@@ -42,45 +41,34 @@ export const GoalPanel = ({goal, dayOffsetSeconds, editGoal, deleteGoal}: GoalPa
         }
     })();
 
-    const targetLabel = GoalTargetLabel(goal);
-
-    const unit = goal.target_col === 'TIME' ? 'h' : '';
-
     return (
         <div className="surface-1">
             <div className="flex flex-row justify-between">
                 <h2>{goal.name}</h2>
                 <DropdownButton
-                    ariaLabel={`Actions for ${goal.name}`}
+                    ariaLabel={t.common_actions_for(goal.name)}
                     actions={[
                         {
-                            label: 'Edit',
+                            label: t.common_edit,
                             onClick: () => editGoal(goal),
                         },
                         {
-                            label: 'Copy as Text',
+                            label: t.common_copy_as_text,
                             onClick: () => void CopyText(GoalText(goal, currentValue, timeRemaining)),
                         },
                         {
-                            label: 'Delete',
+                            label: t.common_delete,
                             dangerous: true,
                             onClick: () => deleteGoal(goal),
                         },
                     ]}
                 />
             </div>
-            <p className="text-sm">
-                Want {targetLabel} to be {SnakeCaseToTitle(goal.value_comparison)} {goal.target_value.toFixed(1)}
-                {unit}
-            </p>
+            <p className="text-sm">{GoalWantText(goal)}</p>
             {currentValue !== null ? (
                 <>
-                    <p>
-                        Current: {currentValue.toFixed(1)}
-                        {unit} / {goal.target_value.toFixed(1)}
-                        {unit}
-                    </p>
-                    <p className="text-xs">Time remaining: {FormatDuration(Math.max(0, timeRemaining))}</p>
+                    <p>{GoalCurrentText(goal, currentValue)}</p>
+                    <p className="text-xs">{GoalTimeRemainingText(timeRemaining)}</p>
                     <div className="w-full h-2 rounded mt-2 bg-c-surface-container-4">
                         <div
                             className={`${barColor} h-2 rounded`}
@@ -91,7 +79,7 @@ export const GoalPanel = ({goal, dayOffsetSeconds, editGoal, deleteGoal}: GoalPa
                     </div>
                 </>
             ) : (
-                <p className="text-sm">Loading progress...</p>
+                <p className="text-sm">{t.goal_loading}</p>
             )}
         </div>
     );

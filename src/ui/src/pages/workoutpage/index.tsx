@@ -28,6 +28,7 @@ import {WorkoutLogPanel} from './history_panel';
 import {LocalClearWorkoutRun, LocalGetWorkoutRun, LocalStoreWorkoutRun} from '../../utils/localstate';
 import {Tabs} from '../../components/tabs';
 import {LIST_PAGE_SIZE, LoadMore, useListPaging} from '../../components/load_more';
+import {messages as t} from '@i18n';
 
 // How many runs the app loads at login: one page, so each Load more fetches the next runs.
 export const WORKOUT_HISTORY_FETCH_SIZE = LIST_PAGE_SIZE;
@@ -37,9 +38,9 @@ export const WORKOUT_EXERCISES_ROUTE = '#workout/exercises';
 export const WORKOUT_HISTORY_ROUTE = '#workout/history';
 
 const WORKOUT_TABS = [
-    {href: WORKOUT_ROUTE, label: 'Workouts'},
-    {href: WORKOUT_EXERCISES_ROUTE, label: 'Exercises'},
-    {href: WORKOUT_HISTORY_ROUTE, label: 'History'},
+    {href: WORKOUT_ROUTE, label: t.workout_tab_workouts},
+    {href: WORKOUT_EXERCISES_ROUTE, label: t.workout_tab_exercises},
+    {href: WORKOUT_HISTORY_ROUTE, label: t.workout_tab_history},
 ];
 
 type WorkoutPageProps = BaseState & {
@@ -55,7 +56,7 @@ const sortExercises = (e: TblUserExercise[]) => [...e].sort((a, b) => a.name.loc
 const sortWorkouts = (w: TblUserWorkout[]) => [...w].sort((a, b) => a.name.localeCompare(b.name));
 
 export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, ...state}: WorkoutPageProps) {
-    const tab = WORKOUT_TABS.some((t) => t.href === route) ? route : WORKOUT_ROUTE;
+    const tab = WORKOUT_TABS.some((x) => x.href === route) ? route : WORKOUT_ROUTE;
     const [exercises, setExercises] = useState<TblUserExercise[]>([]);
     const [workouts, setWorkouts] = useState<TblUserWorkout[]>([]);
     const [run, setRunState] = useState<RunState | null>(LocalGetWorkoutRun);
@@ -111,9 +112,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
         const usedIn = workouts.filter((w) =>
             ParseStructure(w.structure).sets.some((b) => b.steps.some((s) => s.exercise_id === e.id))
         ).length;
-        const warning = usedIn > 0 ? ` It is used in ${usedIn} workout(s).` : '';
-
-        if (!confirm(`Delete exercise "${e.name}"?${warning}`)) {
+        if (!confirm(t.workout_delete_exercise_confirm(e.name, usedIn))) {
             return;
         }
         ApiDeleteUserExercise(e)
@@ -137,7 +136,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
     };
 
     const deleteWorkout = (w: TblUserWorkout) => {
-        if (!confirm(`Delete workout "${w.name}"?`)) {
+        if (!confirm(t.workout_delete_confirm(w.name))) {
             return;
         }
         ApiDeleteUserWorkout(w)
@@ -180,7 +179,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
     const startWorkout = (w: TblUserWorkout) => {
         const s = StartRun(w, exercises, Date.now());
         if (!s) {
-            setErrorMsg('This workout has no steps');
+            setErrorMsg(t.workout_no_steps_error);
             return;
         }
         setErrorMsg(null);
@@ -205,7 +204,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
     };
 
     const deleteLog = (log: WorkoutLogWithSteps) => {
-        if (!confirm(`Delete this "${log.workoutlog.name}" workout log?`)) {
+        if (!confirm(t.workout_log_delete_confirm(log.workoutlog.name))) {
             return;
         }
         ApiDeleteUserWorkoutLog(log.workoutlog)
@@ -224,20 +223,20 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
 
     return (
         <div className="pt-4">
-            <Tabs label="Workout" tabs={WORKOUT_TABS} selected={tab}>
+            <Tabs label={t.workout_tabs_label} tabs={WORKOUT_TABS} selected={tab}>
                 <ErrorDiv errorMsg={errorMsg} />
 
                 {tab === WORKOUT_ROUTE && (
                     <>
                         <div className="flex justify-evenly mb-4">
-                            <button onClick={() => setShowAddPanel(true)}>New Workout</button>
+                            <button onClick={() => setShowAddPanel(true)}>{t.workout_new_workout}</button>
                         </div>
 
                         {showAddPanel && (
                             <WorkoutBuilderPanel
                                 exercises={exercises}
-                                title="New Workout"
-                                submitLabel="Create"
+                                title={t.workout_new_workout}
+                                submitLabel={t.common_create}
                                 onSubmit={addWorkout}
                                 onCancel={() => setShowAddPanel(false)}
                             />
@@ -246,8 +245,8 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                         <div className="flex flex-col gap-4">
                             {workouts.length === 0 ? (
                                 <div className="flex flex-col items-start gap-2">
-                                    <p>No workouts have been created yet.</p>
-                                    <button onClick={addSample}>Add Sample Workout</button>
+                                    <p>{t.workout_no_workouts_yet}</p>
+                                    <button onClick={addSample}>{t.workout_add_sample}</button>
                                 </div>
                             ) : (
                                 workouts.map((w) => (
@@ -269,14 +268,14 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                 {tab === WORKOUT_EXERCISES_ROUTE && (
                     <>
                         <div className="flex justify-evenly mb-4">
-                            <button onClick={() => setShowAddPanel(true)}>New Exercise</button>
-                            {!HasRestExercise(exercises) && <button onClick={addRest}>Add Rest Exercise</button>}
+                            <button onClick={() => setShowAddPanel(true)}>{t.workout_new_exercise}</button>
+                            {!HasRestExercise(exercises) && <button onClick={addRest}>{t.workout_add_rest_exercise}</button>}
                         </div>
 
                         {showAddPanel && (
                             <AddExercisePanel
-                                title="New Exercise"
-                                submitLabel="Create"
+                                title={t.workout_new_exercise}
+                                submitLabel={t.common_create}
                                 onSubmit={addExercise}
                                 onCancel={() => setShowAddPanel(false)}
                             />
@@ -284,7 +283,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
 
                         <div className="flex flex-col gap-4">
                             {exercises.length === 0 ? (
-                                <p>No exercises have been created yet.</p>
+                                <p>{t.workout_no_exercises_yet}</p>
                             ) : (
                                 exercises.map((e) => (
                                     <ExerciseEditPanel
@@ -302,7 +301,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                 {tab === WORKOUT_HISTORY_ROUTE && (
                     <div className="flex flex-col gap-4">
                         {logs.length === 0 ? (
-                            <p>No workouts have been logged yet.</p>
+                            <p>{t.workout_no_history_yet}</p>
                         ) : (
                             <div ref={paging.listRef} className="contents">
                                 {logs.slice(0, paging.shown).map((l) => (
@@ -316,7 +315,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                                 ))}
                             </div>
                         )}
-                        <LoadMore paging={paging} itemsName="workouts" />
+                        <LoadMore paging={paging} itemsName={t.workout_items} />
                     </div>
                 )}
             </Tabs>

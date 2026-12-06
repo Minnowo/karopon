@@ -26,6 +26,7 @@ import {
     StepRemaining,
     Tick,
 } from './run_state';
+import {messages as t} from '@i18n';
 
 const clock = (ms: number, roundUp: boolean): string => {
     const total = Math.max(0, roundUp ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
@@ -45,7 +46,7 @@ export function ActualInputs({kind, value, onChange}: ActualInputsProps) {
         <div className="flex flex-wrap items-center gap-2">
             {(kind === 'reps' || kind === 'weighted') && (
                 <NumberInput
-                    label="Reps"
+                    label={t.workout_reps}
                     min={0}
                     precision={0}
                     value={value.actual_reps}
@@ -54,7 +55,7 @@ export function ActualInputs({kind, value, onChange}: ActualInputsProps) {
             )}
             {kind === 'weighted' && (
                 <NumberInput
-                    label="Weight"
+                    label={t.workout_weight}
                     min={0}
                     precision={2}
                     value={value.actual_weight}
@@ -63,7 +64,7 @@ export function ActualInputs({kind, value, onChange}: ActualInputsProps) {
             )}
             {kind === 'distance' && (
                 <NumberInput
-                    label="Distance"
+                    label={t.workout_distance}
                     min={0}
                     precision={2}
                     value={value.actual_distance}
@@ -112,14 +113,15 @@ function RunSummary(p: RunnerProps) {
 
     return (
         <EditorDialog
-            title={run.completed ? 'Workout complete' : 'Workout ended early'}
-            subtitle={
-                <>
-                    {run.name} - {FormatDuration(activeMs)} - {done} of {total} steps done
-                    {run.paused_ms > 0 ? ` - paused ${FormatDuration(run.paused_ms)}` : ''}
-                </>
-            }
-            saveLabel="Save Workout"
+            title={run.completed ? t.workout_complete : t.workout_ended_early}
+            subtitle={t.workout_summary_subtitle({
+                name: run.name,
+                duration: FormatDuration(activeMs),
+                done,
+                total,
+                paused: run.paused_ms > 0 ? FormatDuration(run.paused_ms) : null,
+            })}
+            saveLabel={t.workout_save_workout}
             saving={saving}
             onSave={save}
             onClose={p.onDiscard}
@@ -135,7 +137,7 @@ function RunSummary(p: RunnerProps) {
                         <div key={i} className="flex flex-col gap-1">
                             <div className="flex flex-wrap justify-between gap-2">
                                 <strong>{stepTitle(st)}</strong>
-                                <small>{skipped ? 'skipped' : FormatDuration(ProgressMs(pr))}</small>
+                                <small>{skipped ? t.workout_skipped : FormatDuration(ProgressMs(pr))}</small>
                             </div>
                             {!skipped && st.kind !== 'timed' && (
                                 <ActualInputs kind={st.kind} value={pr} onChange={(a) => setActuals(i, a)} />
@@ -146,8 +148,13 @@ function RunSummary(p: RunnerProps) {
             </div>
 
             <label className="flex flex-col gap-1">
-                Note
-                <textarea rows={2} value={note} placeholder="Note (optional)" onInput={(e) => setNote(e.currentTarget.value)} />
+                {t.workout_note}
+                <textarea
+                    rows={2}
+                    value={note}
+                    placeholder={t.workout_note_placeholder}
+                    onInput={(e) => setNote(e.currentTarget.value)}
+                />
             </label>
 
             <ErrorDiv errorMsg={errorMsg} />
@@ -207,7 +214,7 @@ export function Runner(p: RunnerProps) {
     };
 
     const discard = () => {
-        if (confirm('Discard this workout? Nothing will be saved.')) {
+        if (confirm(t.workout_discard_confirm)) {
             p.onDiscard();
         }
     };
@@ -229,19 +236,21 @@ export function Runner(p: RunnerProps) {
             <div className="w-full flex justify-between">
                 <small>{run.name}</small>
                 <small>
-                    Step {run.steps.slice(0, run.index).filter((x) => !x.between).length + 1} of{' '}
-                    {run.steps.filter((x) => !x.between).length}
+                    {t.workout_step_of(
+                        run.steps.slice(0, run.index).filter((x) => !x.between).length + 1,
+                        run.steps.filter((x) => !x.between).length
+                    )}
                 </small>
             </div>
 
             <p>
                 {st.between
                     ? run.index === 0
-                        ? 'Get ready'
+                        ? t.workout_get_ready
                         : st.round < 0
-                          ? 'Next set'
-                          : st.set_name || `Set ${st.set + 1}`
-                    : `${st.set_name || `Set ${st.set + 1}`} - Round ${st.round + 1} of ${st.rounds}`}
+                          ? t.workout_next_set
+                          : st.set_name || t.workout_set_default(st.set + 1)
+                    : t.workout_round_title(st.set_name || t.workout_set_default(st.set + 1), st.round + 1, st.rounds)}
             </p>
 
             <h1>{st.name}</h1>
@@ -255,15 +264,15 @@ export function Runner(p: RunnerProps) {
                 </>
             )}
 
-            {paused && !run.waiting && <strong>Paused</strong>}
+            {paused && !run.waiting && <strong>{t.workout_paused}</strong>}
 
             {doneInput !== null ? (
                 <div className="flex flex-col items-center gap-2">
                     <ActualInputs kind={st.kind} value={doneInput} onChange={setDoneInput} />
                     <div className="flex gap-2">
-                        <button onClick={() => setDoneInput(null)}>Cancel</button>
+                        <button onClick={() => setDoneInput(null)}>{t.common_cancel}</button>
                         <button className="btn-success" onClick={() => act((s, at) => CompleteStep(s, at, doneInput))}>
-                            Confirm
+                            {t.workout_confirm}
                         </button>
                     </div>
                 </div>
@@ -279,40 +288,40 @@ export function Runner(p: RunnerProps) {
                             })
                         }
                     >
-                        Done
+                        {t.workout_done}
                     </button>
                 )
             )}
 
-            <small>{next ? `Next: ${stepTitle(next)}` : 'Last step'}</small>
+            <small>{next ? t.workout_next_step(stepTitle(next)) : t.workout_last_step}</small>
 
             {run.waiting ? (
                 <button className="btn-success text-xl px-8" onClick={begin}>
-                    Start
+                    {t.workout_start}
                 </button>
             ) : (
                 <div className="flex flex-wrap justify-center gap-2">
                     <button disabled={run.index === 0} onClick={() => act(Back)}>
-                        Back
+                        {t.workout_back}
                     </button>
-                    <button onClick={() => act(paused ? Resume : Pause)}>{paused ? 'Resume' : 'Pause'}</button>
-                    <button onClick={() => act(Skip)}>Skip</button>
+                    <button onClick={() => act(paused ? Resume : Pause)}>{paused ? t.workout_resume : t.workout_pause}</button>
+                    <button onClick={() => act(Skip)}>{t.workout_skip}</button>
                 </div>
             )}
 
             <div className="flex flex-wrap justify-center gap-2">
                 <button className="btn-outlined-error" onClick={discard}>
-                    Discard
+                    {t.workout_discard}
                 </button>
                 <button
                     className="btn-success"
                     onClick={() => {
-                        if (confirm('Finish now? What you have done so far will be saved.')) {
+                        if (confirm(t.workout_finish_confirm)) {
                             act(Finish);
                         }
                     }}
                 >
-                    Finish
+                    {t.workout_finish}
                 </button>
             </div>
 
@@ -325,17 +334,17 @@ export function Runner(p: RunnerProps) {
                     const pr = run.progress[i];
                     const status =
                         i === run.index
-                            ? 'now'
+                            ? t.workout_status_now
                             : pr.segments.length > 0
                               ? FormatDuration(ProgressMs(pr))
                               : i <= run.furthest
-                                ? 'skipped'
+                                ? t.workout_skipped
                                 : '';
                     return (
                         <Fragment key={i}>
                             {!prev || prev.between || prev.set !== x.set || prev.round !== x.round ? (
                                 <h4 className={`px-2 ${x.set !== run.steps[0].set ? 'pt-3' : ''}`}>
-                                    {x.set_name || `Set ${x.set + 1}`}
+                                    {x.set_name || t.workout_set_default(x.set + 1)}
                                     {x.rounds > 1 ? ` (${x.round + 1}/${x.rounds})` : ''}
                                 </h4>
                             ) : null}

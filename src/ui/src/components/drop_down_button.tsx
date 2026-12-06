@@ -4,6 +4,7 @@
 import {ComponentChildren} from 'preact';
 import {useEffect, useId, useLayoutEffect, useRef, useState} from 'preact/hooks';
 import {Icon} from './icons';
+import {messages as t} from '@i18n';
 
 // Space kept between the menu and the window edge, in CSS pixels.
 const EDGE_GAP = 8;
@@ -87,15 +88,15 @@ export function DropdownButton({
             if (triggerRef.current === null || menuRef.current === null) {
                 return;
             }
-            const t = triggerRef.current.getBoundingClientRect();
+            const trigger = triggerRef.current.getBoundingClientRect();
             const m = menuRef.current.getBoundingClientRect();
-            const roomBelow = window.innerHeight - t.bottom;
+            const roomBelow = window.innerHeight - trigger.bottom;
             const maxHeight = window.innerHeight - 2 * EDGE_GAP;
             const height = Math.min(m.height, maxHeight);
-            const below = roomBelow >= height + EDGE_GAP || roomBelow >= t.top;
-            const top = below ? t.bottom : t.top - height;
+            const below = roomBelow >= height + EDGE_GAP || roomBelow >= trigger.top;
+            const top = below ? trigger.bottom : trigger.top - height;
             // Right-align with the button, then keep the whole menu inside the window.
-            const left = Math.min(Math.max(t.right - m.width, EDGE_GAP), window.innerWidth - m.width - EDGE_GAP);
+            const left = Math.min(Math.max(trigger.right - m.width, EDGE_GAP), window.innerWidth - m.width - EDGE_GAP);
             setPlacement({
                 top: Math.max(Math.min(top, window.innerHeight - height - EDGE_GAP), EDGE_GAP),
                 left: Math.max(left, EDGE_GAP),
@@ -210,7 +211,7 @@ export function DropdownButton({
                 ref={triggerRef}
                 type="button"
                 className={`std-focus ${buttonClassName}`}
-                aria-label={ariaLabel ?? (label === undefined ? 'More actions' : undefined)}
+                aria-label={ariaLabel ?? (label === undefined ? t.comp_drop_down_more_actions : undefined)}
                 aria-haspopup="menu"
                 aria-expanded={open}
                 aria-controls={open ? menuId : undefined}

@@ -20,6 +20,7 @@ import {
     WorkoutStep,
     WorkoutStructure,
 } from './structure';
+import {messages as t} from '@i18n';
 
 type WorkoutBuilderPanelProps = {
     exercises: TblUserExercise[];
@@ -59,19 +60,19 @@ export const StructureSummary = (s: WorkoutStructure): string => {
             }
         }
     }
-    return `${steps} steps, ${FormatDuration(ms)} timed`;
+    return t.workout_structure_summary(steps, FormatDuration(ms));
 };
 
 type BoolCue = {[K in keyof CueSettings]: CueSettings[K] extends boolean ? K : never}[keyof CueSettings];
 
 const CUE_OPTIONS: Array<{key: BoolCue; label: string}> = [
-    {key: 'beeps', label: 'Beeps'},
-    {key: 'sayStep', label: 'Say each exercise as it starts'},
-    {key: 'sayNext', label: 'Say the next exercise before it starts'},
-    {key: 'sayCountdown', label: 'Count down 3, 2, 1'},
-    {key: 'saySetStart', label: 'Say when a set starts'},
-    {key: 'saySetEnd', label: 'Say when a set completes'},
-    {key: 'sayDone', label: 'Say when the workout is complete'},
+    {key: 'beeps', label: t.workout_cue_beeps},
+    {key: 'sayStep', label: t.workout_cue_say_step},
+    {key: 'sayNext', label: t.workout_cue_say_next},
+    {key: 'sayCountdown', label: t.workout_cue_countdown},
+    {key: 'saySetStart', label: t.workout_cue_say_set_start},
+    {key: 'saySetEnd', label: t.workout_cue_say_set_end},
+    {key: 'sayDone', label: t.workout_cue_say_done},
 ];
 
 export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
@@ -133,7 +134,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
             <>
                 {kind === 'timed' && (
                     <NumberInput
-                        label="Seconds"
+                        label={t.workout_seconds}
                         min={1}
                         precision={0}
                         value={st.seconds}
@@ -142,7 +143,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 )}
                 {(kind === 'reps' || kind === 'weighted') && (
                     <NumberInput
-                        label="Reps"
+                        label={t.workout_reps}
                         min={1}
                         precision={0}
                         value={st.reps}
@@ -151,7 +152,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 )}
                 {kind === 'weighted' && (
                     <NumberInput
-                        label="Weight"
+                        label={t.workout_weight}
                         min={0}
                         precision={2}
                         value={st.weight}
@@ -160,7 +161,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 )}
                 {kind === 'distance' && (
                     <NumberInput
-                        label="Distance"
+                        label={t.workout_distance}
                         min={0}
                         precision={2}
                         value={st.distance}
@@ -173,7 +174,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         type="text"
                         value={st.unit}
                         placeholder={kind === 'weighted' ? 'kg' : 'km'}
-                        aria-label="Unit"
+                        aria-label={t.common_unit}
                         onInput={(e) => updateStep(setIdx, stepIdx, {unit: e.currentTarget.value})}
                     />
                 )}
@@ -189,13 +190,17 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                     <StepExerciseField
                         exercises={p.exercises}
                         currentName={ex ? ex.name : ''}
-                        ariaLabel={`Exercise for step ${stepIdx + 1} (set ${setIdx + 1})${ex ? '' : ', deleted exercise'}`}
-                        placeholder={ex ? 'Search exercises' : '(deleted exercise)'}
+                        ariaLabel={
+                            ex
+                                ? t.workout_step_exercise_label(stepIdx + 1, setIdx + 1)
+                                : t.workout_step_exercise_deleted_label(stepIdx + 1, setIdx + 1)
+                        }
+                        placeholder={ex ? t.workout_search_exercises : t.workout_deleted_exercise}
                         onPick={(e) => updateStep(setIdx, stepIdx, {exercise_id: e.id})}
                     />
                     <button
                         className="btn-outlined-error"
-                        aria-label={ex ? `Remove ${ex.name}` : 'Remove step'}
+                        aria-label={ex ? t.workout_remove_exercise(ex.name) : t.workout_remove_step}
                         onClick={() => updateSet(setIdx, (b) => ({...b, steps: b.steps.filter((_, j) => j !== stepIdx)}))}
                     >
                         <Icon name="close" size="1lh" />
@@ -205,7 +210,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 <div className="flex flex-wrap items-center gap-2">
                     <select
                         value={st.kind}
-                        aria-label="Step kind"
+                        aria-label={t.workout_step_kind}
                         onChange={(e) => updateStep(setIdx, stepIdx, {kind: e.currentTarget.value as StepKind})}
                     >
                         {StepKindValues.map((k) => (
@@ -219,7 +224,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
 
                 <div className="flex justify-end gap-2">
                     <button
-                        aria-label={ex ? `Duplicate ${ex.name}` : 'Duplicate step'}
+                        aria-label={ex ? t.workout_duplicate_exercise(ex.name) : t.workout_duplicate_step}
                         onClick={() =>
                             updateSet(setIdx, (b) => ({
                                 ...b,
@@ -227,18 +232,18 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                             }))
                         }
                     >
-                        Duplicate
+                        {t.common_duplicate}
                     </button>
                     <button
                         disabled={stepIdx === 0}
-                        aria-label="Move step up"
+                        aria-label={t.workout_move_step_up}
                         onClick={() => updateSet(setIdx, (b) => ({...b, steps: move(b.steps, stepIdx, -1)}))}
                     >
                         <Icon name="keyboardArrowUp" size="1lh" />
                     </button>
                     <button
                         disabled={stepIdx === count - 1}
-                        aria-label="Move step down"
+                        aria-label={t.workout_move_step_down}
                         onClick={() => updateSet(setIdx, (b) => ({...b, steps: move(b.steps, stepIdx, 1)}))}
                     >
                         <Icon name="keyboardArrowDown" size="1lh" />
@@ -253,17 +258,17 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
             <div className="flex flex-col gap-2">
                 <div className="flex items-end gap-2">
                     <label className="flex-1 min-w-0 flex flex-col gap-1">
-                        Name
+                        {t.common_name}
                         <input
                             type="text"
                             value={b.name}
-                            placeholder={`Set ${setIdx + 1} name (optional)`}
+                            placeholder={t.workout_set_name_placeholder(setIdx + 1)}
                             onInput={(e) => updateSet(setIdx, (x) => ({...x, name: e.currentTarget.value}))}
                         />
                     </label>
                     <button
                         className="btn-outlined-error"
-                        aria-label={`Delete set ${setIdx + 1}`}
+                        aria-label={t.workout_delete_set(setIdx + 1)}
                         onClick={() => updateSets((bs) => bs.filter((_, j) => j !== setIdx))}
                     >
                         <Icon name="close" size="1lh" />
@@ -271,7 +276,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 </div>
                 <div className="flex items-end gap-2">
                     <label className="flex flex-col gap-1">
-                        Rounds
+                        {t.workout_rounds}
                         <NumberInput
                             className="self-start"
                             min={1}
@@ -281,13 +286,13 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         />
                     </label>
                     <label className="flex flex-col gap-1">
-                        Time between rounds
+                        {t.workout_between_rounds}
                         <NumberInput
                             className="self-start"
                             min={0}
                             precision={0}
-                            ariaLabel="Time between rounds"
-                            label="Seconds"
+                            ariaLabel={t.workout_between_rounds}
+                            label={t.workout_seconds}
                             value={b.betweenRoundsSeconds}
                             disabled={b.rounds < 2}
                             onValueChange={(v) => updateSet(setIdx, (x) => ({...x, betweenRoundsSeconds: v}))}
@@ -303,8 +308,8 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                     <StepExerciseField
                         exercises={p.exercises}
                         currentName=""
-                        ariaLabel={`Add exercise (set ${setIdx + 1})`}
-                        placeholder="Add exercise"
+                        ariaLabel={t.workout_add_exercise_label(setIdx + 1)}
+                        placeholder={t.workout_add_exercise}
                         onPick={(e) => updateSet(setIdx, (x) => ({...x, steps: [...x.steps, NewWorkoutStep(e.id)]}))}
                     />
                 </div>
@@ -314,14 +319,18 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 <button
                     onClick={() => updateSets((bs) => [...bs.slice(0, setIdx + 1), structuredClone(b), ...bs.slice(setIdx + 1)])}
                 >
-                    Duplicate Set
+                    {t.workout_duplicate_set}
                 </button>
-                <button disabled={setIdx === 0} aria-label="Move set up" onClick={() => updateSets((bs) => move(bs, setIdx, -1))}>
+                <button
+                    disabled={setIdx === 0}
+                    aria-label={t.workout_move_set_up}
+                    onClick={() => updateSets((bs) => move(bs, setIdx, -1))}
+                >
                     <Icon name="keyboardArrowUp" size="1lh" />
                 </button>
                 <button
                     disabled={setIdx === structure.sets.length - 1}
-                    aria-label="Move set down"
+                    aria-label={t.workout_move_set_down}
                     onClick={() => updateSets((bs) => move(bs, setIdx, 1))}
                 >
                     <Icon name="keyboardArrowDown" size="1lh" />
@@ -333,29 +342,22 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
     return (
         <EditorDialog title={p.title} saveLabel={p.submitLabel} saving={saving} onSave={onSaveClick} onClose={p.onCancel}>
             <details className="w-full">
-                <summary className="cursor-pointer">How to build a workout</summary>
+                <summary className="cursor-pointer">{t.workout_how_to_build}</summary>
 
                 <div className="flex flex-col gap-2 pt-2">
-                    <p>
-                        A workout is a list of sets. A set is a list of steps that repeats for its number of rounds. Each step is
-                        one exercise with a kind and a target, like 20 seconds or 10 reps. The same exercise can be timed in one
-                        step and counted in reps in another.
-                    </p>
-                    <h4>Rest</h4>
-                    <p>
-                        Rest is just an exercise. Use the built-in Rest exercise, or make your own, and add it as a timed step
-                        wherever you want a break.
-                    </p>
-                    <h4>Example: a tabata</h4>
+                    <p>{t.workout_help_intro}</p>
+                    <h4>{t.workout_help_rest_title}</h4>
+                    <p>{t.workout_help_rest}</p>
+                    <h4>{t.workout_help_tabata_title}</h4>
                     <ol className="list-decimal list-inside space-y-1">
-                        <li>Create an exercise, e.g. Jumping Jacks.</li>
-                        <li>Make sure the Rest exercise exists.</li>
-                        <li>Name the workout, e.g. Tabata.</li>
-                        <li>In the first set, change rounds to 8.</li>
-                        <li>Add Jumping Jacks as a timed step of 20 seconds, then Rest as a timed step of 10 seconds.</li>
-                        <li>Save. The workout runs 8 x (20s work, 10s rest) = 4 minutes.</li>
+                        <li>{t.workout_help_tabata_create}</li>
+                        <li>{t.workout_help_tabata_rest}</li>
+                        <li>{t.workout_help_tabata_name}</li>
+                        <li>{t.workout_help_tabata_rounds}</li>
+                        <li>{t.workout_help_tabata_steps}</li>
+                        <li>{t.workout_help_tabata_save}</li>
                     </ol>
-                    <p>The Sample Tabata workout is built exactly like this.</p>
+                    <p>{t.workout_help_tabata_sample}</p>
                 </div>
             </details>
 
@@ -369,19 +371,19 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         setName(e.currentTarget.value);
                         setNameError(undefined);
                     }}
-                    placeholder="Workout Name (e.g. Leg Day)"
-                    aria-label="Workout Name"
+                    placeholder={t.workout_name_placeholder}
+                    aria-label={t.workout_name}
                     aria-invalid={nameError !== undefined || undefined}
                     aria-describedby={nameError !== undefined ? `${nameId}-error` : undefined}
                 />
                 <FieldError id={`${nameId}-error`} message={nameError} />
 
                 <label className="flex flex-col gap-1">
-                    Note
+                    {t.workout_note}
                     <textarea
                         rows={2}
                         value={note}
-                        placeholder="Note (optional)"
+                        placeholder={t.workout_note_placeholder}
                         onInput={(e) => setNote(e.currentTarget.value)}
                     />
                 </label>
@@ -389,7 +391,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                 <div role="group" aria-labelledby={soundsId} className="flex flex-col gap-1">
                     {/* Not a <label>: it captions a group of checkboxes, not one field. Styled to match. */}
                     <span id={soundsId} className="text-sm text-c-on-surface-variant">
-                        Sounds
+                        {t.workout_sounds}
                     </span>
                     {CUE_OPTIONS.map((o) => (
                         <label key={o.key} className="flex items-center gap-2 cursor-pointer">
@@ -405,32 +407,32 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         </label>
                     ))}
                     <label className="flex flex-wrap items-center gap-2">
-                        Say the next exercise
-                        <NumberInput
-                            min={1}
-                            precision={0}
-                            value={structure.cues.nextSeconds}
-                            disabled={!structure.cues.sayNext}
-                            onValueChange={(v) => setStructure((s) => ({...s, cues: {...s.cues, nextSeconds: v}}))}
-                        />
-                        seconds before
+                        {t.workout_cue_next_label(
+                            <NumberInput
+                                min={1}
+                                precision={0}
+                                value={structure.cues.nextSeconds}
+                                disabled={!structure.cues.sayNext}
+                                onValueChange={(v) => setStructure((s) => ({...s, cues: {...s.cues, nextSeconds: v}}))}
+                            />
+                        )}
                     </label>
                     <label className="flex flex-wrap items-center gap-2">
-                        Time between sets
-                        <NumberInput
-                            min={0}
-                            precision={0}
-                            value={structure.cues.betweenSetsSeconds}
-                            onValueChange={(v) => setStructure((s) => ({...s, cues: {...s.cues, betweenSetsSeconds: v}}))}
-                        />
-                        seconds
+                        {t.workout_cue_between_sets_label(
+                            <NumberInput
+                                min={0}
+                                precision={0}
+                                value={structure.cues.betweenSetsSeconds}
+                                onValueChange={(v) => setStructure((s) => ({...s, cues: {...s.cues, betweenSetsSeconds: v}}))}
+                            />
+                        )}
                     </label>
                 </div>
 
                 {structure.sets.map(renderSet)}
 
                 <button className="self-start" onClick={() => updateSets((bs) => [...bs, NewWorkoutSet()])}>
-                    Add Set
+                    {t.workout_add_set}
                 </button>
 
                 <small>{StructureSummary(structure)}</small>

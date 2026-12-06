@@ -3,6 +3,7 @@ import {ApiError} from '../../api/api';
 import {FieldError} from '../../components/field_error';
 import {EditorDialog} from '../../components/editor_dialog';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
+import {messages as t} from '@i18n';
 
 type DashboardSettingsPanelProps = {
     titleLabel: string;
@@ -47,13 +48,13 @@ export function AddEditDashboardPanel({
             onClose={onCancel}
         >
             <label className="flex flex-col gap-1">
-                Name
+                {t.common_name}
                 <input
                     ref={nameRef}
                     type="text"
                     value={name}
                     onInput={(e) => setName((e.target as HTMLInputElement).value)}
-                    placeholder="View name"
+                    placeholder={t.stats_view_name_placeholder}
                     aria-invalid={nameError !== undefined || undefined}
                     aria-describedby={nameError !== undefined ? nameErrorId : undefined}
                 />

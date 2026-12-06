@@ -1,10 +1,11 @@
 import {GraphStyle, GraphStyleKeys} from './common';
+import {messages as t} from '@i18n';
 
 const STYLE_NAMES: Record<GraphStyle, string> = {
-    line: 'Line',
-    bar: 'Bar',
-    table: 'Table',
-    pie: 'Pie',
+    line: t.stats_style_line,
+    bar: t.stats_style_bar,
+    table: t.stats_style_table,
+    pie: t.stats_style_pie,
 };
 
 type GraphStyleSelectProps = {
@@ -19,7 +20,7 @@ export function GraphStyleSelect({graphStyle, onGraphStyleChange}: GraphStyleSel
             <select
                 className="px-3 py-1"
                 value={graphStyle}
-                aria-label="Chart style"
+                aria-label={t.stats_chart_style}
                 onInput={(e) => onGraphStyleChange((e.target as HTMLSelectElement).value as GraphStyle)}
             >
                 {GraphStyleKeys.map((s) => (

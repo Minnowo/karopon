@@ -1,5 +1,6 @@
 import {Component, ComponentChildren} from 'preact';
 import {LocalClearAll} from '../utils/localstate';
+import {messages as t} from '@i18n';
 
 type Props = {
     children: ComponentChildren;
@@ -60,15 +61,15 @@ export class ErrorBoundary extends Component<Props, State> {
         return (
             <div className="flex flex-col items-center text-center py-8 px-4">
                 <div className="surface-1 max-w-md w-full text-left">
-                    <h2 className="text-c-error">Something went wrong</h2>
-                    <p className="mb-2">The app hit an unexpected error and could not continue.</p>
+                    <h2 className="text-c-error">{t.comp_error_boundary_title}</h2>
+                    <p className="mb-2">{t.comp_error_boundary_body}</p>
                     <pre className="text-xs text-c-on-surface-variant mt-1 mb-4 whitespace-pre-wrap break-words">
                         {error.stack || error.message}
                     </pre>
                     <div className="flex justify-end gap-2 flex-wrap">
-                        <button onClick={this.reload}>Reload</button>
+                        <button onClick={this.reload}>{t.comp_error_boundary_reload}</button>
                         <button className="btn-success" onClick={this.clearAndReload}>
-                            Clear local data and reload
+                            {t.comp_error_boundary_clear_reload}
                         </button>
                     </div>
                 </div>

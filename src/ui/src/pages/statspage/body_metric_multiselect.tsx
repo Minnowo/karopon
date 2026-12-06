@@ -1,4 +1,5 @@
 import {TblUserBodyMetric} from '../../api/types';
+import {messages as t} from '@i18n';
 
 type BodyMetricMultiSelectProps = {
     bodyMetrics: TblUserBodyMetric[];
@@ -16,7 +17,7 @@ export function BodyMetricMultiSelect({bodyMetrics, selected, onChange}: BodyMet
     };
 
     if (bodyMetrics.length === 0) {
-        return <small>No body metrics defined yet.</small>;
+        return <small>{t.stats_body_metric_none}</small>;
     }
 
     return (

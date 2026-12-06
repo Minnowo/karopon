@@ -4,6 +4,7 @@ import {DropdownButton} from '../../components/drop_down_button';
 import {ParseStructure, WorkoutText} from './structure';
 import {CopyText} from '../../utils/clipboard';
 import {StructureSummary, WorkoutBuilderPanel} from './workout_builder_panel';
+import {messages as t} from '@i18n';
 
 type WorkoutEditPanelProps = {
     exercises: TblUserExercise[];
@@ -33,26 +34,26 @@ export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
                     </small>
                 </div>
                 <button className="btn-success" onClick={() => p.startWorkout(p.workout)}>
-                    Start
+                    {t.workout_start}
                 </button>
                 <DropdownButton
-                    ariaLabel={`Actions for ${workout.name}`}
+                    ariaLabel={t.common_actions_for(workout.name)}
                     actions={[
-                        {label: 'Edit', onClick: () => setShowEdit(true)},
-                        {label: 'Duplicate', onClick: () => setShowCopy(true)},
+                        {label: t.common_edit, onClick: () => setShowEdit(true)},
+                        {label: t.common_duplicate, onClick: () => setShowCopy(true)},
                         {
-                            label: 'Copy as Text',
+                            label: t.common_copy_as_text,
                             onClick: () => void CopyText(WorkoutText(p.workout, p.exercises)),
                         },
-                        {label: 'Delete', dangerous: true, onClick: () => p.deleteWorkout(p.workout)},
+                        {label: t.common_delete, dangerous: true, onClick: () => p.deleteWorkout(p.workout)},
                     ]}
                 />
             </div>
             {showEdit && (
                 <WorkoutBuilderPanel
                     exercises={p.exercises}
-                    title="Edit Workout"
-                    submitLabel="Save"
+                    title={t.workout_edit_title}
+                    submitLabel={t.common_save}
                     initial={p.workout}
                     onSubmit={(w) => p.updateWorkout(w).then(() => setShowEdit(false))}
                     onCancel={() => setShowEdit(false)}
@@ -61,9 +62,9 @@ export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
             {showCopy && (
                 <WorkoutBuilderPanel
                     exercises={p.exercises}
-                    title="Copy Workout"
-                    submitLabel="Create"
-                    initial={{...p.workout, id: 0, name: `${p.workout.name} (copy)`}}
+                    title={t.workout_copy_title}
+                    submitLabel={t.common_create}
+                    initial={{...p.workout, id: 0, name: t.workout_copy_name(p.workout.name)}}
                     onSubmit={(w) => p.addWorkout(w).then(() => setShowCopy(false))}
                     onCancel={() => setShowCopy(false)}
                 />

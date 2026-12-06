@@ -7,6 +7,7 @@ import {AddBodyPanel} from './add_bodylog_panel';
 import {ApiDeleteUserBodyLog, ApiError, ApiNewUserBodyLog, ApiUpdateUserBodyLog} from '../../api/api';
 import {BodyLogPanel} from './bodylog_panel';
 import {LoadMore, useListPaging} from '../../components/load_more';
+import {messages as t} from '@i18n';
 
 const EMPTY_LOG: UserBodyLog = {
     bodylog: {
@@ -35,7 +36,7 @@ export function BodyPage(state: BaseState) {
         } else if (e instanceof Error) {
             setErrorMsg(e);
         } else {
-            setErrorMsg(`An unknown error occurred: ${e}`);
+            setErrorMsg(t.error_unknown(e));
         }
     };
 
@@ -68,7 +69,7 @@ export function BodyPage(state: BaseState) {
     };
 
     const deleteBodyLog = (bodylog: UserBodyLog) => {
-        if (confirm('Delete this body log?')) {
+        if (confirm(t.bodylog_delete_confirm)) {
             ApiDeleteUserBodyLog(bodylog.bodylog)
                 .then(() => {
                     state.setBodyLogs((e) => e.filter((x) => x.bodylog.id !== bodylog.bodylog.id));
@@ -81,15 +82,15 @@ export function BodyPage(state: BaseState) {
     return (
         <>
             <div className="w-full flex flex-wrap justify-evenly gap-2 my-4">
-                <button onClick={() => setShowNewEventPanel(true)}>New Body Log</button>
+                <button onClick={() => setShowNewEventPanel(true)}>{t.bodylog_new}</button>
             </div>
 
             <ErrorDiv errorMsg={errorMsg} />
 
             {showNewEventPanel && (
                 <AddBodyPanel
-                    title="New Body Log"
-                    saveButtonTitle="Create"
+                    title={t.bodylog_new}
+                    saveButtonTitle={t.common_create}
                     bodylog={tmpLog}
                     bodyMetrics={state.bodyMetrics}
                     onCreate={addBodyLog}
@@ -100,8 +101,8 @@ export function BodyPage(state: BaseState) {
             {editLog !== null && (
                 <AddBodyPanel
                     key={editLog.bodylog.id}
-                    title="Edit Body Log"
-                    saveButtonTitle="Save"
+                    title={t.bodylog_edit_title}
+                    saveButtonTitle={t.common_save}
                     preserveTime={true}
                     bodylog={editLog}
                     bodyMetrics={state.bodyMetrics}
@@ -112,8 +113,8 @@ export function BodyPage(state: BaseState) {
 
             {state.bodylogs.length === 0 ? (
                 <div className="text-center py-32">
-                    <h3>No entries found!</h3>
-                    <small>Try adding a new body log!</small>
+                    <h3>{t.bodylog_empty_title}</h3>
+                    <small>{t.bodylog_empty_hint}</small>
                 </div>
             ) : (
                 <div ref={paging.listRef} className="flex flex-col gap-4">
@@ -130,7 +131,7 @@ export function BodyPage(state: BaseState) {
                 </div>
             )}
 
-            <LoadMore paging={paging} itemsName="body logs" />
+            <LoadMore paging={paging} itemsName={t.bodylog_items} />
         </>
     );
 }

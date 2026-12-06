@@ -24,7 +24,13 @@ const SETTINGS_NUMBERS = [
 ] as const;
 type SettingsNumber = (typeof SETTINGS_NUMBERS)[number];
 
-const LEAVE_UNSAVED = 'Leave without saving your settings changes?';
+const calorieFormulaNames: Record<CalorieFormula, string> = {
+    [CalorieFormula.Auto]: t.settings_calorie_auto,
+    [CalorieFormula.Atwater]: t.settings_calorie_atwater,
+    [CalorieFormula.AtwaterNoFibre]: t.settings_calorie_atwater_no_fibre,
+};
+
+const themeNames = {dark: t.settings_theme_dark, light: t.settings_theme_light};
 
 // The settings are always editable. Once a value differs from the saved one, a
 // bar with Discard and Save stays in view above the bottom nav. The
@@ -129,7 +135,7 @@ export function SettingsPage(state: BaseState) {
             if (href === '#settings' || href === '#main-content') {
                 return;
             }
-            if (!confirm(LEAVE_UNSAVED)) {
+            if (!confirm(t.settings_leave_unsaved)) {
                 e.preventDefault();
                 e.stopPropagation();
             }
@@ -242,13 +248,13 @@ export function SettingsPage(state: BaseState) {
         setFieldErrors(new Map());
 
         if (newPassword === '') {
-            setFieldErrors(new Map([['#/new_password', 'Type the new password.']]));
+            setFieldErrors(new Map([['#/new_password', t.settings_password_required]]));
             document.getElementById(newPasswordId)?.focus();
             return;
         }
         // The confirm field never reaches the server, so the match is checked here.
         if (newPassword !== confirmPassword) {
-            setFieldErrors(new Map([['confirm_password', 'This does not match the new password. Type it again.']]));
+            setFieldErrors(new Map([['confirm_password', t.settings_password_mismatch]]));
             document.getElementById(confirmPasswordId)?.focus();
             return;
         }
@@ -271,7 +277,7 @@ export function SettingsPage(state: BaseState) {
     return (
         <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-                <label htmlFor={usernameId}>Username</label>
+                <label htmlFor={usernameId}>{t.settings_username}</label>
                 <input
                     id={usernameId}
                     className="w-full"
@@ -290,14 +296,14 @@ export function SettingsPage(state: BaseState) {
                 <>
                     {numberField(
                         'target_blood_sugar',
-                        'Target Blood Sugar',
+                        t.settings_target_blood_sugar,
                         'mmol/L',
                         userRef.current.target_blood_sugar,
                         (value) => updateNumber('target_blood_sugar', value)
                     )}
                     {numberField(
                         'insulin_sensitivity_factor',
-                        'Insulin Sensitivity Factor',
+                        t.settings_insulin_sensitivity_factor,
                         'mmol/L/U',
                         userRef.current.insulin_sensitivity_factor,
                         (value) => updateNumber('insulin_sensitivity_factor', value)
@@ -306,49 +312,49 @@ export function SettingsPage(state: BaseState) {
             )}
             {numberField(
                 'event_log_trailing_rows',
-                'Event Log Trailing Rows',
-                'rows',
+                t.settings_event_log_trailing_rows,
+                t.settings_unit_rows,
                 userRef.current.event_log_trailing_rows,
                 (value) => updateNumber('event_log_trailing_rows', value)
             )}
             {numberField(
                 'event_history_fetch_limit',
-                'Event History Fetch Limit',
-                'events',
+                t.settings_event_history_fetch_limit,
+                t.settings_unit_events,
                 userRef.current.event_history_fetch_limit,
                 (value) => updateNumber('event_history_fetch_limit', value)
             )}
             {numberField(
                 'timespan_history_fetch_limit',
-                'Timespan History Fetch Limit',
-                'timespans',
+                t.settings_timespan_history_fetch_limit,
+                t.settings_unit_timespans,
                 userRef.current.timespan_history_fetch_limit,
                 (value) => updateNumber('timespan_history_fetch_limit', value)
             )}
             {numberField(
                 'session_expire_time_seconds',
-                'Session Expire Time',
-                'hours',
+                t.settings_session_expire_time,
+                t.settings_unit_hours,
                 userRef.current.session_expire_time_seconds / (60 * 60),
                 (value) => updateNumber('session_expire_time_seconds', Math.round(value * 60 * 60))
             )}
             {numberField(
                 'day_time_offset_seconds',
-                'Day Start Offset',
-                'hours',
+                t.settings_day_start_offset,
+                t.settings_unit_hours,
                 userRef.current.day_time_offset_seconds / (60 * 60),
                 (value) => updateNumber('day_time_offset_seconds', Math.round(value * 60 * 60))
             )}
 
             <div className="flex flex-col gap-1">
-                <label htmlFor={lockTimersId}>Lock Timers After</label>
+                <label htmlFor={lockTimersId}>{t.settings_lock_timers_after}</label>
                 <NumberInput
                     id={lockTimersId}
                     className="w-full input-like"
                     innerClassName="w-full text-left"
-                    label="hours"
+                    label={t.settings_unit_hours}
                     labelOnLeftSide={false}
-                    ariaLabel="Lock Timers After"
+                    ariaLabel={t.settings_lock_timers_after}
                     min={0}
                     value={ParseMiscSettings(userRef.current.misc_settings).lock_timers_after_hours}
                     onValueChange={(value) =>
@@ -358,7 +364,7 @@ export function SettingsPage(state: BaseState) {
                         )
                     }
                 />
-                <small>Stopped timers older than this show their tags read-only. 0 never locks them.</small>
+                <small>{t.settings_lock_timers_help}</small>
             </div>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -367,7 +373,7 @@ export function SettingsPage(state: BaseState) {
                     checked={userRef.current.show_diabetes}
                     onChange={(e) => update('show_diabetes', e.currentTarget.checked)}
                 />
-                <span>Show Diabetes Features</span>
+                <span>{t.settings_show_diabetes}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -378,7 +384,7 @@ export function SettingsPage(state: BaseState) {
                         update('time_format', e.currentTarget.checked ? UserTimeFormat.Hour24 : UserTimeFormat.Hour12)
                     }
                 />
-                <span>Use 24 Hour Time</span>
+                <span>{t.settings_use_24_hour}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -387,7 +393,7 @@ export function SettingsPage(state: BaseState) {
                     checked={userRef.current.fill_eventlog_from_last}
                     onChange={(e) => update('fill_eventlog_from_last', e.currentTarget.checked)}
                 />
-                <span>Fill Events From Last Instance</span>
+                <span>{t.settings_fill_events_from_last}</span>
             </label>
 
             <div className="flex flex-col gap-1">
@@ -408,23 +414,23 @@ export function SettingsPage(state: BaseState) {
             </div>
 
             <div className="flex flex-col gap-1">
-                <label htmlFor={themeId}>Color Theme</label>
+                <label htmlFor={themeId}>{t.settings_color_theme}</label>
                 <select
                     id={themeId}
                     className="w-full"
                     value={userRef.current.theme}
                     onInput={(e) => update('theme', (e.target as HTMLSelectElement).value)}
                 >
-                    {['dark', 'light'].map((x) => (
+                    {(['dark', 'light'] as const).map((x) => (
                         <option key={x} value={x}>
-                            {x}
+                            {themeNames[x]}
                         </option>
                     ))}
                 </select>
             </div>
 
             <div className="flex flex-col gap-1">
-                <label htmlFor={calorieMethodId}>Caloric Calculation Method</label>
+                <label htmlFor={calorieMethodId}>{t.settings_calorie_method}</label>
                 <select
                     id={calorieMethodId}
                     className="w-full"
@@ -433,20 +439,20 @@ export function SettingsPage(state: BaseState) {
                 >
                     {[CalorieFormula.Auto, CalorieFormula.Atwater, CalorieFormula.AtwaterNoFibre].map((x) => (
                         <option key={x} value={x}>
-                            {x}
+                            {calorieFormulaNames[x]}
                         </option>
                     ))}
                 </select>
             </div>
 
             <label className="flex flex-col gap-1">
-                Custom CSS
+                {t.settings_custom_css}
                 <textarea
                     id={customCssId}
                     className="font-mono"
                     rows={8}
                     value={userRef.current.custom_css}
-                    placeholder="Applied to every page as-is (optional). Add ?nocss to the URL to turn it off."
+                    placeholder={t.settings_custom_css_placeholder}
                     {...invalidProps('#/user/custom_css')}
                     onInput={(e) => {
                         update('custom_css', e.currentTarget.value);
@@ -461,28 +467,28 @@ export function SettingsPage(state: BaseState) {
             {/* Announces the bar: a live region inside it would be hidden along
                 with it and never heard. */}
             <p role="status" className="sr-only">
-                {dirty ? 'Unsaved changes' : ''}
+                {dirty ? t.settings_unsaved_changes : ''}
             </p>
             {/* Stays in view above the bottom nav while there are unsaved changes. */}
             <div
                 className={`sticky bottom-[calc(var(--nav-bar-height,0px)+0.5rem)] z-20 flex flex-wrap items-center gap-2 rounded-md bg-c-surface-container-3 p-3 shadow-md ${dirty || saving ? '' : 'hidden'}`}
             >
-                <p className="grow whitespace-nowrap">Unsaved changes</p>
+                <p className="grow whitespace-nowrap">{t.settings_unsaved_changes}</p>
                 {/* Kept together: when the bar is too narrow they move under the message as a pair. */}
                 <div className="ml-auto flex gap-2 whitespace-nowrap">
                     <button type="button" onClick={discard} aria-disabled={saving || undefined}>
-                        Discard
+                        {t.settings_discard}
                     </button>
                     <button type="button" className="btn-success" onClick={save} aria-disabled={saving || undefined}>
-                        {saving ? 'Saving...' : 'Save'}
+                        {saving ? t.common_saving : t.common_save}
                     </button>
                 </div>
             </div>
 
             <section className="flex flex-col gap-4 mt-4" aria-labelledby={`${newPasswordId}-heading`}>
-                <h2 id={`${newPasswordId}-heading`}>Change password</h2>
+                <h2 id={`${newPasswordId}-heading`}>{t.settings_change_password_heading}</h2>
                 <div className="flex flex-col gap-1">
-                    <label htmlFor={newPasswordId}>New Password</label>
+                    <label htmlFor={newPasswordId}>{t.settings_new_password}</label>
                     <input
                         id={newPasswordId}
                         className="w-full"
@@ -500,7 +506,7 @@ export function SettingsPage(state: BaseState) {
                     {errorFor('#/new_password')}
                 </div>
                 <div className="flex flex-col gap-1">
-                    <label htmlFor={confirmPasswordId}>Confirm Password</label>
+                    <label htmlFor={confirmPasswordId}>{t.settings_confirm_password}</label>
                     <input
                         id={confirmPasswordId}
                         className="w-full"
@@ -520,10 +526,10 @@ export function SettingsPage(state: BaseState) {
                 <ErrorDiv errorMsg={passwordErrorMsg} />
                 <div className="flex flex-wrap items-center gap-2">
                     <p role="status" className="flex-1">
-                        {passwordChanged ? 'Password changed.' : ''}
+                        {passwordChanged ? t.settings_password_changed : ''}
                     </p>
                     <button type="button" onClick={changePassword} aria-disabled={passwordSaving || undefined}>
-                        {passwordSaving ? 'Changing...' : 'Change Password'}
+                        {passwordSaving ? t.settings_changing_password : t.settings_change_password}
                     </button>
                 </div>
             </section>

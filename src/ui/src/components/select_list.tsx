@@ -2,6 +2,7 @@ import {useEffect, useRef, useState, useCallback, useId} from 'preact/hooks';
 import {usePlacedList} from '../hooks/usePlacedList';
 import {useDebouncedCallback} from '../hooks/useDebounce';
 import {Icon} from './icons';
+import {messages as t} from '@i18n';
 
 type FuzzySearchProps<T> = {
     data: T[];
@@ -38,7 +39,7 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
         placeholder = '',
         label,
         ariaLabel,
-        noResultsText = 'No Results',
+        noResultsText = t.comp_select_list_no_results,
         className,
         autofocus,
     } = p;
@@ -261,7 +262,7 @@ export function FuzzySearch<T>(p: FuzzySearchProps<T>) {
                     type="button"
                     tabindex={-1}
                     class="select-none border-none bg-transparent px-2 hover:bg-c-surface-container-5"
-                    aria-label={`Show all: ${ariaLabel ?? label ?? placeholder}`}
+                    aria-label={t.comp_select_list_show_all(ariaLabel ?? label ?? placeholder)}
                     aria-controls={listboxId}
                     aria-expanded={open}
                     onMouseDown={(e) => e.preventDefault()}

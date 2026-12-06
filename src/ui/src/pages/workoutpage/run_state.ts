@@ -1,5 +1,6 @@
 import {StepKind, NewWorkoutLog, TblUserExercise, TblUserWorkout, TimeSegment} from '../../api/types';
 import {CueSettings, NewWorkoutStep, ParseStructure, WorkoutSet, WorkoutStep} from './structure';
+import {messages as t} from '@i18n';
 
 export type RunStep = {
     exercise_id: number;
@@ -64,7 +65,7 @@ export const StartRun = (w: TblUserWorkout, exercises: TblUserExercise[], now: n
 
     const gap = (b: WorkoutSet, setIdx: number, round: number, seconds: number): RunStep => ({
         exercise_id: 0,
-        name: round < 0 ? b.name || `Set ${setIdx + 1}` : `Round ${round + 1} of ${b.rounds}`,
+        name: round < 0 ? b.name || t.workout_set_default(setIdx + 1) : t.workout_round_of(round + 1, b.rounds),
         kind: 'timed',
         set: setIdx,
         set_name: b.name,

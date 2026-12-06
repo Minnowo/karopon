@@ -6,6 +6,7 @@ import {TblUserBodyMetric} from '../../api/types';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {DropdownButton} from '../../components/drop_down_button';
 import {AddBodyMetricPanel} from './add_body_metric_panel';
+import {messages as t} from '@i18n';
 
 export const BodyMetricsPage = (state: BaseState) => {
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
@@ -20,7 +21,7 @@ export const BodyMetricsPage = (state: BaseState) => {
         } else if (e instanceof Error) {
             setErrorMsg(e);
         } else {
-            setErrorMsg(`An unknown error occurred: ${e}`);
+            setErrorMsg(t.error_unknown(e));
         }
     };
 
@@ -35,7 +36,7 @@ export const BodyMetricsPage = (state: BaseState) => {
     };
 
     const deleteMetric = (metric: TblUserBodyMetric) => {
-        if (!confirm(`Delete body metric "${metric.name}"? Any recorded values for it will also be removed.`)) {
+        if (!confirm(t.bodymetric_delete_confirm(metric.name))) {
             return;
         }
         ApiDeleteUserBodyMetric(metric)
@@ -57,7 +58,7 @@ export const BodyMetricsPage = (state: BaseState) => {
                         setErrorMsg(null);
                     }}
                 >
-                    New Body Metric
+                    {t.bodymetric_new}
                 </button>
             </div>
 
@@ -67,7 +68,7 @@ export const BodyMetricsPage = (state: BaseState) => {
 
             <div className="flex flex-col gap-2">
                 {sortedMetrics.length === 0 ? (
-                    <p>No body metrics defined yet.</p>
+                    <p>{t.bodymetric_empty}</p>
                 ) : (
                     sortedMetrics.map((m) => (
                         <div key={m.id} className="surface-1 flex items-center gap-2">
@@ -76,8 +77,8 @@ export const BodyMetricsPage = (state: BaseState) => {
                                 {m.unit && <small> ({m.unit})</small>}
                             </span>
                             <DropdownButton
-                                ariaLabel={`Actions for ${m.name}`}
-                                actions={[{label: 'Delete', dangerous: true, onClick: () => deleteMetric(m)}]}
+                                ariaLabel={t.common_actions_for(m.name)}
+                                actions={[{label: t.common_delete, dangerous: true, onClick: () => deleteMetric(m)}]}
                             />
                         </div>
                     ))

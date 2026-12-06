@@ -3,6 +3,7 @@ import {EditorDialog} from '../../components/editor_dialog';
 import {ActivityWithTag, ReminderActivityMode, ReminderAlarmMode} from '../../api/types';
 import {NumberInput} from '../../components/number_input';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
+import {messages as t} from '@i18n';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
 import {TimeInput} from '../../components/time_input';
@@ -46,8 +47,8 @@ let nextRowKey = 0;
 export function AddReminderPanel({
     activities,
     hour12,
-    title = 'New Reminder',
-    submitLabel = 'Create',
+    title = t.reminder_new,
+    submitLabel = t.common_create,
     initial,
     onCreate,
     onCancel,
@@ -113,19 +114,19 @@ export function AddReminderPanel({
         // reminders made before names existed have an empty one, and the windows only exist in this
         // form (they become the cron string).
         if (name.trim() === '') {
-            setFieldErrors(new Map([['name', 'Enter a name for the reminder.']]));
+            setFieldErrors(new Map([['name', t.reminder_name_required]]));
             document.getElementById(nameId)?.focus();
             return;
         }
 
         if (windows.length === 0) {
-            setErrorMsg('Add at least one active window - a reminder never fires without one');
+            setErrorMsg(t.reminder_window_required);
             return;
         }
 
         for (const w of windows) {
             if (w.endMinute < w.startMinute) {
-                setErrorMsg("A window's end time cannot be before its start time");
+                setErrorMsg(t.reminder_window_order);
                 return;
             }
         }
@@ -165,11 +166,11 @@ export function AddReminderPanel({
         <EditorDialog title={title} saveLabel={submitLabel} saving={saving} onSave={onSaveClick} onClose={onCancel}>
             <div className="flex flex-col gap-2">
                 <label className="flex flex-col gap-1">
-                    Name
+                    {t.common_name}
                     <input
                         id={nameId}
                         type="text"
-                        placeholder="Time to move"
+                        placeholder={t.reminder_name_placeholder}
                         value={name}
                         required
                         aria-invalid={fieldErrors.has('name') || undefined}
@@ -184,13 +185,13 @@ export function AddReminderPanel({
 
                 <label className="flex items-center gap-2">
                     <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.currentTarget.checked)} />
-                    <span>Enabled</span>
+                    <span>{t.reminder_enabled}</span>
                 </label>
 
                 <NumberInput
                     className="w-full"
                     innerClassName="w-full"
-                    label={'Interval (min)'}
+                    label={t.reminder_interval_label}
                     min={1}
                     value={intervalMinutes}
                     id={intervalId}
@@ -205,16 +206,16 @@ export function AddReminderPanel({
 
                 <div className="surface-2 flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                        <h3>Active windows</h3>
+                        <h3>{t.reminder_windows_title}</h3>
                         <div className="flex gap-2">
-                            <button onClick={setAllDayEveryDay}>Every day, all day</button>
-                            <button onClick={addWindow}>Add window</button>
+                            <button onClick={setAllDayEveryDay}>{t.reminder_every_day}</button>
+                            <button onClick={addWindow}>{t.reminder_add_window}</button>
                         </div>
                     </div>
-                    <small>This reminder can only fire during these day/time windows. At least one is required.</small>
+                    <small>{t.reminder_windows_help}</small>
 
                     {windows.length === 0 ? (
-                        <p>No windows added yet.</p>
+                        <p>{t.reminder_windows_empty}</p>
                     ) : (
                         <div className="flex flex-col gap-2">
                             {windows.map((w, windowIdx) => (
@@ -222,7 +223,7 @@ export function AddReminderPanel({
                                     <div className="flex items-center gap-2">
                                         <select
                                             className="flex-1 sm:flex-none"
-                                            aria-label={`Window ${windowIdx + 1} day`}
+                                            aria-label={t.reminder_window_day_label(windowIdx + 1)}
                                             value={w.dayOfWeek}
                                             onChange={(e) =>
                                                 updateWindow(w.key, {dayOfWeek: parseInt(e.currentTarget.value, 10)})
@@ -236,34 +237,34 @@ export function AddReminderPanel({
                                         </select>
                                         <button
                                             className="btn-outlined-error sm:hidden"
-                                            aria-label={`Remove window ${windowIdx + 1}`}
+                                            aria-label={t.reminder_window_remove_label(windowIdx + 1)}
                                             onClick={() => removeWindow(w.key)}
                                         >
-                                            Remove
+                                            {t.reminder_remove}
                                         </button>
                                     </div>
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <TimeInput
-                                            label="Start"
+                                            label={t.reminder_window_start}
                                             value={MinutesToDate(w.startMinute)}
                                             onChange={(d) =>
                                                 updateWindow(w.key, {startMinute: d.getHours() * 60 + d.getMinutes()})
                                             }
                                             hour12={hour12}
                                         />
-                                        <span>to</span>
+                                        <span>{t.reminder_window_to}</span>
                                         <TimeInput
-                                            label="End"
+                                            label={t.reminder_window_end}
                                             value={MinutesToDate(w.endMinute)}
                                             onChange={(d) => updateWindow(w.key, {endMinute: d.getHours() * 60 + d.getMinutes()})}
                                             hour12={hour12}
                                         />
                                         <button
                                             className="btn-outlined-error hidden sm:inline-block"
-                                            aria-label={`Remove window ${windowIdx + 1}`}
+                                            aria-label={t.reminder_window_remove_label(windowIdx + 1)}
                                             onClick={() => removeWindow(w.key)}
                                         >
-                                            Remove
+                                            {t.reminder_remove}
                                         </button>
                                     </div>
                                 </div>
@@ -273,13 +274,10 @@ export function AddReminderPanel({
                 </div>
 
                 <div className="surface-2 flex flex-col gap-2">
-                    <h3>Break activities (optional)</h3>
-                    <small>
-                        When this reminder fires, it will suggest activities from this list. Leave empty for a plain reminder with
-                        no logging.
-                    </small>
+                    <h3>{t.reminder_activities_title}</h3>
+                    <small>{t.reminder_activities_help}</small>
                     {activities.length === 0 ? (
-                        <p>No break activities have been created yet.</p>
+                        <p>{t.activity_empty}</p>
                     ) : (
                         <div className="flex flex-col gap-1">
                             {activities.map(({activity}) => (
@@ -298,29 +296,29 @@ export function AddReminderPanel({
 
                 <div>
                     <label className="flex flex-col gap-1">
-                        Notification type
+                        {t.reminder_alarm_mode_label}
                         <select value={alarmMode} onChange={(e) => setAlarmMode(e.currentTarget.value as ReminderAlarmMode)}>
-                            <option value="reminder">Reminder (normal notification)</option>
-                            <option value="alarm">Alarm (rings full-screen, even if the app is closed)</option>
+                            <option value="reminder">{t.reminder_alarm_mode_reminder}</option>
+                            <option value="alarm">{t.reminder_alarm_mode_alarm}</option>
                         </select>
                     </label>
                 </div>
 
                 <div>
                     <label className="flex flex-col gap-1">
-                        When multiple activities are selected
+                        {t.reminder_activity_mode_label}
                         <select
                             value={activityMode}
                             onChange={(e) => setActivityMode(e.currentTarget.value as ReminderActivityMode)}
                         >
-                            <option value="random">Pick one at random</option>
-                            <option value="all">Show all</option>
+                            <option value="random">{t.reminder_activity_mode_random}</option>
+                            <option value="all">{t.reminder_activity_mode_all}</option>
                         </select>
                     </label>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                    <label htmlFor={soundId}>Sound</label>
+                    <label htmlFor={soundId}>{t.reminder_sound_label}</label>
                     <div className="flex flex-row gap-1">
                         <select id={soundId} value={sound} onChange={(e) => setSound(e.currentTarget.value)}>
                             {SOUND_OPTIONS.map((opt) => (
@@ -329,8 +327,8 @@ export function AddReminderPanel({
                                 </option>
                             ))}
                         </select>
-                        <button aria-label="Play sound" onClick={() => PlayReminderSound(sound)}>
-                            Play
+                        <button aria-label={t.reminder_play_sound_label} onClick={() => PlayReminderSound(sound)}>
+                            {t.reminder_play_sound}
                         </button>
                     </div>
                 </div>

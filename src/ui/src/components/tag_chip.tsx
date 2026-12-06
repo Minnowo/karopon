@@ -1,6 +1,7 @@
 import {useLayoutEffect, useRef, useState} from 'preact/hooks';
 import {TblUserTag} from '../api/types';
 import {Icon} from './icons';
+import {messages as t} from '@i18n';
 
 type Props = {
     tag: TblUserTag;
@@ -70,7 +71,7 @@ export const TagChip = ({tag, color = 'var(--color-c-pink)', onRemove = undefine
                     className="flex items-center px-1 mr-1 bg-transparent border-none rounded text-inherit focus:bg-current/12 hover:bg-current/12 active:bg-current/24"
                     type="button"
                     tabIndex={removeTabIndex}
-                    aria-label={`Remove tag ${tag.namespace}:${tag.name}`}
+                    aria-label={t.comp_tag_chip_remove(`${tag.namespace}:${tag.name}`)}
                     onClick={() => onRemove()}
                 >
                     <Icon name="close" size={18} />

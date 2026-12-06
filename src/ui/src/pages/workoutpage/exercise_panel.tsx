@@ -7,6 +7,7 @@ import {ApiError} from '../../api/api';
 import {DropdownButton} from '../../components/drop_down_button';
 import {ExerciseText} from './structure';
 import {CopyText} from '../../utils/clipboard';
+import {messages as t} from '@i18n';
 
 type AddExercisePanelProps = {
     title: string;
@@ -62,19 +63,19 @@ export function AddExercisePanel({title, submitLabel, initial, onSubmit, onCance
                         setName(e.currentTarget.value);
                         setNameError(undefined);
                     }}
-                    placeholder="Exercise Name (e.g. Squats)"
-                    aria-label="Exercise Name"
+                    placeholder={t.exercise_name_placeholder}
+                    aria-label={t.exercise_name}
                     aria-invalid={nameError !== undefined || undefined}
                     aria-describedby={nameError !== undefined ? `${nameId}-error` : undefined}
                 />
                 <FieldError id={`${nameId}-error`} message={nameError} />
 
                 <label className="flex flex-col gap-1">
-                    Note
+                    {t.exercise_note}
                     <textarea
                         rows={2}
                         value={note}
-                        placeholder="Note (optional)"
+                        placeholder={t.exercise_note_placeholder}
                         onInput={(e) => setNote(e.currentTarget.value)}
                     />
                 </label>
@@ -102,18 +103,18 @@ export function ExerciseEditPanel({exercise, updateExercise, deleteExercise}: Ex
                     {exercise.note && <small className="word-break-word">{exercise.note}</small>}
                 </div>
                 <DropdownButton
-                    ariaLabel={`Actions for ${exercise.name}`}
+                    ariaLabel={t.common_actions_for(exercise.name)}
                     actions={[
-                        {label: 'Edit', onClick: () => setShowEdit(true)},
-                        {label: 'Copy as Text', onClick: () => void CopyText(ExerciseText(exercise))},
-                        {label: 'Delete', dangerous: true, onClick: () => deleteExercise(exercise)},
+                        {label: t.common_edit, onClick: () => setShowEdit(true)},
+                        {label: t.common_copy_as_text, onClick: () => void CopyText(ExerciseText(exercise))},
+                        {label: t.common_delete, dangerous: true, onClick: () => deleteExercise(exercise)},
                     ]}
                 />
             </div>
             {showEdit && (
                 <AddExercisePanel
-                    title="Edit Exercise"
-                    submitLabel="Save"
+                    title={t.exercise_edit_title}
+                    submitLabel={t.common_save}
                     initial={exercise}
                     onSubmit={(e) => updateExercise(e).then(() => setShowEdit(false))}
                     onCancel={() => setShowEdit(false)}

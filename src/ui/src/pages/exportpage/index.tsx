@@ -7,6 +7,7 @@ import {ExerciseText, WorkoutText} from '../workoutpage/structure';
 import {useState} from 'preact/hooks';
 import {ErrorDiv} from '../../components/error_div';
 import {GetErrorHandler} from '../../utils/error';
+import {messages as t} from '@i18n';
 
 const downloadText = (text: string, filename: string) =>
     DownloadData(new Blob([text], {type: 'text/plain; charset=utf-8'}), filename);
@@ -20,7 +21,7 @@ export function DataExportPage(state: BaseState) {
             <ErrorDiv errorMsg={errorMsg} />
 
             <section className="flex flex-col gap-2">
-                <h2>Event Export</h2>
+                <h2>{t.export_page_event_title}</h2>
                 <div className="flex flex-wrap gap-2">
                     <button
                         onClick={() => {
@@ -30,7 +31,7 @@ export function DataExportPage(state: BaseState) {
                             DownloadData(blob, 'eventlogs.txt');
                         }}
                     >
-                        Export as Text
+                        {t.export_page_as_text}
                     </button>
                     <button
                         onClick={() => {
@@ -39,13 +40,13 @@ export function DataExportPage(state: BaseState) {
                             DownloadData(blob, 'eventlogs.json');
                         }}
                     >
-                        Export as JSON
+                        {t.export_page_as_json}
                     </button>
                 </div>
             </section>
 
             <section className="flex flex-col gap-2">
-                <h2>Food Export</h2>
+                <h2>{t.export_page_food_title}</h2>
                 <div className="flex flex-wrap gap-2">
                     <button
                         onClick={() => {
@@ -63,7 +64,7 @@ export function DataExportPage(state: BaseState) {
                             DownloadData(blob, 'foods.csv');
                         }}
                     >
-                        Export as CSV
+                        {t.export_page_as_csv}
                     </button>
                     <button
                         onClick={() => {
@@ -72,13 +73,13 @@ export function DataExportPage(state: BaseState) {
                             DownloadData(blob, 'foods.json');
                         }}
                     >
-                        Export as JSON
+                        {t.export_page_as_json}
                     </button>
                 </div>
             </section>
 
             <section className="flex flex-col gap-2">
-                <h2>Workout Export</h2>
+                <h2>{t.export_page_workout_title}</h2>
                 <div className="flex flex-wrap gap-2">
                     <button
                         onClick={() => {
@@ -89,7 +90,7 @@ export function DataExportPage(state: BaseState) {
                                 .catch(handleErr);
                         }}
                     >
-                        Export Workouts as Text
+                        {t.export_page_workouts_text}
                     </button>
                     <button
                         onClick={() => {
@@ -100,7 +101,7 @@ export function DataExportPage(state: BaseState) {
                                 .catch(handleErr);
                         }}
                     >
-                        Export Exercises as Text
+                        {t.export_page_exercises_text}
                     </button>
                 </div>
             </section>

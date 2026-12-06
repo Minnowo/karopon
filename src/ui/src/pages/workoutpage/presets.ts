@@ -1,10 +1,13 @@
 import {ApiNewUserExercise, ApiNewUserWorkout} from '../../api/api';
 import {TblUserExercise, TblUserWorkout} from '../../api/types';
 import {DEFAULT_CUES, StringifyStructure, WorkoutStructure} from './structure';
+import {messages as t} from '@i18n';
 
-export const REST_EXERCISE: TblUserExercise = {id: 0, user_id: 0, name: 'Rest', note: ''};
+// The sample data is created in the UI language; once saved it is the user's own data.
 
-const JUMPING_JACKS: TblUserExercise = {id: 0, user_id: 0, name: 'Jumping Jacks', note: ''};
+export const REST_EXERCISE: TblUserExercise = {id: 0, user_id: 0, name: t.workout_preset_rest, note: ''};
+
+const JUMPING_JACKS: TblUserExercise = {id: 0, user_id: 0, name: t.workout_preset_jumping_jacks, note: ''};
 
 const findByName = (exercises: TblUserExercise[], name: string) =>
     exercises.find((e) => e.name.toLowerCase() === name.toLowerCase());
@@ -29,7 +32,7 @@ export const AddSampleWorkout = async (
         v: 1,
         sets: [
             {
-                name: 'Tabata',
+                name: t.workout_preset_tabata_set,
                 rounds: 8,
                 betweenRoundsSeconds: 0,
                 steps: [
@@ -44,8 +47,8 @@ export const AddSampleWorkout = async (
     const workout = await ApiNewUserWorkout({
         id: 0,
         user_id: 0,
-        name: 'Sample Tabata',
-        note: '8 rounds of 20s work and 10s rest.',
+        name: t.workout_preset_tabata_name,
+        note: t.workout_preset_tabata_note,
         structure: StringifyStructure(structure),
     });
 

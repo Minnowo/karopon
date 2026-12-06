@@ -1,6 +1,10 @@
 import {TblUser, UserEventFoodLog} from '../api/types';
 import {CalculateCalories, Str2CalorieFormula} from './calories';
 import {FormatFullTimestamp} from './date_utils';
+import {messages as t} from '@i18n';
+
+// Labels of the copied table are padded to this width so the values line up.
+const LABEL_WIDTH = 24;
 
 /**
  * Trigger a download of any Blob data with the specified filename.
@@ -24,10 +28,19 @@ export const GenerateEventTableText = (user: TblUser, events: UserEventFoodLog[]
 
             const separator = ['----', '-------', '----', '-------', '----', '-----', '---', '-------'];
             const foodRows: string[][] = [];
-            foodRows.push(['Name', 'Portion', 'Unit', 'Fat', 'Carb', 'Fibre', 'Protein', 'NetCarb']);
+            foodRows.push([
+                t.common_name,
+                t.common_portion,
+                t.common_unit,
+                t.common_fat,
+                t.common_carb,
+                t.common_fibre,
+                t.common_protein,
+                t.export_text_col_net_carb,
+            ]);
             foodRows.push(separator);
             foodRows.push([
-                'Totals',
+                t.export_text_totals,
                 '-',
                 '-',
                 total_fat.toFixed(1),
@@ -58,19 +71,19 @@ export const GenerateEventTableText = (user: TblUser, events: UserEventFoodLog[]
 
             return [
                 '-'.repeat(maxLen),
-                `Time                    ${FormatFullTimestamp(eventlog.user_time)}`,
-                `Event Title             ${eventlog.event}`,
+                `${t.export_text_time.padEnd(LABEL_WIDTH)}${FormatFullTimestamp(eventlog.user_time)}`,
+                `${t.export_text_event_title.padEnd(LABEL_WIDTH)}${eventlog.event}`,
                 user.show_diabetes
                     ? [
-                          `Blood Sugar             ${eventlog.blood_glucose.toFixed(2)}`,
-                          `Blood Sugar Target      ${eventlog.blood_glucose_target.toFixed(2)}`,
-                          `Insulin Sensitivity     ${eventlog.insulin_sensitivity_factor.toFixed(2)}`,
-                          `Insulin To Carb Ratio   ${eventlog.insulin_to_carb_ratio.toFixed(2)}`,
-                          `Insulin Rec             ${eventlog.recommended_insulin_amount.toFixed(2)}`,
-                          `Insulin Taken           ${eventlog.actual_insulin_taken.toFixed(2)}`,
+                          `${t.export_text_blood_sugar.padEnd(LABEL_WIDTH)}${eventlog.blood_glucose.toFixed(2)}`,
+                          `${t.export_text_blood_sugar_target.padEnd(LABEL_WIDTH)}${eventlog.blood_glucose_target.toFixed(2)}`,
+                          `${t.export_text_insulin_sensitivity.padEnd(LABEL_WIDTH)}${eventlog.insulin_sensitivity_factor.toFixed(2)}`,
+                          `${t.export_text_insulin_to_carb_ratio.padEnd(LABEL_WIDTH)}${eventlog.insulin_to_carb_ratio.toFixed(2)}`,
+                          `${t.export_text_insulin_rec.padEnd(LABEL_WIDTH)}${eventlog.recommended_insulin_amount.toFixed(2)}`,
+                          `${t.export_text_insulin_taken.padEnd(LABEL_WIDTH)}${eventlog.actual_insulin_taken.toFixed(2)}`,
                       ].join('\n')
                     : null,
-                `Calories                ${CalculateCalories(
+                `${t.export_text_calories.padEnd(LABEL_WIDTH)}${CalculateCalories(
                     total_protein,
                     total_carb - total_fibre,
                     total_fibre,

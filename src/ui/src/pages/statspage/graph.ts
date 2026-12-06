@@ -2,6 +2,7 @@ import {GroupBy} from '../../api/types_stats';
 import {TimeRange, ChartData, GraphStyle} from './common';
 import {DAY_IN_MS} from '../../utils/time';
 import {LOCALE} from '../../i18n/locale';
+import {messages as t} from '@i18n';
 
 export type BaseGraphProps = {
     graphStyle?: GraphStyle;
@@ -56,6 +57,9 @@ export const CommonUnit = (data: ChartData, cols: number[]): string => {
 
 export const FormatWithUnit = (value: string, unit: string): string => (unit ? `${value} ${unit}` : value);
 
+// SeriesName is the text shown for series i in a legend or table.
+export const SeriesName = (data: ChartData, i: number): string => data.names?.[i] ?? data.labels[i];
+
 export const FormatXLabel = (key: number, groupBy: GroupBy): string => {
     switch (groupBy) {
         case GroupBy.One: {
@@ -82,7 +86,7 @@ export const FormatXLabel = (key: number, groupBy: GroupBy): string => {
         case GroupBy.Week: {
             const start = new Date(key).toLocaleDateString(LOCALE, {month: 'short', day: '2-digit'});
             const stop = new Date(key + DAY_IN_MS * 7).toLocaleDateString(LOCALE, {month: 'short', day: '2-digit'});
-            return `${start} - ${stop}`;
+            return t.chart_date_range(start, stop);
         }
         case GroupBy.Month: {
             return new Date(key).toLocaleDateString(LOCALE, {year: 'numeric', month: 'short'});

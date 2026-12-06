@@ -13,6 +13,7 @@ import {ApiError} from '../../api/api';
 import {ErrorText, PageErrorMessage} from '../../utils/error';
 import {CopyText} from '../../utils/clipboard';
 import {TimerText} from './timer_text';
+import {messages as t} from '@i18n';
 
 import {Dispatch, StateUpdater, useState} from 'preact/hooks';
 
@@ -119,11 +120,11 @@ export const TimerPanel = ({
                             setNamespaces={setNamespaces}
                             tagColors={tagColors}
                             thisTags={tags}
-                            onChange={(t: TblUserTag[]) => {
-                                setTags(t);
+                            onChange={(next: TblUserTag[]) => {
+                                setTags(next);
                                 updateTags({
                                     timespan: {...timer.timespan},
-                                    tags: t,
+                                    tags: next,
                                 });
                             }}
                         />
@@ -134,7 +135,7 @@ export const TimerPanel = ({
                             <span>{FormatTimerTimestamp(timer.timespan.start_time)}</span>
                             <span className="text-faded mx-2">{'-'}</span>
                             {running ? (
-                                <button onClick={() => stopTimer(timer)}>Stop</button>
+                                <button onClick={() => stopTimer(timer)}>{t.timer_stop}</button>
                             ) : (
                                 <span>{FormatTimerTimestamp(timer.timespan.stop_time)}</span>
                             )}
@@ -154,31 +155,31 @@ export const TimerPanel = ({
                 {!showEdit && showNote && (
                     <textarea
                         className="w-full"
-                        placeholder="Note"
-                        aria-label="Note"
+                        placeholder={t.timer_note}
+                        aria-label={t.timer_note}
                         value={note ?? ''}
                         onInput={(e) => setNote(e.currentTarget.value)}
                     />
                 )}
                 {!showEdit && showNote && note !== timer.timespan.note && (
                     <div className="flex gap-2 justify-end">
-                        <button onClick={() => setNote(timer.timespan.note)}>Cancel</button>
+                        <button onClick={() => setNote(timer.timespan.note)}>{t.common_cancel}</button>
                         <button className="btn-success" onClick={saveNote}>
-                            Save
+                            {t.common_save}
                         </button>
                     </div>
                 )}
             </div>
             {showEdit && (
                 <EditorDialog
-                    title="Edit Timer"
-                    saveLabel="Save"
+                    title={t.timer_edit_title}
+                    saveLabel={t.common_save}
                     saving={saving}
                     onSave={saveEdit}
                     onClose={() => setShowEdit(false)}
                 >
                     <TimeInput
-                        label="Start"
+                        label={t.timer_start}
                         value={editStart}
                         onChange={setEditStart}
                         showDate={true}
@@ -187,7 +188,7 @@ export const TimerPanel = ({
                     />
                     {!running && (
                         <TimeInput
-                            label="Stop"
+                            label={t.timer_stop}
                             value={editStop}
                             onChange={setEditStop}
                             showDate={true}
@@ -196,7 +197,7 @@ export const TimerPanel = ({
                         />
                     )}
                     <label className="flex flex-col gap-1">
-                        Note
+                        {t.timer_note}
                         <textarea
                             className="w-full"
                             rows={4}
@@ -208,17 +209,17 @@ export const TimerPanel = ({
                 </EditorDialog>
             )}
             <DropdownButton
-                ariaLabel={`Actions for timer started ${FormatTimerTimestamp(timer.timespan.start_time)}`}
+                ariaLabel={t.timer_actions_for(FormatTimerTimestamp(timer.timespan.start_time))}
                 actions={[
                     {
-                        label: 'Continue',
+                        label: t.timer_continue,
                         onClick: () => continueTimer(timer),
                     },
-                    {label: 'Toggle Note', onClick: () => setShowNote((x) => !x)},
-                    {label: 'Edit', onClick: openEdit},
-                    {label: 'Copy as Text', onClick: () => void CopyText(TimerText(timer, Date.now()))},
+                    {label: t.timer_toggle_note, onClick: () => setShowNote((x) => !x)},
+                    {label: t.common_edit, onClick: openEdit},
+                    {label: t.common_copy_as_text, onClick: () => void CopyText(TimerText(timer, Date.now()))},
                     {
-                        label: 'Delete',
+                        label: t.common_delete,
                         dangerous: true,
                         onClick: () => deleteTimer(timer),
                     },

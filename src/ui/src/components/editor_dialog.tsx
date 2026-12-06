@@ -11,6 +11,7 @@
 import {ComponentChildren} from 'preact';
 import {useEffect, useId, useLayoutEffect, useRef} from 'preact/hooks';
 import {Icon} from './icons';
+import {messages as t} from '@i18n';
 
 type EditorDialogProps = {
     title: string;
@@ -118,7 +119,7 @@ export function EditorDialog({
 
     const saveButton = (
         <button type="button" className="btn-success" onClick={onSave} aria-disabled={saving || undefined}>
-            {saving ? 'Saving...' : saveLabel}
+            {saving ? t.common_saving : saveLabel}
         </button>
     );
 
@@ -126,7 +127,7 @@ export function EditorDialog({
         <dialog ref={dialogRef} className="editor-dialog" aria-labelledby={titleId}>
             <div className="editor-dialog-header">
                 {/* Phones only; wider windows close with Cancel at the bottom. */}
-                <button type="button" className="editor-dialog-close sm:hidden" aria-label="Close" onClick={onClose}>
+                <button type="button" className="editor-dialog-close sm:hidden" aria-label={t.common_close} onClick={onClose}>
                     <Icon name="close" />
                 </button>
                 {/* MD3 full-screen dialog: one line, truncated. */}
@@ -147,7 +148,7 @@ export function EditorDialog({
             {/* Wider windows: Cancel and Save at the bottom right. */}
             <div className="editor-dialog-footer">
                 <button type="button" onClick={onClose}>
-                    Cancel
+                    {t.common_cancel}
                 </button>
                 {saveButton}
             </div>

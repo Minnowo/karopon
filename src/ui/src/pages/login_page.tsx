@@ -3,6 +3,7 @@ import {GetApiBase, IsCrossOrigin, SetApiBase, SetAuthToken} from '../api/api';
 import {Problem, ProblemContentType} from '../api/types_problem';
 import {ErrorDiv, ErrorDivMsg} from '../components/error_div';
 import {NoServerMessage, UnreachableMessage} from '../utils/error';
+import {messages as t} from '@i18n';
 
 // loginFailureMessage returns the message for a failed login
 // or a generatic message if the server returns an unexpected error.
@@ -22,7 +23,7 @@ async function loginFailureMessage(res: Response): Promise<string> {
     } catch {
         return NoServerMessage;
     }
-    return 'Logging in failed. Try again.';
+    return t.login_failed;
 }
 
 type Props = {
@@ -81,43 +82,43 @@ export function LoginDialog({error, setErrorMsg, doRefresh}: Props) {
             <form className="flex flex-col align-middle items-center" encType="multipart/form-data" onSubmit={handleSubmit}>
                 <table className="table-auto table-padded table-borderless mb-2 w-fit">
                     <tbody className="text-right">
-                        <tr title="Your username">
+                        <tr title={t.login_username_title}>
                             <td className="px-2">
-                                <label htmlFor={usernameId}>Username</label>
+                                <label htmlFor={usernameId}>{t.login_username}</label>
                             </td>
                             <td>
                                 <input id={usernameId} type="text" name="pon_username" required autofocus />
                             </td>
                         </tr>
 
-                        <tr title="Your password">
+                        <tr title={t.login_password_title}>
                             <td className="px-2">
-                                <label htmlFor={passwordId}>Password</label>
+                                <label htmlFor={passwordId}>{t.login_password}</label>
                             </td>
                             <td>
                                 <input id={passwordId} type="password" name="pon_password" required />
                             </td>
                         </tr>
 
-                        <tr title="Login">
+                        <tr title={t.login_submit}>
                             <td colSpan={2}>
-                                <input className="w-full" type="submit" value="Login" />
+                                <input className="w-full" type="submit" value={t.login_submit} />
                             </td>
                         </tr>
 
                         <tr>
                             <td colSpan={2} className="text-left">
                                 <details className="w-full">
-                                    <summary className="cursor-pointer">Advanced Options</summary>
+                                    <summary className="cursor-pointer">{t.login_advanced}</summary>
 
                                     <div className="flex flex-col pt-2">
                                         <label className="flex flex-row items-center gap-2">
-                                            Server
+                                            {t.login_server}
                                             <input
                                                 className="w-full"
                                                 ref={serverInputRef}
                                                 type="text"
-                                                placeholder="Server URL (empty=default)"
+                                                placeholder={t.login_server_placeholder}
                                                 value={GetApiBase()}
                                             />
                                         </label>

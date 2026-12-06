@@ -24,6 +24,7 @@ import {AddActivityPanel} from './add_activity_panel';
 import {ActivityEditPanel} from './activity_edit_panel';
 import {AddReminderPanel} from './add_reminder_panel';
 import {ReminderEditPanel} from './reminder_edit_panel';
+import {messages as t} from '@i18n';
 
 export const ActivityPage = (state: BaseState) => {
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
@@ -69,7 +70,7 @@ export const ActivityPage = (state: BaseState) => {
     };
 
     const deleteActivity = (activityWithTag: ActivityWithTag) => {
-        if (!confirm(`Delete activity "${activityWithTag.activity.name}"?`)) {
+        if (!confirm(t.activity_delete_confirm(activityWithTag.activity.name))) {
             return;
         }
         ApiDeleteUserActivity(activityWithTag.activity)
@@ -134,7 +135,7 @@ export const ActivityPage = (state: BaseState) => {
         const existing = state.reminders.find((r) => r.reminder.id === reminderID);
 
         if (!existing) {
-            return Promise.reject(new Error('This reminder could not be found. Reload the page and try again.'));
+            return Promise.reject(new Error(t.reminder_not_found));
         }
 
         const updatedReminder = {
@@ -169,7 +170,7 @@ export const ActivityPage = (state: BaseState) => {
     };
 
     const deleteReminder = (reminderWithActivities: ReminderWithActivities) => {
-        if (!confirm('Delete this reminder?')) {
+        if (!confirm(t.reminder_delete_confirm)) {
             return;
         }
         ApiDeleteUserReminder(reminderWithActivities.reminder)
@@ -182,8 +183,8 @@ export const ActivityPage = (state: BaseState) => {
     return (
         <>
             <div className="flex justify-evenly my-4">
-                <button onClick={() => setShowAddReminderPanel(true)}>New Reminder</button>
-                <button onClick={() => setShowAddActivityPanel(true)}>New Activity</button>
+                <button onClick={() => setShowAddReminderPanel(true)}>{t.reminder_new}</button>
+                <button onClick={() => setShowAddActivityPanel(true)}>{t.activity_new}</button>
             </div>
 
             <ErrorDiv errorMsg={errorMsg} />
@@ -210,11 +211,11 @@ export const ActivityPage = (state: BaseState) => {
             )}
 
             <div className="mb-8">
-                <h1>Reminders</h1>
+                <h1>{t.reminder_title}</h1>
 
                 <div className="flex flex-col gap-2">
                     {state.reminders.length === 0 ? (
-                        <p>No reminders have been created yet.</p>
+                        <p>{t.reminder_empty}</p>
                     ) : (
                         state.reminders.map((r) => (
                             <ReminderEditPanel
@@ -231,11 +232,11 @@ export const ActivityPage = (state: BaseState) => {
             </div>
 
             <div>
-                <h1>Break Activities</h1>
+                <h1>{t.activity_title}</h1>
 
                 <div className="flex flex-col gap-2">
                     {state.activities.length === 0 ? (
-                        <p>No break activities have been created yet.</p>
+                        <p>{t.activity_empty}</p>
                     ) : (
                         state.activities.map((a) => (
                             <ActivityEditPanel

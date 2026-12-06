@@ -3,6 +3,27 @@ import {EditorDialog} from '../../components/editor_dialog';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {TblUserTagColor} from '../../api/types';
 import {FmtTagColor} from '../../utils/tags';
+import {messages as t} from '@i18n';
+
+// Color syntax and theme variables are code, the same in every language.
+const COLOR_EXAMPLES = {short: '#rgb', long: '#rrggbb', variable: '--xyz'};
+const CSS_COLOR_VARS = [
+    '--color-c-pink',
+    '--color-c-l-pink',
+    '--color-c-d-pink',
+    '--color-c-red',
+    '--color-c-l-red',
+    '--color-c-d-red',
+    '--color-c-yellow',
+    '--color-c-l-yellow',
+    '--color-c-d-yellow',
+    '--color-c-green',
+    '--color-c-l-green',
+    '--color-c-d-green',
+    '--color-c-blue',
+    '--color-c-l-blue',
+    '--color-c-d-blue',
+];
 
 const reColorHex = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 const reColorCSSVar = /^--[a-zA-Z][a-zA-Z0-9-]*$/;
@@ -33,12 +54,12 @@ const TagColorRow = ({namespace, currentColor, value, onChange}: TagColorRowProp
                 <input
                     type="text"
                     className={`flex-1 w-64 px-2 py-1 text-sm font-mono ${invalid ? 'border-c-error' : ''}`}
-                    placeholder="#rrggbb or --name"
-                    aria-label={`Color for ${namespace}`}
+                    placeholder={t.tags_color_placeholder}
+                    aria-label={t.tags_color_for(namespace)}
                     value={value}
                     onInput={(e) => onChange(e.currentTarget.value)}
                 />
-                {invalid && <span className="text-xs text-c-error">Must be #rgb, #rrggbb, or var(--name)</span>}
+                {invalid && <span className="text-xs text-c-error">{t.tags_color_invalid}</span>}
             </div>
         </div>
     );
@@ -58,8 +79,8 @@ export const TagColorPanel = ({namespaces, tagColors, onUpdate, onCancel}: TagCo
     );
 
     const hasInvalid = namespaces.some((ns) => {
-        const t = (colorInputs[ns] ?? '').trim();
-        return t !== '' && !isValidColor(t);
+        const color = (colorInputs[ns] ?? '').trim();
+        return color !== '' && !isValidColor(color);
     });
 
     const [saving, setSaving] = useState<boolean>(false);
@@ -78,79 +99,28 @@ export const TagColorPanel = ({namespaces, tagColors, onUpdate, onCancel}: TagCo
     };
 
     return (
-        <EditorDialog title="Tag Colors" saveLabel="Save" saving={saving} onSave={handleSave} onClose={onCancel}>
+        <EditorDialog title={t.tags_colors} saveLabel={t.common_save} saving={saving} onSave={handleSave} onClose={onCancel}>
             <details className="w-full">
-                <summary className="cursor-pointer">How tag colors work</summary>
+                <summary className="cursor-pointer">{t.tags_colors_help}</summary>
 
                 <div className="flex flex-col gap-2 pt-2">
                     <p>
-                        Assign a color to each namespace. Accepts hex (<code>#rgb</code>, <code>#rrggbb</code>) or CSS variables
-                        name (<code>--xyz</code>). Leave empty to remove a color.
+                        {t.tags_colors_help_accept(
+                            <code>{COLOR_EXAMPLES.short}</code>,
+                            <code>{COLOR_EXAMPLES.long}</code>,
+                            <code>{COLOR_EXAMPLES.variable}</code>
+                        )}
                     </p>
 
-                    <p>Below are the variable name available, the colors change with the color theme.</p>
+                    <p>{t.tags_colors_help_vars}</p>
 
                     <ul class="space-y-2">
-                        <li class="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-pink);" />
-                            <span>--color-c-pink</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-l-pink);" />
-                            <span>--color-c-l-pink</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-d-pink);" />
-                            <span>--color-c-d-pink</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-red);" />
-                            <span>--color-c-red</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-l-red);" />
-                            <span>--color-c-l-red</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-d-red);" />
-                            <span>--color-c-d-red</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-yellow);" />
-                            <span>--color-c-yellow</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-l-yellow);" />
-                            <span>--color-c-l-yellow</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-d-yellow);" />
-                            <span>--color-c-d-yellow</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-green);" />
-                            <span>--color-c-green</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-l-green);" />
-                            <span>--color-c-l-green</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-d-green);" />
-                            <span>--color-c-d-green</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-blue);" />
-                            <span>--color-c-blue</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-l-blue);" />
-                            <span>--color-c-l-blue</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded" style="background: var(--color-c-d-blue);" />
-                            <span>--color-c-d-blue</span>
-                        </li>
+                        {CSS_COLOR_VARS.map((name) => (
+                            <li key={name} className="flex items-center gap-3">
+                                <span className="w-6 h-6 rounded" style={{background: `var(${name})`}} />
+                                <span>{name}</span>
+                            </li>
+                        ))}
                     </ul>
                 </div>
             </details>

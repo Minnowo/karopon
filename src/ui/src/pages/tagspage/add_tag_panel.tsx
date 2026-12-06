@@ -3,6 +3,7 @@ import {EditorDialog} from '../../components/editor_dialog';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
+import {messages as t} from '@i18n';
 
 type AddTagPanelProps = {
     initialNamespace?: string;
@@ -18,8 +19,8 @@ type AddTagPanelProps = {
 export const AddTagPanel = ({
     initialNamespace = '',
     initialName = '',
-    title = 'New Tag',
-    submitLabel = 'Create',
+    title = t.tags_new,
+    submitLabel = t.common_create,
     showMergeOption = false,
     onCreate,
     onCancel,
@@ -103,8 +104,8 @@ export const AddTagPanel = ({
     return (
         <EditorDialog title={title} saveLabel={submitLabel} saving={saving} onSave={handleSubmit} onClose={onCancel}>
             <div className="flex flex-col sm:flex-row gap-2">
-                {field('namespace', 'Namespace', namespace, setNamespace, true)}
-                {field('name', 'Name', name, setName, false)}
+                {field('namespace', t.tags_namespace, namespace, setNamespace, true)}
+                {field('name', t.common_name, name, setName, false)}
             </div>
             {showMergeOption && (
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -116,7 +117,7 @@ export const AddTagPanel = ({
                             clearErrors();
                         }}
                     />
-                    Merge if tag with same name exists
+                    {t.tags_merge_label}
                 </label>
             )}
             <ErrorDiv errorMsg={errorMsg} />

@@ -8,6 +8,7 @@ import {useRef, useState} from 'preact/hooks';
 import {ApiError} from '../api/api';
 import {NumberInput} from './number_input';
 import {ErrorDiv, ErrorDivMsg} from './error_div';
+import {messages as t} from '@i18n';
 
 export const LIST_PAGE_SIZE = 25;
 
@@ -132,9 +133,11 @@ export function LoadMore({paging, itemsName, order = 'newest'}: LoadMoreProps) {
         <div className="flex flex-col items-center gap-2 my-4">
             <p ref={statusRef} tabIndex={-1} role="status">
                 <small>
-                    {hasMore
-                        ? `Showing the ${order === 'newest' ? 'newest' : 'first'} ${visible} ${itemsName}.`
-                        : `Showing all ${visible} ${itemsName}.`}
+                    {!hasMore
+                        ? t.comp_load_more_showing_all(visible, itemsName)
+                        : order === 'newest'
+                          ? t.comp_load_more_showing_newest(visible, itemsName)
+                          : t.comp_load_more_showing_first(visible, itemsName)}
                 </small>
             </p>
 
@@ -143,7 +146,7 @@ export function LoadMore({paging, itemsName, order = 'newest'}: LoadMoreProps) {
             {hasMore && (
                 <div className="flex flex-wrap items-center justify-center gap-2">
                     <NumberInput
-                        label="Number to load"
+                        label={t.comp_load_more_number_to_load}
                         min={1}
                         step={LIST_PAGE_SIZE}
                         precision={0}
@@ -151,7 +154,7 @@ export function LoadMore({paging, itemsName, order = 'newest'}: LoadMoreProps) {
                         onValueChange={setAmount}
                     />
                     <button disabled={busy} onClick={() => void loadMore()}>
-                        {busy ? 'Loading...' : 'Load more'}
+                        {busy ? t.common_loading : t.common_load_more}
                     </button>
                 </div>
             )}

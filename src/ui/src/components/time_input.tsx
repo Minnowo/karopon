@@ -3,11 +3,12 @@ import {RefObject} from 'preact';
 import {BarrelPicker} from './barrel_picker';
 import {DoRender} from '../hooks/doRender';
 import {Icon} from './icons';
+import {messages as t} from '@i18n';
 
 const THIS_YEAR = new Date().getFullYear();
 const YEARS_TO_ALLOW = 1000;
 
-const AMPM_FORMAT = (v: number) => (v === 0 ? 'AM' : 'PM');
+const AMPM_FORMAT = (v: number) => (v === 0 ? t.comp_time_input_am : t.comp_time_input_pm);
 
 const pad2 = (n: number) => n.toString().padStart(2, '0');
 const to12 = (h24: number) => (h24 % 12 === 0 ? 12 : h24 % 12);
@@ -73,7 +74,7 @@ const TimeInputDialog = ({value, onSave, onClose, showDate, showSeconds, hour12}
                 <div className="flex items-stretch justify-center">
                     {showDate && (
                         <BarrelPicker
-                            label="Year"
+                            label={t.comp_time_input_year}
                             min={THIS_YEAR - YEARS_TO_ALLOW}
                             max={THIS_YEAR + YEARS_TO_ALLOW}
                             selected={timeRef.year}
@@ -87,7 +88,7 @@ const TimeInputDialog = ({value, onSave, onClose, showDate, showSeconds, hour12}
                     {showDate && sep}
                     {showDate && (
                         <BarrelPicker
-                            label="Month"
+                            label={t.comp_time_input_month}
                             min={1}
                             max={12}
                             selected={timeRef.month + 1}
@@ -101,7 +102,7 @@ const TimeInputDialog = ({value, onSave, onClose, showDate, showSeconds, hour12}
                     {showDate && sep}
                     {showDate && (
                         <BarrelPicker
-                            label="Day"
+                            label={t.comp_time_input_day}
                             min={1}
                             max={31}
                             selected={timeRef.day}
@@ -115,7 +116,7 @@ const TimeInputDialog = ({value, onSave, onClose, showDate, showSeconds, hour12}
                 </div>
                 <div className="flex items-stretch justify-center">
                     <BarrelPicker
-                        label="Hour"
+                        label={t.comp_time_input_hour}
                         min={hour12 ? 1 : 0}
                         max={hour12 ? 12 : 23}
                         selected={timeRef.hours}
@@ -127,7 +128,7 @@ const TimeInputDialog = ({value, onSave, onClose, showDate, showSeconds, hour12}
                     />
                     {sep}
                     <BarrelPicker
-                        label="Min"
+                        label={t.comp_time_input_picker_min}
                         min={0}
                         max={59}
                         selected={timeRef.minutes}
@@ -140,7 +141,7 @@ const TimeInputDialog = ({value, onSave, onClose, showDate, showSeconds, hour12}
                     {showSeconds && sep}
                     {showSeconds && (
                         <BarrelPicker
-                            label="Sec"
+                            label={t.comp_time_input_picker_sec}
                             min={0}
                             max={59}
                             selected={timeRef.seconds}
@@ -153,7 +154,7 @@ const TimeInputDialog = ({value, onSave, onClose, showDate, showSeconds, hour12}
                     )}
                     {hour12 && (
                         <BarrelPicker
-                            label="Am/Pm"
+                            label={t.comp_time_input_picker_ampm}
                             allowWrap={false}
                             min={0}
                             max={1}
@@ -170,10 +171,10 @@ const TimeInputDialog = ({value, onSave, onClose, showDate, showSeconds, hour12}
 
                 <div className="flex flex-row gap-2 my-2">
                     <button className="w-full mt-4" onClick={onClose}>
-                        Cancel
+                        {t.common_cancel}
                     </button>
                     <button className="w-full mt-4 btn-success" onClick={doSave}>
-                        Done
+                        {t.common_done}
                     </button>
                 </div>
             </div>
@@ -400,7 +401,7 @@ export const TimeInput = ({
                 {showDate && (
                     <Segment
                         inputRef={yearRef}
-                        ariaLabel="Year"
+                        ariaLabel={t.comp_time_input_year}
                         value={value.getFullYear()}
                         digits={4}
                         min={THIS_YEAR - YEARS_TO_ALLOW}
@@ -414,7 +415,7 @@ export const TimeInput = ({
                 {showDate && (
                     <Segment
                         inputRef={monthRef}
-                        ariaLabel="Month"
+                        ariaLabel={t.comp_time_input_month}
                         value={value.getMonth() + 1}
                         min={1}
                         max={12}
@@ -427,7 +428,7 @@ export const TimeInput = ({
                 {showDate && (
                     <Segment
                         inputRef={dayRef}
-                        ariaLabel="Day"
+                        ariaLabel={t.comp_time_input_day}
                         value={value.getDate()}
                         min={1}
                         max={31}
@@ -441,7 +442,7 @@ export const TimeInput = ({
 
                 <Segment
                     inputRef={hourRef}
-                    ariaLabel="Hour"
+                    ariaLabel={t.comp_time_input_hour}
                     value={hour12 ? to12(h24) : h24}
                     min={hour12 ? 1 : 0}
                     max={hour12 ? 12 : 23}
@@ -452,7 +453,7 @@ export const TimeInput = ({
                 {timeSep}
                 <Segment
                     inputRef={minuteRef}
-                    ariaLabel="Minute"
+                    ariaLabel={t.comp_time_input_minute}
                     value={value.getMinutes()}
                     min={0}
                     max={59}
@@ -464,7 +465,7 @@ export const TimeInput = ({
                 {showSeconds && (
                     <Segment
                         inputRef={secondRef}
-                        ariaLabel="Second"
+                        ariaLabel={t.comp_time_input_second}
                         value={value.getSeconds()}
                         min={0}
                         max={59}
@@ -479,9 +480,9 @@ export const TimeInput = ({
                             ref={ampmRef}
                             className="w-10 border-none focus:outline-none text-center text-xs"
                             type="text"
-                            aria-label="AM or PM"
+                            aria-label={t.comp_time_input_am_or_pm}
                             tabIndex={childTabIndex}
-                            value={isPm ? 'PM' : 'AM'}
+                            value={isPm ? t.comp_time_input_pm : t.comp_time_input_am}
                             onFocusIn={(e) => e.currentTarget.select()}
                             onInput={(e) => {
                                 const v = e.currentTarget.value.toLowerCase();
@@ -499,7 +500,7 @@ export const TimeInput = ({
 
                 <button
                     tabIndex={-1}
-                    aria-label="Open time picker"
+                    aria-label={t.comp_time_input_open_picker}
                     className="-my-1 flex select-none items-center self-stretch ml-2 px-2 p-0 leading-none border-none bg-transparent hover:bg-c-surface-container-3"
                     onClick={(e) => {
                         e.stopPropagation();

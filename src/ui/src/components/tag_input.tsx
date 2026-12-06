@@ -5,6 +5,7 @@ import {useDebouncedCallback} from '../hooks/useDebounce';
 import {ApiGetUserNamespacesTags} from '../api/api';
 import {TagChip} from './tag_chip';
 import {usePlacedList} from '../hooks/usePlacedList';
+import {messages as t} from '@i18n';
 
 type TagInputProps = {
     namespaces: string[];
@@ -34,7 +35,7 @@ export function TagInput({
     setNamespaces,
     thisTags,
     onChange,
-    placeholder = 'Add tag',
+    placeholder = t.comp_tag_input_placeholder,
     label = undefined,
     ariaLabel = undefined,
     disabled = false,
@@ -93,9 +94,9 @@ export function TagInput({
                 setTagSearch(
                     namespaces
                         .filter((ns) => ns.startsWith(tag2Search.name))
-                        .map((t) => {
+                        .map((ns) => {
                             return {
-                                namespace: t,
+                                namespace: ns,
                                 name: '',
                             } as TblUserTag;
                         })
@@ -318,7 +319,10 @@ export function TagInput({
                                     inputRef.current?.focus();
                                 }}
                             >
-                                <strong className="text-c-success">{hasNamespace ? 'New tag' : 'New namespace'}:</strong> {input}
+                                <strong className="text-c-success">
+                                    {hasNamespace ? t.comp_tag_input_new_tag : t.comp_tag_input_new_namespace}
+                                </strong>{' '}
+                                {input}
                             </li>
                         )}
 
