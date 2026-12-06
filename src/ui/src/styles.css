@@ -35,6 +35,13 @@
         font-size: var(--base-font-size);
     }
 
+    /* Japanese has no spaces, so by default a line may break inside any word (a narrow nav label
+       came out as two lines of half a word each). auto-phrase breaks only between phrases, like
+       English breaks only at spaces; browsers without it keep the default. */
+    :lang(ja) {
+        word-break: auto-phrase;
+    }
+
     img {
         @apply no-drag;
     }

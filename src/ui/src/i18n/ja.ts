@@ -208,7 +208,7 @@ export const messages = {
     comp_sound_beep: 'ビープ',
     comp_sound_ding: 'ディン',
     nav_food: '食事',
-    nav_time: 'タイマー',
+    nav_time: '時間',
     nav_goals: '目標',
     nav_body: '身体',
     nav_stats: '統計',

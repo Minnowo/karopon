@@ -41,7 +41,7 @@
 
     <!-- Home screen and its tabs: ui/home -->
     <string name="home_tab_food">食事</string>
-    <string name="home_tab_time">タイマー</string>
+    <string name="home_tab_time">時間</string>
     <string name="home_tab_goals">目標</string>
     <string name="home_tab_body">身体</string>
     <string name="home_tab_stats">統計</string>

@@ -81,7 +81,7 @@ function NavItem({page, current, rail}: NavItemProps) {
             </span>
             {/* The padding spaces neighbouring labels once they are wider than the
                 pill; on the label, so items with short labels stay pill-wide. */}
-            <span className={rail ? undefined : 'px-1'}>{page.label}</span>
+            <span className={rail ? undefined : 'px-1 wsnw'}>{page.label}</span>
         </a>
     );
 }
@@ -154,7 +154,7 @@ export function Navigation({user, route}: NavigationProps) {
                             <span className="nav-bar-indicator">
                                 <Icon name="moreHoriz" filled={moreIsCurrent} />
                             </span>
-                            <span className="px-1">{t.nav_more}</span>
+                            <span className="px-1 wsnw">{t.nav_more}</span>
                         </button>
                     </li>
                 </ul>
