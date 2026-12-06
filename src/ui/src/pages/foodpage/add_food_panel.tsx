@@ -101,7 +101,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
     };
 
     return (
-        <EditorDialog title="New Food" saveLabel="Create Food" saving={saving} onSave={onSaveClick} onClose={onCancel}>
+        <EditorDialog title="New Food" saveLabel="Create" saving={saving} onSave={onSaveClick} onClose={onCancel}>
             <div className="w-full">
                 <details className="w-full">
                     <summary className="cursor-pointer">How to add a food</summary>

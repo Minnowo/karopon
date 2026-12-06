@@ -16,7 +16,7 @@ type EditorDialogProps = {
     title: string;
     // Shown next to the title, such as the event's time.
     subtitle?: ComponentChildren;
-    // The save button's text: a specific verb ("Create Event", "Save").
+    // The save button's text: a specific verb ("Create", "Save").
     saveLabel: string;
     saving?: boolean;
     onSave: () => void;

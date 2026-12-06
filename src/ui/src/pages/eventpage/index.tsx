@@ -126,7 +126,7 @@ export const EventsPage = (state: BaseState) => {
             {showNewEventPanel && (
                 <AddEventsPanel
                     dialogTitle={'New Event'}
-                    saveButtonTitle={'Create Event'}
+                    saveButtonTitle="Create"
                     user={state.user}
                     foods={state.foods}
                     events={state.events}
