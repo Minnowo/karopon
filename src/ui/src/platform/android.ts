@@ -9,6 +9,9 @@ type AndroidAlarmsBridge = {
 type AndroidTtsBridge = {
     speak(text: string, interrupt: boolean): void;
     stop(): void;
+    // The voice's language as a BCP 47 tag, such as "ja". Older apps lack it and speak in the
+    // system language.
+    setLanguage?(tag: string): void;
 };
 
 // colors is a JSON object of theme role (e.g. "on-primary") to "#rrggbb".

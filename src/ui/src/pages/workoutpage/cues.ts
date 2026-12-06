@@ -3,6 +3,7 @@ import {PlayReminderSound} from '../../utils/sound';
 import {CueEvent, RunStep} from './run_state';
 import {CueSettings} from './structure';
 import {messages as t} from '@i18n';
+import {LOCALE} from '../../i18n/locale';
 
 // e.g. "Push-ups, 12 reps" or "Squat, 8 reps, 60 kg".
 const spokenStep = (st: RunStep): string => {
@@ -27,6 +28,7 @@ const setName = (st: RunStep): string => st.set_name || t.workout_set_default(st
 // interrupt drops anything still being said, so the new line is on time.
 const speak = (text: string, interrupt: boolean): void => {
     if (window.AndroidTts) {
+        window.AndroidTts.setLanguage?.(LOCALE);
         window.AndroidTts.speak(text, interrupt);
         return;
     }
@@ -36,7 +38,9 @@ const speak = (text: string, interrupt: boolean): void => {
     if (interrupt) {
         speechSynthesis.cancel();
     }
-    speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = LOCALE;
+    speechSynthesis.speak(utterance);
 };
 
 export const StopSpeaking = (): void => {

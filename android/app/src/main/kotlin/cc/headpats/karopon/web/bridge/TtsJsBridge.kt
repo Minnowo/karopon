@@ -8,6 +8,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import android.webkit.JavascriptInterface
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 
 private const val TAG = "TtsJsBridge"
@@ -37,11 +38,16 @@ class TtsJsBridge(context: Context) : TextToSpeech.OnInitListener {
     @Volatile
     private var ready = false
 
+    // The voice language the page asked for, or null for the engine default (the system language).
+    @Volatile
+    private var language: Locale? = null
+
     override fun onInit(status: Int) {
         ready = status == TextToSpeech.SUCCESS
         Log.i(TAG, "init status=$status engine=${tts.defaultEngine} engines=${tts.engines.map { it.name }}")
 
         if (ready) {
+            language?.let(::applyLanguage)
             tts.setAudioAttributes(attributes)
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
@@ -76,6 +82,23 @@ class TtsJsBridge(context: Context) : TextToSpeech.OnInitListener {
         }
     }
 
+    /**
+     * Speaks in the language of [tag], a BCP 47 tag such as "ja", so the page's text is read by a
+     * voice for its language even when the system language differs. Without a voice for it, the
+     * engine keeps its current one.
+     */
+    @JavascriptInterface
+    fun setLanguage(tag: String) {
+        val locale = Locale.forLanguageTag(tag)
+        if (locale == language) {
+            return
+        }
+        language = locale
+        if (ready) {
+            applyLanguage(locale)
+        }
+    }
+
     @JavascriptInterface
     fun stop() {
         tts.stop()
@@ -84,6 +107,13 @@ class TtsJsBridge(context: Context) : TextToSpeech.OnInitListener {
     fun shutdown() {
         tts.shutdown()
         audioManager.abandonAudioFocusRequest(focusRequest)
+    }
+
+    private fun applyLanguage(locale: Locale) {
+        val result = tts.setLanguage(locale)
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            Log.w(TAG, "no voice for $locale (result=$result)")
+        }
     }
 
     private fun finished() {
