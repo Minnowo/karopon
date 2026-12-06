@@ -527,7 +527,7 @@ export const messages = {
     reminder_start_activity: '開始',
     reminder_stop_activity: '停止',
     reminder_skip: 'スキップ',
-    reminder_snooze: (minutes: number) => `${minutes}分スヌーズ`,
+    reminder_snooze: (minutes: number) => `スヌーズ（${minutes}分）`,
 
     workout_tabs_label: 'ワークアウト',
     workout_tab_workouts: 'ワークアウト',

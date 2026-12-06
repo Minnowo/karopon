@@ -325,6 +325,7 @@
     <string name="workout_cue_say_done">Say when the workout is complete</string>
     <string name="workout_say_next">Say next</string>
     <string name="workout_say_next_suffix">s before</string>
+    <string name="workout_seconds_suffix">s</string>
     <string name="workout_between_sets">Between sets</string>
     <plurals name="workout_target_reps">
         <item quantity="one">%1$d rep</item>

@@ -503,7 +503,7 @@ private fun Sounds(cues: CueSettings, onChange: (CueSettings) -> Unit) {
                 value = cues.betweenSetsSeconds,
                 onValueChange = { onChange(cues.copy(betweenSetsSeconds = it)) },
                 label = stringResource(R.string.workout_between_sets),
-                suffix = "s",
+                suffix = stringResource(R.string.workout_seconds_suffix),
                 modifier = Modifier.weight(1f),
             )
         }

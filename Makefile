@@ -99,7 +99,7 @@ check: check-ascii check-go-lint check-go-test
 
 .PHONY: check-ascii
 # Translation files are the one exception (AGENTS.md rule 1).
-ASCII_EXEMPT := ^src/ui/src/i18n/ja\.ts$$
+ASCII_EXEMPT := ^(src/ui/src/i18n/ja\.ts|android/app/src/main/res/values-ja/strings\.xml)$$
 
 check-ascii:
 	@echo "==> ascii"

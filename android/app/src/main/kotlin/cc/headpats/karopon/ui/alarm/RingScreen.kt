@@ -2,6 +2,7 @@ package cc.headpats.karopon.ui.alarm
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,6 +78,9 @@ fun RingScreen(
 
             Spacer(modifier = Modifier.heightIn(min = 24.dp))
 
+            // Half-width buttons with large text: the default 24dp sides leave so little room that a
+            // one-word label such as Japanese "skip" broke in the middle at a large font size.
+            val halfButtonPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -88,8 +92,9 @@ fun RingScreen(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 56.dp),
+                    contentPadding = halfButtonPadding,
                 ) {
-                    Text(stringResource(R.string.alarm_snooze, snoozeMinutes), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.alarm_snooze, snoozeMinutes), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
                 // Restarts the reminder's interval, as Skip in the app's reminder prompt does.
                 OutlinedButton(
@@ -97,8 +102,9 @@ fun RingScreen(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 56.dp),
+                    contentPadding = halfButtonPadding,
                 ) {
-                    Text(stringResource(R.string.alarm_skip), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.alarm_skip), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             }
 
@@ -112,7 +118,7 @@ fun RingScreen(
                     .widthIn(max = 480.dp)
                     .heightIn(min = 56.dp),
             ) {
-                Text(stringResource(R.string.alarm_dismiss), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.alarm_dismiss), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             }
         }
     }

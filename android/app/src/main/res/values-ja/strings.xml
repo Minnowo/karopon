@@ -1,0 +1,515 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese translation of values/strings.xml. Terms follow the web UI's src/ui/src/i18n/ja.ts. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Shared across screens -->
+    <string name="common_back">戻る</string>
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_delete">削除</string>
+    <string name="common_edit">編集</string>
+    <string name="common_ok">OK</string>
+    <string name="common_save">保存</string>
+
+    <!-- App shell: KaroponApp, MainActivity, web -->
+    <string name="app_name">Karopon</string>
+    <string name="app_menu_native_preview">ネイティブアプリ（プレビュー）</string>
+    <string name="app_menu_settings">設定</string>
+    <string name="app_open_menu">アプリのメニューを開く</string>
+
+    <!-- Alarms, reminders and notifications: alarm/ and ui/alarm -->
+    <string name="alarm_channel_reminders">リマインダー</string>
+    <string name="alarm_channel_alarms">アラーム</string>
+    <string name="alarm_default_title">アラーム</string>
+    <string name="alarm_skip_failed">Karoponに接続できずスキップできなかったため、スヌーズしました</string>
+    <string name="alarm_snooze">スヌーズ（%1$d分）</string>
+    <string name="alarm_skip">スキップ</string>
+    <string name="alarm_dismiss">閉じる</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">設定</string>
+    <string name="settings_section_server">サーバー</string>
+    <string name="settings_mode_local">ローカル</string>
+    <string name="settings_mode_local_description">このデバイスでサーバーを実行します</string>
+    <string name="settings_mode_remote">リモート</string>
+    <string name="settings_mode_remote_description">下のURLのサーバーに接続します</string>
+    <string name="settings_remote_url">リモートURL</string>
+    <string name="settings_remote_url_help">https://で始まるURLを入力してください</string>
+    <string name="settings_section_refresh">引っ張って更新</string>
+    <string name="settings_refresh_off">オフ</string>
+    <string name="settings_refresh_distance">引っ張る距離：%1$d dp</string>
+    <string name="settings_refresh_distance_description">引っ張って更新する距離</string>
+
+    <!-- Home screen and its tabs: ui/home -->
+    <string name="home_tab_food">食事</string>
+    <string name="home_tab_time">タイマー</string>
+    <string name="home_tab_goals">目標</string>
+    <string name="home_tab_body">身体</string>
+    <string name="home_tab_stats">統計</string>
+    <string name="home_tab_activity">アクティビティ</string>
+    <string name="home_back_to_web">Webアプリに戻る</string>
+    <string name="home_more_options">その他のオプション</string>
+    <string name="home_menu_tags">タグ</string>
+    <string name="home_menu_body_metrics">身体指標</string>
+    <string name="home_menu_exercises">種目</string>
+
+    <!-- Activity page: ui/activity -->
+    <string name="activity_view_reminders">リマインダー</string>
+    <string name="activity_view_workouts">ワークアウト</string>
+    <string name="activity_kind_alarm">アラーム</string>
+    <string name="activity_kind_notification">通知</string>
+    <string name="activity_reminder_every">%2$sごとの%1$s</string>
+    <string name="activity_no_activities">アクティビティなし</string>
+
+    <!-- Tags screen and dialogs: ui/tags -->
+    <string name="tags_title">タグ</string>
+    <string name="tags_colors">色</string>
+    <string name="tags_new_tag">新しいタグ</string>
+    <string name="tags_search">タグを検索</string>
+    <string name="tags_empty">タグはまだありません。</string>
+    <string name="tags_no_match">「%1$s」に一致するタグはありません</string>
+    <string name="tags_actions">%1$sの操作</string>
+    <string name="tags_delete_message">タグ「%1$s」を削除しますか？使用しているすべての項目から外されます。</string>
+    <string name="tags_editor_edit">タグを編集</string>
+    <string name="tags_namespace">名前空間</string>
+    <string name="tags_namespace_error">名前空間を入力してください</string>
+    <string name="tags_name">名前</string>
+    <string name="tags_name_error">名前を入力してください</string>
+    <string name="tags_merge">同じ名前のタグがあれば統合する</string>
+    <string name="tags_create">作成</string>
+    <string name="tags_colors_title">タグの色</string>
+    <string name="tags_colors_help">名前空間ごとに、そのタグがその色で表示されます。テーマの色はカラーテーマに合わせて変わります。</string>
+    <string name="tags_no_namespaces">名前空間はまだありません。</string>
+    <string name="tags_color_default">デフォルト</string>
+    <string name="tags_change_color">色を変更</string>
+    <string name="tags_color_for">%1$sの色</string>
+    <string name="tags_custom_color">カスタムの色</string>
+    <string name="tags_custom_color_help">16進数の色、または上のテーマの色</string>
+    <!-- The name in this text is a CSS custom property, so its dashes are not typography. -->
+    <string name="tags_custom_color_invalid" tools:ignore="TypographyDashes">#rgb、#rrggbb、--nameのいずれかで入力してください</string>
+    <string name="tags_color_clear">クリア</string>
+    <string name="tags_palette_pink">ピンク</string>
+    <string name="tags_palette_light_pink">薄いピンク</string>
+    <string name="tags_palette_dark_pink">濃いピンク</string>
+    <string name="tags_palette_red">赤</string>
+    <string name="tags_palette_light_red">薄い赤</string>
+    <string name="tags_palette_dark_red">濃い赤</string>
+    <string name="tags_palette_yellow">黄色</string>
+    <string name="tags_palette_light_yellow">薄い黄色</string>
+    <string name="tags_palette_dark_yellow">濃い黄色</string>
+    <string name="tags_palette_green">緑</string>
+    <string name="tags_palette_light_green">薄い緑</string>
+    <string name="tags_palette_dark_green">濃い緑</string>
+    <string name="tags_palette_blue">青</string>
+    <string name="tags_palette_light_blue">薄い青</string>
+    <string name="tags_palette_dark_blue">濃い青</string>
+
+    <!-- Shared components: ui/components -->
+    <string name="component_tag_add">タグを追加</string>
+    <string name="component_tag_new_namespace">新しい名前空間「%1$s」</string>
+    <string name="component_tag_add_new">新しいタグ「%1$s」を追加</string>
+    <string name="component_tag_remove">削除</string>
+    <string name="component_date_description">%1$sの日付、%2$s</string>
+    <string name="component_time_description">%1$sの時刻、%2$s</string>
+    <string name="component_try_again">再試行</string>
+
+    <!-- Shared helpers: ui/components/Errors.kt and Format.kt -->
+    <string name="component_error_not_signed_in">ログインしていません。Webアプリでログインしてから、もう一度お試しください。</string>
+    <string name="component_error_server_rejected">サーバーがリクエストを拒否しました（%1$d）</string>
+    <string name="component_error_unreachable">サーバーに接続できません</string>
+    <string name="component_time_yesterday">昨日 %1$s</string>
+    <string name="component_date_time">%1$s %2$s</string>
+
+
+    <!-- Food screen: ui/food (FoodPage, FoodList, FoodEditor) -->
+    <string name="food_starting_server">サーバーを起動中&#8230;</string>
+    <string name="food_loading">読み込み中&#8230;</string>
+    <string name="food_view_meals">食事</string>
+    <string name="food_view_foods">食品</string>
+    <string name="food_new_event">新しいイベント</string>
+    <string name="food_new_food">新しい食品</string>
+    <string name="food_edit_food">食品を編集</string>
+    <string name="food_create">作成</string>
+    <string name="food_delete_event_message">このイベントを削除しますか？</string>
+    <string name="food_delete_food_message">%1$sを削除しますか？</string>
+    <string name="food_search_database">食品データベースを検索</string>
+    <string name="food_name">名前</string>
+    <string name="food_name_error">名前を入力してください</string>
+    <string name="food_portion">分量</string>
+    <string name="food_portion_error">0より大きくしてください</string>
+    <string name="food_unit">単位</string>
+    <string name="food_unit_error">単位を入力してください</string>
+    <string name="food_unit_placeholder">g、本、カップ</string>
+    <string name="food_nutrition_help">栄養成分表示のとおりに、この分量あたりの栄養成分を入力します。例：1本（45 g）なら、分量45・単位g、または分量1・単位「本」です。</string>
+    <string name="food_fat">脂質</string>
+    <string name="food_carbs">炭水化物</string>
+    <string name="food_fibre">食物繊維</string>
+    <string name="food_protein">たんぱく質</string>
+    <string name="food_summary_net_carbs">%1$s kcal、糖質 %2$s g</string>
+
+
+    <!-- Food list, meals and search: ui/food (FoodList, MealList, DataSourceSearch) -->
+    <string name="food_search_foods">食品を検索</string>
+    <string name="food_no_foods">食品はまだありません。追加して始めましょう。</string>
+    <string name="food_no_match">「%1$s」に一致する食品はありません</string>
+    <string name="food_per_portion">%1$s %2$sあたり：%3$s kcal、糖質 %4$s g、たんぱく質 %5$s g、脂質 %6$s g</string>
+    <string name="food_actions_for">%1$sの操作</string>
+    <string name="food_nothing_logged">まだ記録がありません。イベントを追加して始めましょう。</string>
+    <string name="food_today">今日</string>
+    <string name="food_calories">カロリー</string>
+    <string name="food_net_carbs">糖質</string>
+    <string name="food_copy">コピー</string>
+    <string name="food_insulin_summary">血糖値 %1$s、インスリン対炭水化物比 %2$s、インスリン %3$s u（計算値 %4$s u）</string>
+    <string name="food_event_food">%1$s、%2$s %3$s</string>
+    <string name="food_search">検索</string>
+    <string name="food_search_name">食品名</string>
+    <string name="food_search_none">食品が見つかりません</string>
+    <plurals name="food_search_found">
+        <item quantity="other">%d件の食品が見つかりました</item>
+    </plurals>
+    <string name="food_search_result">%1$s %2$s：炭水化物 %3$s g、食物繊維 %4$s g、たんぱく質 %5$s g、脂質 %6$s g</string>
+    <string name="food_use_this_food">この食品を使う</string>
+
+
+    <!-- Event editor: ui/food/EventEditor.kt -->
+    <string name="event_new">新しいイベント</string>
+    <string name="event_edit">イベントを編集</string>
+    <string name="event_create">作成</string>
+    <string name="event_event">イベント</string>
+    <string name="event_name_error">イベント名を入力してください</string>
+    <string name="event_blood_sugar">血糖値</string>
+    <string name="event_foods">食品</string>
+    <string name="event_insulin_to_carb_ratio">インスリン対炭水化物比</string>
+    <string name="event_insulin_taken">投与インスリン量</string>
+    <string name="event_food">食品</string>
+    <string name="event_amount">量</string>
+    <string name="event_remove_food">%1$sを削除</string>
+    <string name="event_food_nutrition">%1$s kcal、糖質 %2$s g\n脂質 %3$s、炭水化物 %4$s、食物繊維 %5$s、たんぱく質 %6$s</string>
+    <string name="event_calories">カロリー</string>
+    <string name="event_net_carbs">糖質</string>
+    <string name="event_insulin_calc">インスリン計算</string>
+    <string name="event_site">部位</string>
+    <string name="food_injection_left_upper">左上</string>
+    <string name="food_injection_left_lower">左下</string>
+    <string name="food_injection_right_upper">右上</string>
+    <string name="food_injection_right_lower">右下</string>
+
+
+    <!-- Time page and timer editor: ui/time -->
+    <string name="time_starting_server">サーバーを起動中&#8230;</string>
+    <string name="time_loading">読み込み中&#8230;</string>
+    <string name="time_new_timer_with_tags">タグを付けて新しいタイマー</string>
+    <string name="time_section_running">実行中</string>
+    <string name="time_section_history">履歴</string>
+    <string name="time_no_finished">終了したタイマーはまだありません。</string>
+    <string name="time_start_timer">タイマーを開始</string>
+    <string name="time_no_tags">タグなし</string>
+    <string name="time_continue">続ける</string>
+    <string name="time_delete_message">このタイマーを削除しますか？</string>
+    <string name="time_actions_for">%1$sに開始したタイマーの操作</string>
+    <string name="time_running_for">%1$s経過</string>
+    <string name="time_since">%1$sから</string>
+    <string name="time_span">%1$s〜%2$s</string>
+    <string name="time_stop">停止</string>
+    <string name="time_timer_new">新しいタイマー</string>
+    <string name="time_timer_edit">タイマーを編集</string>
+    <string name="time_timer_help">タイマーは開始を押すと始まり、停止するまで動き続けます。タグで何を記録しているかを表します（例：project:karopon、work:development）。</string>
+    <string name="time_start">開始</string>
+    <string name="time_start_time">開始時刻</string>
+    <string name="time_stop_time">停止時刻</string>
+    <string name="time_stop_before_start">停止時刻が開始時刻より前になっています</string>
+    <string name="time_note">メモ</string>
+
+
+    <!-- Stats page: ui/stats/StatsPage.kt -->
+    <string name="stats_starting_server">サーバーを起動中&#8230;</string>
+    <string name="stats_loading">読み込み中&#8230;</string>
+    <string name="stats_no_dashboards">ダッシュボードはまだありません。Webアプリの統計ページで作成すると、ここにも表示されます。</string>
+    <string name="stats_dashboard">ダッシュボード</string>
+    <string name="stats_no_charts">このダッシュボードにはグラフがありません。</string>
+    <string name="stats_range">期間</string>
+    <string name="stats_group_by">グループ化</string>
+    <string name="stats_chart">グラフ</string>
+    <string name="stats_unsupported_chart">この種類のグラフはまだアプリで表示できません。</string>
+    <string name="stats_chart_failed">このグラフを読み込めませんでした：%1$s</string>
+    <string name="stats_no_information">この期間に表示する情報はありません。</string>
+    <string name="stats_all_hidden">すべての系列が非表示です。下で1つ以上をオンにしてください。</string>
+    <string name="stats_sum">合計</string>
+    <string name="stats_group_second">秒</string>
+    <string name="stats_group_minute">分</string>
+    <string name="stats_group_hour">時間</string>
+    <string name="stats_group_day">日</string>
+    <string name="stats_group_week">週</string>
+    <string name="stats_group_month">月</string>
+    <string name="stats_group_year">年</string>
+    <string name="stats_group_all">全体</string>
+    <string name="stats_graph_line">折れ線</string>
+    <string name="stats_graph_bar">棒</string>
+    <string name="stats_graph_table">表</string>
+    <string name="stats_graph_pie">円</string>
+    <string name="stats_range_24_hours">24時間</string>
+    <string name="stats_range_7_days">7日間</string>
+    <string name="stats_range_28_days">28日間</string>
+    <string name="stats_chart_summary">%2$sの%1$sグラフ、%3$s。%4$s。すべての値を聞くには「表」を選んでください。</string>
+    <string name="stats_series_range">%1$s、%2$s〜%3$s</string>
+    <plurals name="stats_points_from_to">
+        <item quantity="other">%2$s〜%3$sの%1$d点</item>
+    </plurals>
+    <string name="stats_series_fat">脂質</string>
+    <string name="stats_series_carbs">炭水化物</string>
+    <string name="stats_series_net_carbs">糖質</string>
+    <string name="stats_series_fibre">食物繊維</string>
+    <string name="stats_series_protein">たんぱく質</string>
+    <string name="stats_series_calories">カロリー</string>
+    <string name="stats_series_blood_glucose">血糖値</string>
+    <string name="stats_series_recommended_insulin">推奨インスリン量</string>
+    <string name="stats_series_insulin_taken">投与インスリン量</string>
+
+
+    <!-- Dashboard charts: ui/stats/Charts.kt -->
+    <string name="chart_all">全体</string>
+    <string name="chart_week_range">%1$s〜%2$s</string>
+    <string name="chart_total">合計：%1$s</string>
+    <string name="chart_series_value">%1$s：%2$s%3$s</string>
+    <string name="chart_pie_legend">%1$s：%2$s%%、%3$s</string>
+    <string name="chart_sum">合計</string>
+    <string name="chart_sum_unit">合計（%1$s）</string>
+    <string name="chart_spoken_sum">合計 %1$s</string>
+    <string name="chart_spoken_series">%1$s %2$s</string>
+
+
+    <!-- Workout builder, sets and steps: ui/workout/WorkoutBuilder.kt -->
+    <string name="workout_builder_summary">%1$s、時間指定%2$s</string>
+    <plurals name="workout_builder_steps">
+        <item quantity="other">%1$dステップ</item>
+    </plurals>
+    <string name="workout_name_placeholder">脚の日</string>
+    <string name="workout_note_optional">メモ（任意）</string>
+    <string name="workout_show_help">ワークアウトの仕組み</string>
+    <string name="workout_hide_help">ワークアウトの仕組みを隠す</string>
+    <string name="workout_help_text">ワークアウトはセットの並びです。セットはステップの並びで、設定したラウンド数だけ繰り返します。各ステップは1つの種目で、種類と目標（20秒、10回など）を持ちます。</string>
+    <string name="workout_help_rest">休憩も1つの種目です。休みたいところに「休憩」種目を時間指定のステップとして追加します。</string>
+    <string name="workout_set_number">セット%1$d</string>
+    <string name="workout_set_actions">%1$sの操作</string>
+    <string name="workout_set_name_optional">セット名（任意）</string>
+    <string name="workout_set_rounds">ラウンド数</string>
+    <string name="workout_set_between_rounds">ラウンド間の時間</string>
+    <string name="workout_set_duplicate">セットを複製</string>
+    <string name="workout_set_delete">セットを削除</string>
+    <string name="workout_move_up">上へ移動</string>
+    <string name="workout_move_down">下へ移動</string>
+    <string name="workout_add_set">セットを追加</string>
+    <string name="workout_sounds">サウンド</string>
+    <string name="workout_deleted_exercise">（削除済みの種目）</string>
+    <string name="workout_add_exercise">種目を追加</string>
+    <string name="workout_create_exercise">種目「%1$s」を作成</string>
+    <string name="workout_step_duplicate">複製</string>
+    <string name="workout_step_actions">%3$sのステップ%2$d、%1$sの操作</string>
+    <string name="workout_kind">種類</string>
+    <string name="workout_kind_timed">時間指定</string>
+    <string name="workout_kind_reps">回数</string>
+    <string name="workout_kind_weighted">重量×回数</string>
+    <string name="workout_kind_distance">距離</string>
+    <string name="workout_field_time">時間</string>
+    <string name="workout_field_reps">回数</string>
+    <string name="workout_field_weight">重量</string>
+    <string name="workout_field_distance">距離</string>
+    <string name="workout_cue_beeps">ビープ音</string>
+    <string name="workout_cue_say_step">種目の開始時に種目名を読み上げる</string>
+    <string name="workout_cue_say_next">次の種目を開始前に読み上げる</string>
+    <string name="workout_cue_countdown">3、2、1とカウントダウン</string>
+    <string name="workout_cue_say_set_start">セットの開始を読み上げる</string>
+    <string name="workout_cue_say_set_end">セットの終了を読み上げる</string>
+    <string name="workout_cue_say_done">ワークアウトの終了を読み上げる</string>
+    <string name="workout_say_next">次の種目の読み上げ</string>
+    <string name="workout_say_next_suffix">秒前</string>
+    <string name="workout_seconds_suffix">秒</string>
+    <string name="workout_between_sets">セット間の時間</string>
+    <plurals name="workout_target_reps">
+        <item quantity="other">%1$d回</item>
+    </plurals>
+    <string name="workout_target_weighted">%1$d回 × %2$s %3$s</string>
+    <string name="workout_step_title">%1$s - %2$s</string>
+    <string name="workout_round_of">ラウンド%1$d/%2$d</string>
+    <string name="workout_share_note">メモ：%1$s</string>
+    <string name="workout_share_rounds">（×%1$d）</string>
+    <string name="workout_share_as_text">テキストで共有</string>
+
+
+    <!-- Workouts list and run logs: ui/workout/WorkoutsView.kt -->
+    <string name="workout_none_yet">ワークアウトはまだありません。</string>
+    <string name="workout_add_sample">サンプルのワークアウトを追加</string>
+    <string name="workout_copy_name">%1$s（コピー）</string>
+    <string name="workout_no_steps">このワークアウトにはステップがありません</string>
+    <string name="workout_no_logs">ワークアウトの記録はまだありません。</string>
+    <string name="workout_new">新しいワークアウト</string>
+    <string name="workout_edit_title">ワークアウトを編集</string>
+    <string name="workout_copy_title">ワークアウトをコピー</string>
+    <string name="workout_start_description">%1$sを開始</string>
+    <string name="workout_delete_message">ワークアウト「%1$s」を削除しますか？記録は残ります。</string>
+    <string name="workout_delete_log_message">%2$sの「%1$s」の記録を削除しますか？</string>
+    <string name="workout_actions_for">%1$sの操作</string>
+    <string name="workout_log_actions">%2$sの%1$sの記録の操作</string>
+    <string name="workout_run_finished">終了済み、未保存</string>
+    <string name="workout_run_in_progress">ワークアウト実行中</string>
+    <string name="workout_review">確認</string>
+    <string name="workout_open">開く</string>
+    <string name="workout_status_completed">完了</string>
+    <string name="workout_status_ended_early">途中で終了</string>
+    <string name="workout_status_skipped">スキップ</string>
+    <string name="workout_log_list">%1$s\n%2$s、%3$s</string>
+    <string name="workout_log_details">%1$s、%2$s、%3$s</string>
+    <string name="workout_log_details_paused">%1$s、%2$s、%3$s、一時停止 %4$s</string>
+
+
+    <!-- Workout runner and summary: ui/workout/WorkoutRunner.kt -->
+    <string name="workout_runner_set_round">%1$s - ラウンド%2$d/%3$d</string>
+    <string name="workout_runner_set_title_rounds">%1$s（%2$d/%3$d）</string>
+    <string name="workout_runner_get_ready">準備</string>
+    <string name="workout_runner_next_set">次のセット</string>
+    <string name="workout_runner_step_count">ステップ%1$d/%2$d</string>
+    <plurals name="workout_runner_clock_minutes">
+        <item quantity="other">%1$d分</item>
+    </plurals>
+    <plurals name="workout_runner_clock_seconds">
+        <item quantity="other">%1$d秒</item>
+    </plurals>
+    <string name="workout_runner_clock_minutes_seconds">%1$s%2$s</string>
+    <string name="workout_runner_left">残り%1$s</string>
+    <string name="workout_runner_so_far">%1$s経過</string>
+    <string name="workout_runner_paused">一時停止中</string>
+    <string name="workout_runner_next">次：%1$s</string>
+    <string name="workout_runner_last_step">最後のステップ</string>
+    <string name="workout_runner_now">実行中</string>
+    <string name="workout_runner_done">完了</string>
+    <string name="workout_runner_confirm">確認</string>
+    <string name="workout_runner_previous">前へ</string>
+    <string name="workout_runner_pause">一時停止</string>
+    <string name="workout_runner_resume">再開</string>
+    <string name="workout_runner_skip">スキップ</string>
+    <string name="workout_runner_options">ワークアウトのオプション</string>
+    <string name="workout_runner_finish_now">今すぐ終了</string>
+    <string name="workout_runner_finish">終了</string>
+    <string name="workout_runner_finish_message">今すぐ終了しますか？ここまでの内容は保存されます。</string>
+    <string name="workout_runner_discard">破棄</string>
+    <string name="workout_runner_discard_message">このワークアウトを破棄しますか？何も保存されません。</string>
+    <string name="workout_summary_complete">ワークアウト完了</string>
+    <string name="workout_summary_ended_early">ワークアウトを途中で終了しました</string>
+    <plurals name="workout_summary_steps_done">
+        <item quantity="other">%2$dステップ中%1$d完了</item>
+    </plurals>
+    <string name="workout_summary_plain">%1$s、%2$s</string>
+    <string name="workout_summary_paused">%1$s、%2$s、一時停止 %3$s</string>
+
+
+    <!-- Spoken workout cues (text to speech): ui/workout/WorkoutCues.kt -->
+    <string name="workout_cue_begin">ワークアウト開始</string>
+    <string name="workout_cue_next">次は%1$s</string>
+    <string name="workout_cue_set_complete">%1$s終了</string>
+    <string name="workout_cue_set_starting">%1$s開始</string>
+    <string name="workout_cue_done">ワークアウト完了</string>
+    <plurals name="workout_cue_starts_in">
+        <item quantity="other">%2$d秒後に%1$s</item>
+    </plurals>
+    <plurals name="workout_cue_timed">
+        <item quantity="other">%1$s、%2$d秒</item>
+    </plurals>
+    <plurals name="workout_cue_reps">
+        <item quantity="other">%1$s、%2$d回</item>
+    </plurals>
+    <plurals name="workout_cue_weighted">
+        <item quantity="other">%1$s、%2$d回、%3$s%4$s</item>
+    </plurals>
+    <string name="workout_cue_distance">%1$s、%2$s%3$s</string>
+
+
+    <!-- Exercises screen: ui/workout/ExercisesScreen.kt -->
+    <string name="exercise_title">種目</string>
+    <string name="exercise_new">新しい種目</string>
+    <string name="exercise_edit_title">種目を編集</string>
+    <string name="exercise_steps_help">ワークアウトのステップは種目です。</string>
+    <string name="exercise_add_rest">休憩の種目を追加</string>
+    <string name="exercise_none_yet">種目はまだありません。</string>
+    <string name="exercise_share_as_text">テキストで共有</string>
+    <string name="exercise_actions_for">%1$sの操作</string>
+    <string name="exercise_name_placeholder">スクワット</string>
+    <string name="exercise_delete_unused">種目「%1$s」を削除しますか？</string>
+    <plurals name="exercise_delete_used">
+        <item quantity="other">種目「%1$s」を削除しますか？この種目は%2$d件のワークアウトで使われており、そこではスキップされます。</item>
+    </plurals>
+
+    <!-- Goals page, goal editor and goal labels: ui/goals -->
+    <string name="goal_new">新しい目標</string>
+    <string name="goal_edit">目標を編集</string>
+    <string name="goal_none_yet">目標はまだありません。目標は、1日や1週間などの期間ごとに1つの項目を追跡します（例：たんぱく質を1日120 g以上）。</string>
+    <string name="goal_delete_message">目標「%1$s」を削除しますか？</string>
+    <string name="goal_progress_loading">進捗を読み込み中&#8230;</string>
+    <string name="goal_progress_failed">進捗を読み込めませんでした：%1$s</string>
+    <string name="goal_resets_in">%1$s後にリセット</string>
+    <string name="goal_of">%1$s / %2$s</string>
+    <string name="goal_status_within">目標内</string>
+    <string name="goal_status_over">目標超過</string>
+    <string name="goal_status_met">目標達成</string>
+    <string name="goal_status_not_met">未達成</string>
+    <string name="goal_status_below_target">目標値未満</string>
+    <string name="goal_status_above_target">目標値超過</string>
+    <string name="goal_tracks">対象</string>
+    <string name="goal_target_body_metric">身体指標</string>
+    <string name="goal_target_time">タグ別の時間</string>
+    <string name="goal_aggregation_sum">合計</string>
+    <string name="goal_aggregation_avg">平均</string>
+    <string name="goal_aggregation_min">最小</string>
+    <string name="goal_aggregation_max">最大</string>
+    <string name="goal_aggregation_help">各期間の値をまとめる方法</string>
+    <string name="goal_comparison_equal">ちょうど</string>
+    <string name="goal_comparison_less">未満</string>
+    <string name="goal_comparison_greater">超</string>
+    <string name="goal_comparison_at_most">以下</string>
+    <string name="goal_comparison_at_least">以上</string>
+    <string name="goal_time_hourly">毎時</string>
+    <string name="goal_time_daily">毎日</string>
+    <string name="goal_time_weekly">毎週</string>
+    <string name="goal_time_monthly">毎月</string>
+    <string name="goal_time_yearly">毎年</string>
+    <string name="goal_repeats">期間</string>
+    <string name="goal_count_as">集計方法</string>
+    <string name="goal_should_be">比較</string>
+    <string name="goal_target">目標値</string>
+    <string name="goal_no_body_metrics">身体指標はまだありません</string>
+    <string name="goal_add_body_metrics_first">先に身体ページで身体指標を追加してください</string>
+    <string name="goal_choose_body_metric">身体指標を選択</string>
+    <string name="goal_tags_required">タグを1つ以上追加してください</string>
+    <string name="goal_tags_help">これらのタグの時間が合算されます。</string>
+    <string name="goal_subject_empty">&#8230;</string>
+    <string name="goal_sentence">%1$sの%3$sの%2$s：%5$s%4$s</string>
+
+
+    <!-- Body page, body metrics screen and body log editor: ui/body -->
+    <string name="body_new_log">新しい身体記録</string>
+    <string name="body_edit_log">身体記録を編集</string>
+    <string name="body_latest">最新</string>
+    <string name="body_none_yet">まだ何も測定していません。</string>
+    <string name="body_choose_metrics">まず、体重やウエストなど、測定する項目を選んでください。</string>
+    <string name="body_add_metrics">身体指標を追加</string>
+    <string name="body_change_none">変化なし</string>
+    <string name="body_first_entry">最初の記録</string>
+    <string name="body_spoken_value">%1$s、%2$s</string>
+    <string name="body_spoken_no_change">%1$s、%2$s、変化なし</string>
+    <string name="body_spoken_up">%1$s、%2$s、%3$s増</string>
+    <string name="body_spoken_down">%1$s、%2$s、%3$s減</string>
+    <string name="body_no_metrics_recorded">記録された指標はありません</string>
+    <string name="body_log_actions_for">%1$sの身体記録の操作</string>
+    <string name="body_delete_log_message">%1$sの身体記録を削除しますか？</string>
+    <string name="body_metrics_help">身体記録には、これらの項目の値を自由に記録できます。</string>
+    <string name="body_metrics_none">身体指標はまだありません。</string>
+    <string name="body_new_metric">新しい指標</string>
+    <string name="body_new_metric_title">新しい身体指標</string>
+    <string name="body_delete_metric_message">身体指標「%1$s」を削除しますか？記録済みの値も削除されます。</string>
+    <string name="body_name_placeholder">ウエスト</string>
+    <string name="body_unit_optional">単位（任意）</string>
+    <string name="body_enter_measurement">測定値を1つ以上入力してください</string>
+    <string name="body_measured">測定日時</string>
+
+    <!-- Stats: dashboard and chart data -->
+    <string name="stats_dashboard_unreadable">ダッシュボードのデータがグラフの一覧ではありません</string>
+    <string name="stats_deleted_exercise">（削除済みの種目 #%1$d）</string>
+</resources>

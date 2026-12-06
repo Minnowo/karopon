@@ -91,7 +91,7 @@ fun commonUnit(data: ChartData, cols: List<Int>): String {
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 private val TIME_SECONDS = DateTimeFormatter.ofPattern("HH:mm:ss")
-// Day and month labels use the language's own order, such as "Dec 05" or "12月5日".
+// Day and month labels use the language's own order and month names, not a fixed English one.
 private val DAY = localizedPattern("MMMdd")
 private val MONTH = localizedPattern("MMMyyyy")
 private val YEAR = DateTimeFormatter.ofPattern("yyyy")
