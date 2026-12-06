@@ -151,7 +151,7 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
     return (
         <EditorDialog
             title="Food Builder"
-            saveLabel="Build Food"
+            saveLabel="Build"
             saving={saving}
             onSave={onCreateClick}
             onClose={p.onCancel}

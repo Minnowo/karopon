@@ -185,7 +185,7 @@ export function TimespansPage(state: BaseState) {
                     tagColors={tagColorMap}
                     timer={tmpTimer}
                     showTimeEditing={false}
-                    saveButtonTitle={'Start Timer'}
+                    saveButtonTitle="Start"
                     onCreate={createTimer}
                     onCancel={() => setShowNewTimespan(false)}
                 />
