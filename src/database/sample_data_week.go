@@ -529,6 +529,8 @@ func createSampleWorkouts(
 		{Name: "plank", Note: ""},
 		{Name: "jumping jack", Note: ""},
 		{Name: "deadlift", Note: "barbell"},
+		// Only ever done for more than 12 reps, so its page shows a rough one rep max estimate.
+		{Name: "goblet squat", Note: "light, high reps"},
 		{Name: "run", Note: ""},
 	}
 
@@ -593,6 +595,14 @@ func createSampleWorkouts(
 					Rounds:               5,
 					BetweenRoundsSeconds: 120,
 					Steps:                []sampleWorkoutStep{step("deadlift", StepKindWeighted, 0, 5, 100, 0, "kg")},
+				},
+				{
+					Name:                 "goblet squat",
+					Rounds:               3,
+					BetweenRoundsSeconds: 60,
+					Steps: []sampleWorkoutStep{
+						step("goblet squat", StepKindWeighted, 0, 15, 16, 0, "kg"),
+					},
 				},
 			}},
 			DoneOn: []int{5, 1},

@@ -25,6 +25,7 @@ import {ParseStructure} from './structure';
 import {FixRunUnits, RunState, StartRun} from './run_state';
 import {Runner} from './runner';
 import {WorkoutLogPanel} from './history_panel';
+import {ExercisePage} from './exercise_page';
 import {LocalClearWorkoutRun, LocalGetWorkoutRun, LocalStoreWorkoutRun} from '../../utils/localstate';
 import {Tabs} from '../../components/tabs';
 import {LIST_PAGE_SIZE, LoadMore, useListPaging} from '../../components/load_more';
@@ -36,6 +37,19 @@ export const WORKOUT_HISTORY_FETCH_SIZE = LIST_PAGE_SIZE;
 export const WORKOUT_ROUTE = '#workout';
 export const WORKOUT_EXERCISES_ROUTE = '#workout/exercises';
 export const WORKOUT_HISTORY_ROUTE = '#workout/history';
+
+// ExerciseRoute is the route of one exercise's page.
+export const ExerciseRoute = (id: number) => `${WORKOUT_EXERCISES_ROUTE}/${id}`;
+
+// ExerciseIDFromRoute returns the exercise id of an exercise page route, or null for any other route.
+export const ExerciseIDFromRoute = (route: string): number | null => {
+    const m = /^#workout\/exercises\/(\d+)$/.exec(route);
+    if (m === null) {
+        return null;
+    }
+    const id = Number(m[1]);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+};
 
 const WORKOUT_TABS = [
     {href: WORKOUT_ROUTE, label: t.workout_tab_workouts},
@@ -58,6 +72,7 @@ const sortWorkouts = (w: TblUserWorkout[]) => [...w].sort((a, b) => a.name.local
 export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, ...state}: WorkoutPageProps) {
     const tab = WORKOUT_TABS.some((x) => x.href === route) ? route : WORKOUT_ROUTE;
     const [exercises, setExercises] = useState<TblUserExercise[]>([]);
+    const [exercisesLoaded, setExercisesLoaded] = useState<boolean>(false);
     const [workouts, setWorkouts] = useState<TblUserWorkout[]>([]);
     const [run, setRunState] = useState<RunState | null>(() => FixRunUnits(LocalGetWorkoutRun()));
     const [showAddPanel, setShowAddPanel] = useState<boolean>(false);
@@ -87,6 +102,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
         Promise.all([ApiGetUserExercises(), ApiGetUserWorkouts()])
             .then(([e, w]) => {
                 setExercises(sortExercises(e));
+                setExercisesLoaded(true);
                 setWorkouts(sortWorkouts(w));
             })
             .catch(handleErr);
@@ -221,6 +237,26 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
         );
     }
 
+    const exerciseID = ExerciseIDFromRoute(route);
+    if (exerciseID !== null) {
+        return (
+            <div className="pt-4">
+                <ErrorDiv errorMsg={errorMsg} />
+                {exercisesLoaded && (
+                    <ExercisePage
+                        // A new page per exercise, so nothing of the last one (history, errors, paging) stays.
+                        key={exerciseID}
+                        exercise={exercises.find((e) => e.id === exerciseID)}
+                        exerciseID={exerciseID}
+                        user={state.user}
+                        backHref={WORKOUT_EXERCISES_ROUTE}
+                        onUnauthorized={state.doRefresh}
+                    />
+                )}
+            </div>
+        );
+    }
+
     return (
         <div className="pt-4">
             <Tabs label={t.workout_tabs_label} tabs={WORKOUT_TABS} selected={tab}>
@@ -291,6 +327,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                                     <ExerciseEditPanel
                                         key={e.id}
                                         exercise={e}
+                                        href={ExerciseRoute(e.id)}
                                         updateExercise={updateExercise}
                                         deleteExercise={deleteExercise}
                                     />

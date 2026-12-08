@@ -88,18 +88,22 @@ export function AddExercisePanel({title, submitLabel, initial, onSubmit, onCance
 
 type ExerciseEditPanelProps = {
     exercise: TblUserExercise;
+    // The exercise's page, which its name links to.
+    href: string;
     updateExercise: (e: TblUserExercise) => Promise<void>;
     deleteExercise: (e: TblUserExercise) => void;
 };
 
-export function ExerciseEditPanel({exercise, updateExercise, deleteExercise}: ExerciseEditPanelProps) {
+export function ExerciseEditPanel({exercise, href, updateExercise, deleteExercise}: ExerciseEditPanelProps) {
     const [showEdit, setShowEdit] = useState(false);
 
     return (
         <>
             <div className="w-full surface-1 flex items-center gap-2">
                 <div className="flex-1 min-w-0 flex flex-col gap-1">
-                    <h2 className="word-break-word">{exercise.name}</h2>
+                    <h2 className="word-break-word">
+                        <a href={href}>{exercise.name}</a>
+                    </h2>
                     {exercise.note && <small className="word-break-word">{exercise.note}</small>}
                 </div>
                 <DropdownButton

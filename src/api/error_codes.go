@@ -388,6 +388,8 @@ const (
 	CodeExerciseNoLongerExists ErrorCode = "api_err_exercise_no_longer_exists"
 	// CodeExercisesLoadFailed is a failure to load the user's exercises.
 	CodeExercisesLoadFailed ErrorCode = "api_err_exercises_load_failed"
+	// CodeExerciseHistoryLoadFailed is a failure to load the workout logs of one exercise.
+	CodeExerciseHistoryLoadFailed ErrorCode = "api_err_exercise_history_load_failed"
 )
 
 // Workouts.

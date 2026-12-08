@@ -74,6 +74,7 @@ func (a *APIV1) Register(r *mux.Router) {
 	get.HandleFunc("/activities", a.getUserActivities)
 	get.HandleFunc("/reminders", a.getUserReminders)
 	get.HandleFunc("/exercises", a.getUserExercises)
+	get.HandleFunc("/exercises/{id}/history", a.getUserExerciseHistory)
 	get.HandleFunc("/workouts", a.getUserWorkouts)
 	get.HandleFunc("/workoutlogs", a.getUserWorkoutLogs)
 

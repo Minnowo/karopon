@@ -49,7 +49,7 @@ import {
     ApiGetUserReminders,
 } from './api/api';
 import {LogoutPage} from './pages/logout_page.js';
-import {FOOD_LOG_ROUTE, FOOD_LIBRARY_ROUTE, FoodAreaPage, OLD_FOOD_ROUTES} from './pages/foodareapage';
+import {FoodAreaPage, OLD_FOOD_ROUTES} from './pages/foodareapage';
 import {SettingsPage} from './pages/settings_page.js';
 import {LocalDropOldDataCache} from './utils/localstate';
 import {ErrorDiv, ErrorDivMsg} from './components/error_div';
@@ -61,13 +61,7 @@ import {TimespansPage} from './pages/timepage';
 import {DataExportPage} from './pages/exportpage';
 import {SessionsPage} from './pages/sessions_page';
 import {ActivityPage} from './pages/activitypage';
-import {
-    WORKOUT_EXERCISES_ROUTE,
-    WORKOUT_HISTORY_FETCH_SIZE,
-    WORKOUT_HISTORY_ROUTE,
-    WORKOUT_ROUTE,
-    WorkoutPage,
-} from './pages/workoutpage';
+import {WORKOUT_HISTORY_FETCH_SIZE, WorkoutPage} from './pages/workoutpage';
 import {ReminderPromptPanel} from './pages/activitypage/reminder_prompt_panel';
 import {useSyncNativeAlarms} from './pages/activitypage/native_alarm_bridge';
 import {SyncAndroidTheme, WatchAndroidRefresh} from './platform/android';
@@ -336,12 +330,12 @@ export const App = () => {
 
                     <div className="m-auto md:max-w-[800px]">
                         {(() => {
-                            switch (hashRoute) {
+                            const [pagePath] = hashRoute.split('/');
+                            switch (pagePath) {
                                 case '#logout':
                                     return <LogoutPage />;
                                 default:
-                                case FOOD_LOG_ROUTE:
-                                case FOOD_LIBRARY_ROUTE:
+                                case '#food':
                                     return (
                                         <FoodAreaPage
                                             route={hashRoute}
@@ -512,9 +506,7 @@ export const App = () => {
                                             doRefresh={doRefresh}
                                         />
                                     );
-                                case WORKOUT_ROUTE:
-                                case WORKOUT_EXERCISES_ROUTE:
-                                case WORKOUT_HISTORY_ROUTE:
+                                case '#workout':
                                     return (
                                         <WorkoutPage
                                             route={hashRoute}

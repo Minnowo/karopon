@@ -724,6 +724,12 @@ export const ApiDeleteUserWorkout = (w: TblUserWorkout): Promise<void> => {
     });
 };
 
+// ApiGetExerciseHistory loads every workout log with a done step of the exercise, newest first,
+// each holding only that exercise's steps.
+export const ApiGetExerciseHistory = (exerciseID: number): Promise<WorkoutLogWithSteps[]> => {
+    return fetchJson(`${ApiBase}/api/exercises/${exerciseID}/history`);
+};
+
 export const ApiGetUserWorkoutLogs = (n = -1, offset = 0): Promise<WorkoutLogWithSteps[]> => {
     return fetchJson(`${ApiBase}/api/workoutlogs?n=${n}&offset=${offset}`);
 };

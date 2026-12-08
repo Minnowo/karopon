@@ -394,3 +394,51 @@ func (db *PGDatabase) DeleteUserWorkoutLog(ctx context.Context, userID int, work
 
 	return err
 }
+
+func (db *PGDatabase) LoadUserExerciseHistory(
+	ctx context.Context,
+	userID int,
+	exerciseID int,
+	out *[]database.WorkoutLogWithSteps,
+) error {
+
+	return db.WithTxRead(ctx, func(tx *sqlx.Tx) error {
+
+		var logs []database.TblUserWorkoutLog
+
+		query := `
+			SELECT l.ID, l.USER_ID, l.WORKOUT_ID, l.CREATED, l.NAME, l.START_TIME, l.STOP_TIME, l.PAUSED_MS,
+				l.COMPLETED, l.NOTE
+			FROM PON.USER_WORKOUTLOG l
+			WHERE l.USER_ID = $1 AND EXISTS (
+				SELECT 1 FROM PON.USER_WORKOUTLOG_STEP s
+				WHERE s.WORKOUTLOG_ID = l.ID AND s.EXERCISE_ID = $2 AND s.ACTUAL_SECONDS > 0
+			)
+			ORDER BY l.START_TIME DESC, l.ID DESC
+		`
+
+		if err := tx.Select(&logs, query, userID, exerciseID); err != nil {
+			return err
+		}
+
+		var steps []database.TblUserWorkoutStepLog
+
+		query = `
+			SELECT
+				ID, USER_ID, WORKOUTLOG_ID, EXERCISE_ID, NAME, KIND, SET_NUMBER, ROUND, STEP,
+				TARGET_SECONDS, TARGET_REPS, TARGET_WEIGHT, TARGET_DISTANCE,
+				ACTUAL_REPS, ACTUAL_WEIGHT, ACTUAL_DISTANCE, UNIT, ACTUAL_SECONDS
+			FROM PON.USER_WORKOUTLOG_STEP
+			WHERE USER_ID = $1 AND EXERCISE_ID = $2 AND ACTUAL_SECONDS > 0
+			ORDER BY ID ASC
+		`
+
+		if err := tx.Select(&steps, query, userID, exerciseID); err != nil {
+			return err
+		}
+
+		*out = database.GroupWorkoutLogSteps(logs, steps)
+
+		return nil
+	})
+}

@@ -401,6 +401,11 @@ type DB interface {
 	// Returns ErrUserDoesNotHaveThisID if the user has no log with that ID.
 	LoadUserWorkoutLog(ctx context.Context, userID int, workoutlogID int, out *WorkoutLogWithSteps) error
 
+	// LoadUserExerciseHistory loads every workout log of the user with at least one done (not
+	// skipped) step of the exercise, newest first. Each log holds only those steps, in the order
+	// they were saved. An exercise the user does not have gives an empty list.
+	LoadUserExerciseHistory(ctx context.Context, userID int, exerciseID int, out *[]WorkoutLogWithSteps) error
+
 	// UpdateUserWorkoutLog updates the log's note and each step's actuals, matched by step ID.
 	// Nothing else is changed, including timespans. Returns ErrUserDoesNotHaveThisID if the
 	// log does not belong to the log's UserID.

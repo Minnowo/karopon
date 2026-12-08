@@ -88,3 +88,21 @@ export const GuessUnit = (kind: StepKind, text: string): WorkoutUnit | '' => {
             return '';
     }
 };
+
+const KILOGRAMS: Record<'kg' | 'lb', number> = {kg: 1, lb: 0.45359237};
+const METERS: Record<'m' | 'km' | 'mi' | 'yd', number> = {m: 1, km: 1000, mi: 1609.344, yd: 0.9144};
+
+// ConvertUnit returns value, given in unit from, in unit to. Both must be weight units or both
+// distance units; otherwise, or when either is '', value is returned unchanged.
+export const ConvertUnit = (value: number, from: WorkoutUnit | '', to: WorkoutUnit | ''): number => {
+    if (from === to) {
+        return value;
+    }
+    if ((from === 'kg' || from === 'lb') && (to === 'kg' || to === 'lb')) {
+        return (value * KILOGRAMS[from]) / KILOGRAMS[to];
+    }
+    if ((from === 'm' || from === 'km' || from === 'mi' || from === 'yd') && (to === 'm' || to === 'km' || to === 'mi' || to === 'yd')) {
+        return (value * METERS[from]) / METERS[to];
+    }
+    return value;
+};
