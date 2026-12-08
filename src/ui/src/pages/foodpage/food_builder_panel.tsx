@@ -1,8 +1,9 @@
-import {useId, useState, useRef, useMemo} from 'preact/hooks';
+import {useId, useState, useRef} from 'preact/hooks';
 import {TblUser, TblUserFood, TblUserFoodLog, TblUserFoodLogWithKey} from '../../api/types';
 import {NumberInput} from '../../components/number_input';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {EditorDialog} from '../../components/editor_dialog';
+import {HelpDetails} from '../../components/help_details';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
 import {DoRender} from '../../hooks/doRender';
@@ -60,17 +61,26 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
         fibre: 0,
         fat: 0,
     });
-    const foods = useMemo<TblUserFoodLogWithKey[]>(
-        () => [
-            mutateWithKey(TblUserFoodLogFactory.empty()),
-            mutateWithKey(TblUserFoodLogFactory.empty()),
-            mutateWithKey(TblUserFoodLogFactory.empty()),
-        ],
-        [
-            /* never changes */
-        ]
-    );
+    // Like the event editor: there are always empty rows at the end (the user's trailing rows
+    // setting), so typing in the last one makes room for the next ingredient.
+    const trailingRows = Math.max(1, p.user.event_log_trailing_rows);
+    const foodsRef = useRef<TblUserFoodLogWithKey[] | null>(null);
+    if (foodsRef.current === null) {
+        foodsRef.current = Array.from({length: trailingRows}, () => mutateWithKey(TblUserFoodLogFactory.empty()));
+    }
+    const foods = foodsRef.current;
     const render = DoRender();
+
+    const renderWithTrailing = () => {
+        let trailingEmpty = 0;
+        for (let i = foods.length - 1; i >= 0 && foods[i].name === ''; i--) {
+            trailingEmpty++;
+        }
+        for (; trailingEmpty < trailingRows; trailingEmpty++) {
+            foods.push(mutateWithKey(TblUserFoodLogFactory.empty()));
+        }
+        render();
+    };
 
     const totals = (() => {
         const cols = [0, 0, 0, 0];
@@ -159,42 +169,40 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
             summary={summary}
         >
             <div>
-                <details className="w-full">
-                    <summary className="cursor-pointer">{t.food_builder_help}</summary>
+                <HelpDetails summary={t.food_builder_help}>
+                    <p>{t.food_builder_help_intro}</p>
 
-                    <div className="flex flex-col gap-2 pt-2">
-                        <p>{t.food_builder_help_intro}</p>
-
+                    <section>
                         <h4>{t.food_builder_help_cooking_title}</h4>
 
-                        <ol className="list-decimal list-inside space-y-1">
+                        <ol>
                             <li>{t.food_builder_help_cooking_add}</li>
-                            <li>{t.food_builder_help_cooking_amounts}</li>
                             <li>{t.food_builder_help_cooking_cook}</li>
-                            <li>{t.food_builder_help_cooking_weigh(<strong>{t.food_builder_help_cooking_important}</strong>)}</li>
+                            <li>{t.food_builder_help_cooking_unit}</li>
                             <li>{t.food_builder_help_cooking_name}</li>
                             <li>{t.food_builder_help_cooking_build}</li>
                         </ol>
+                    </section>
 
+                    <section>
                         <h4>{t.food_builder_help_cookies_title}</h4>
 
-                        <ol className="list-decimal list-inside space-y-1">
+                        <ol>
                             <li>
                                 {t.food_builder_help_cookies_add}
-                                <ul className="list-disc list-inside ml-4">
+                                <ul>
                                     <li>{t.food_builder_help_cookies_peanut_butter}</li>
                                     <li>{t.food_builder_help_cookies_sugar}</li>
                                     <li>{t.food_builder_help_cookies_eggs}</li>
                                 </ul>
                             </li>
-                            <li>{t.food_builder_help_cookies_portions}</li>
                             <li>{t.food_builder_help_cookies_bake}</li>
                             <li>{t.food_builder_help_cookies_weigh}</li>
                             <li>{t.food_builder_help_cookies_name}</li>
                             <li>{t.food_builder_help_cookies_build}</li>
                         </ol>
-                    </div>
-                </details>
+                    </section>
+                </HelpDetails>
             </div>
 
             <h3>{t.food_builder_ingredients}</h3>
@@ -205,26 +213,16 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
                         user={p.user}
                         foods={p.foods}
                         food={f}
-                        render={render}
+                        render={renderWithTrailing}
                         deleteSelf={() => {
                             foods.splice(index, 1);
-                            render();
+                            renderWithTrailing();
                         }}
                         showNetCarb={false}
                         showCalories={false}
                     />
                 ))}
             </ul>
-            <button
-                type="button"
-                className="self-start"
-                onClick={() => {
-                    foods.push(mutateWithKey(TblUserFoodLogFactory.empty()));
-                    render();
-                }}
-            >
-                {t.food_builder_add_row}
-            </button>
 
             <div className="flex flex-col gap-2">
                 <h3>{t.food_builder_new_food}</h3>

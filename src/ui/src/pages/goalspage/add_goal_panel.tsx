@@ -1,5 +1,6 @@
 import {Dispatch, StateUpdater, useId, useMemo, useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
+import {HelpDetails} from '../../components/help_details';
 import {
     GoalAggregationType,
     GoalAggregationTypeValues,
@@ -34,6 +35,16 @@ type Props = {
     onUpdated?: (goal: TblUserGoal) => Promise<void>;
     onCancel: () => void;
 };
+
+const GOAL_HELP: Array<[string, string]> = [
+    [t.goal_time_range, t.goal_time_range_help],
+    [t.goal_aggregation, t.goal_aggregation_help],
+    [t.goal_target, t.goal_target_help],
+    [t.goal_comparison, t.goal_comparison_help],
+    [t.goal_body_metric, t.goal_body_metric_help],
+    [t.goal_tags, t.goal_tags_help],
+    [t.goal_target_value, t.goal_target_value_help],
+];
 
 export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespaces, onCreated, onUpdated, onCancel}: Props) {
     const [error, setError] = useState<ErrorDivMsg | null>(null);
@@ -116,6 +127,16 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
             onSave={doCreateOrUpdate}
             onClose={onCancel}
         >
+            <HelpDetails summary={t.goal_help}>
+                <p>{t.goal_help_intro}</p>
+                {GOAL_HELP.map(([term, text]) => (
+                    <section key={term}>
+                        <h4>{term}</h4>
+                        <p>{text}</p>
+                    </section>
+                ))}
+            </HelpDetails>
+
             <div className="flex flex-col gap-2">
                 <input
                     className="w-full"
@@ -133,7 +154,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 {errorFor('#/name')}
 
                 <div className="flex flex-col sm:flex-row gap-2">
-                    <div className="flex-1 flex flex-col gap-1" title={t.goal_time_range_help}>
+                    <div className="flex-1 flex flex-col gap-1">
                         <label htmlFor={timeRangeId}>{t.goal_time_range}</label>
                         <select
                             id={timeRangeId}
@@ -155,7 +176,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                         {errorFor('#/time_expr')}
                     </div>
 
-                    <div className="flex-1 flex flex-col gap-1" title={t.goal_aggregation_help}>
+                    <div className="flex-1 flex flex-col gap-1">
                         <label htmlFor={aggregationId}>{t.goal_aggregation}</label>
                         <select
                             id={aggregationId}
@@ -180,7 +201,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-2">
-                    <div className="flex-1 flex flex-col gap-1" title={t.goal_target_help}>
+                    <div className="flex-1 flex flex-col gap-1">
                         <label htmlFor={targetId}>{t.goal_target}</label>
                         <select
                             id={targetId}
@@ -203,7 +224,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                         {errorFor('#/target_col')}
                     </div>
 
-                    <div className="flex-1 flex flex-col gap-1" title={t.goal_comparison_help}>
+                    <div className="flex-1 flex flex-col gap-1">
                         <label htmlFor={comparisonId}>{t.goal_comparison}</label>
                         <select
                             id={comparisonId}
@@ -227,7 +248,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 </div>
 
                 {goal.target_col === 'BODY_METRIC' && (
-                    <div className="flex flex-col gap-1" title={t.goal_body_metric_help}>
+                    <div className="flex flex-col gap-1">
                         <label htmlFor={targetMetricId}>{t.goal_body_metric}</label>
                         {bodyMetrics.length === 0 ? (
                             <small>{t.bodymetric_empty}</small>
@@ -261,7 +282,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                 )}
 
                 {goal.target_col === 'TIME' && (
-                    <div className="flex flex-col gap-1" title={t.goal_tags_help}>
+                    <div className="flex flex-col gap-1">
                         <label htmlFor={targetMetricId}>{t.goal_tags}</label>
                         <TagInput
                             id={targetMetricId}
@@ -280,7 +301,7 @@ export function GoalCreationPanel({userGoal, bodyMetrics, namespaces, setNamespa
                     </div>
                 )}
 
-                <div className="flex flex-col gap-1" title={t.goal_target_value_help}>
+                <div className="flex flex-col gap-1">
                     <label htmlFor={targetValueId}>{t.goal_target_value}</label>
                     <NumberInput
                         id={targetValueId}

@@ -126,11 +126,11 @@ Every problem and field problem the API sends has one of these as `code` (see
 | `api_err_tag_colors_load_failed`                      | Your tag colors could not be loaded. Reload the page to try again.                             |
 | `api_err_tag_delete_failed`                           | The tag could not be deleted. Try again.                                                       |
 | `api_err_tag_name_required`                           | Enter a name, such as desk.                                                                    |
-| `api_err_tag_namespace_required`                      | Enter a namespace, such as work.                                                               |
+| `api_err_tag_namespace_required`                      | Enter a category, such as work.                                                                |
 | `api_err_tag_not_found`                               | This tag could not be found. Reload the page and try again.                                    |
 | `api_err_tag_part_too_long`                           | Use at most {max} characters.                                                                  |
 | `api_err_tag_rename_already_exists`                   | You already have a tag called {namespace}:{name}. Tick merge to combine the two tags.          |
-| `api_err_tag_rename_unchanged`                        | Change the namespace or the name to rename the tag.                                            |
+| `api_err_tag_rename_unchanged`                        | Change the category or the name to rename the tag.                                             |
 | `api_err_tag_request_unreadable`                      | The request could not be read. Reload the page and try again.                                  |
 | `api_err_tag_save_failed`                             | The tag could not be saved. Try again.                                                         |
 | `api_err_tag_search_failed`                           | The tag search failed. Try again.                                                              |

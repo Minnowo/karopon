@@ -69,7 +69,7 @@ func (a *APIV1) updateUserTag(w http.ResponseWriter, r *http.Request) {
 		api.WriteValidationProblem(w, []api.FieldProblem{{
 			Pointer: "#/new_name",
 			Code:    api.CodeTagRenameUnchanged,
-			Detail:  "Change the namespace or the name to rename the tag.",
+			Detail:  "Change the category or the name to rename the tag.",
 		}})
 
 		return

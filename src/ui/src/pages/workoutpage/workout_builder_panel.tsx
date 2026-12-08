@@ -1,5 +1,6 @@
 import {useId, useMemo, useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
+import {HelpDetails} from '../../components/help_details';
 import {StepKind, StepKindValues, TblUserExercise, TblUserWorkout} from '../../api/types';
 import {NumberInput} from '../../components/number_input';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
@@ -341,15 +342,15 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
 
     return (
         <EditorDialog title={p.title} saveLabel={p.submitLabel} saving={saving} onSave={onSaveClick} onClose={p.onCancel}>
-            <details className="w-full">
-                <summary className="cursor-pointer">{t.workout_how_to_build}</summary>
-
-                <div className="flex flex-col gap-2 pt-2">
-                    <p>{t.workout_help_intro}</p>
+            <HelpDetails summary={t.workout_how_to_build}>
+                <p>{t.workout_help_intro}</p>
+                <section>
                     <h4>{t.workout_help_rest_title}</h4>
                     <p>{t.workout_help_rest}</p>
+                </section>
+                <section>
                     <h4>{t.workout_help_tabata_title}</h4>
-                    <ol className="list-decimal list-inside space-y-1">
+                    <ol>
                         <li>{t.workout_help_tabata_create}</li>
                         <li>{t.workout_help_tabata_rest}</li>
                         <li>{t.workout_help_tabata_name}</li>
@@ -357,9 +358,8 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         <li>{t.workout_help_tabata_steps}</li>
                         <li>{t.workout_help_tabata_save}</li>
                     </ol>
-                    <p>{t.workout_help_tabata_sample}</p>
-                </div>
-            </details>
+                </section>
+            </HelpDetails>
 
             <div className="flex flex-col gap-2">
                 <input

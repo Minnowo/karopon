@@ -70,15 +70,15 @@
     <string name="tags_actions">%1$sの操作</string>
     <string name="tags_delete_message">タグ「%1$s」を削除しますか？使用しているすべての項目から外されます。</string>
     <string name="tags_editor_edit">タグを編集</string>
-    <string name="tags_namespace">名前空間</string>
-    <string name="tags_namespace_error">名前空間を入力してください</string>
+    <string name="tags_namespace">カテゴリ</string>
+    <string name="tags_namespace_error">カテゴリを入力してください</string>
     <string name="tags_name">名前</string>
     <string name="tags_name_error">名前を入力してください</string>
     <string name="tags_merge">同じ名前のタグがあれば統合する</string>
     <string name="tags_create">作成</string>
     <string name="tags_colors_title">タグの色</string>
-    <string name="tags_colors_help">名前空間ごとに、そのタグがその色で表示されます。テーマの色はカラーテーマに合わせて変わります。</string>
-    <string name="tags_no_namespaces">名前空間はまだありません。</string>
+    <string name="tags_colors_help">カテゴリごとに、そのタグがその色で表示されます。テーマの色はカラーテーマに合わせて変わります。</string>
+    <string name="tags_no_namespaces">カテゴリはまだありません。</string>
     <string name="tags_color_default">デフォルト</string>
     <string name="tags_change_color">色を変更</string>
     <string name="tags_color_for">%1$sの色</string>
@@ -105,7 +105,7 @@
 
     <!-- Shared components: ui/components -->
     <string name="component_tag_add">タグを追加</string>
-    <string name="component_tag_new_namespace">新しい名前空間「%1$s」</string>
+    <string name="component_tag_new_namespace">新しいカテゴリ「%1$s」</string>
     <string name="component_tag_add_new">新しいタグ「%1$s」を追加</string>
     <string name="component_tag_remove">削除</string>
     <string name="component_date_description">%1$sの日付、%2$s</string>

@@ -1,5 +1,6 @@
 import {useState, useMemo, useRef, useEffect, useId} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
+import {HelpDetails} from '../../components/help_details';
 import {TblDataSource, TblDataSourceFood, TblUserFood} from '../../api/types';
 import {ApiError} from '../../api/api';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
@@ -110,24 +111,20 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
             onClose={onCancel}
         >
             <div className="w-full">
-                <details className="w-full">
-                    <summary className="cursor-pointer">{t.food_add_help}</summary>
+                <HelpDetails summary={t.food_add_help}>
+                    <p>{t.food_add_help_intro}</p>
 
-                    <div className="flex flex-col gap-2 pt-2">
-                        <p>{t.food_add_help_intro}</p>
-
+                    <section>
                         <h4>{t.food_add_help_label_title}</h4>
 
-                        <ol className="list-decimal list-inside space-y-1">
+                        <ol>
                             <li>{t.food_add_help_label_find}</li>
 
                             <li>
                                 {t.food_add_help_label_unit}
-                                <div className="ml-4 mt-1">{t.food_add_help_label_unit_any}</div>
-                                <div className="ml-4 mt-1">
-                                    {t.food_add_help_label_example(<strong>{t.food_add_help_label_example_value}</strong>)}
-                                </div>
-                                <ol className="list-disc list-inside space-y-1 ml-4 mt-1">
+                                <p>{t.food_add_help_label_unit_any}</p>
+                                <p>{t.food_add_help_label_example(<strong>{t.food_add_help_label_example_value}</strong>)}</p>
+                                <ul>
                                     <li>
                                         {t.food_add_help_label_grams}
                                         <span className="ml-1">
@@ -149,16 +146,19 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                                             )}
                                         </span>
                                     </li>
-                                </ol>
+                                </ul>
                             </li>
 
                             <li>{t.food_add_help_label_values}</li>
 
                             <li>{t.food_add_help_create}</li>
                         </ol>
+                    </section>
+
+                    <section>
                         <h4>{t.food_add_help_source_title}</h4>
 
-                        <ol className="list-decimal list-inside space-y-1">
+                        <ol>
                             <li>{t.food_add_help_source_expand(<strong>{t.food_add_search_sources}</strong>)}</li>
                             <li>{t.food_add_help_source_pick}</li>
                             <li>{t.food_add_help_source_search}</li>
@@ -167,8 +167,8 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                             <li>{t.food_add_help_source_adjust}</li>
                             <li>{t.food_add_help_create}</li>
                         </ol>
-                    </div>
-                </details>
+                    </section>
+                </HelpDetails>
             </div>
 
             <div className="flex flex-col gap-2">

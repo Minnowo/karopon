@@ -235,6 +235,31 @@ textarea[aria-invalid='true'],
     }
 }
 
+@layer components {
+    .help-body {
+        @apply flex flex-col gap-4 pt-3;
+    }
+    .help-body section {
+        @apply flex flex-col gap-1;
+    }
+    .help-body ol,
+    .help-body ul {
+        @apply flex flex-col gap-1 pl-6;
+    }
+    .help-body ol {
+        @apply list-decimal;
+    }
+    .help-body ul {
+        @apply list-disc;
+    }
+    .help-body li > :is(p, ol, ul) {
+        @apply mt-1;
+    }
+    .help-body li::marker {
+        color: var(--color-c-on-surface-variant);
+    }
+}
+
 /* While a modal dialog is open the page behind it does not scroll. */
 html:has(dialog[open]) {
     overflow: hidden;

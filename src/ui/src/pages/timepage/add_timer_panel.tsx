@@ -6,6 +6,7 @@ import {TaggedTimespan, TblUserTag} from '../../api/types';
 import {TagInput} from '../../components/tag_input';
 import {TagChip} from '../../components/tag_chip';
 import {EditorDialog} from '../../components/editor_dialog';
+import {HelpDetails} from '../../components/help_details';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {ApiError} from '../../api/api';
 import {ErrorText, PageErrorMessage} from '../../utils/error';
@@ -74,32 +75,34 @@ export const AddTimerPanel = ({
 
     return (
         <EditorDialog title={t.timer_new} saveLabel={saveButtonTitle} saving={saving} onSave={doCreate} onClose={onCancel}>
-            <details className="w-full">
-                <summary className="cursor-pointer">{t.timer_help}</summary>
+            <HelpDetails summary={t.timer_help}>
+                <p>{t.timer_help_intro}</p>
 
-                <div className="flex flex-col gap-2 pt-2">
-                    <p>{t.timer_help_intro}</p>
-
+                <section>
                     <h4>{t.timer_help_tags_title}</h4>
-                    <p>{t.timer_help_tags_text}</p>
-                    <p>
-                        {t.timer_help_tags_example(
+                    <p>{t.timer_help_tags_text(<code>{t.timer_help_tags_format}</code>)}</p>
+                    {[
+                        [t.timer_help_tags_example_simple, t.timer_help_tags_example_simple_tags] as const,
+                        [t.timer_help_tags_example_book, t.timer_help_tags_example_book_tags] as const,
+                        [t.timer_help_tags_example_language, t.timer_help_tags_example_language_tags] as const,
+                    ].map(([text, exampleTags]) => (
+                        <div key={text}>
+                            <p>{text}</p>
                             <span className="w-full flex flex-row flex-wrap gap-2 my-2">
-                                {[
-                                    {namespace: 'project', name: 'karopon'},
-                                    {namespace: 'work', name: 'development'},
-                                    {namespace: 'issue', name: '312'},
-                                ].map((tag) => (
-                                    <TagChip key={tag} tag={tag} />
-                                ))}
+                                {exampleTags.map((tag) => {
+                                    const i = tag.indexOf(':');
+                                    return <TagChip key={tag} tag={{namespace: tag.slice(0, i), name: tag.slice(i + 1)}} />;
+                                })}
                             </span>
-                        )}
-                    </p>
+                        </div>
+                    ))}
+                </section>
 
+                <section>
                     <h4>{t.timer_help_note_title}</h4>
                     <p>{t.timer_help_note_text}</p>
-                </div>
-            </details>
+                </section>
+            </HelpDetails>
 
             {showTimeEditing && (
                 <label className="flex flex-col gap-1">

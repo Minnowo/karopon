@@ -70,15 +70,15 @@
     <string name="tags_actions">Actions for %1$s</string>
     <string name="tags_delete_message">Delete tag \"%1$s\"? It\'s removed from everything that uses it.</string>
     <string name="tags_editor_edit">Edit tag</string>
-    <string name="tags_namespace">Namespace</string>
-    <string name="tags_namespace_error">Enter a namespace</string>
+    <string name="tags_namespace">Category</string>
+    <string name="tags_namespace_error">Enter a category</string>
     <string name="tags_name">Name</string>
     <string name="tags_name_error">Enter a name</string>
     <string name="tags_merge">Merge if a tag with this name exists</string>
     <string name="tags_create">Create</string>
     <string name="tags_colors_title">Tag colors</string>
-    <string name="tags_colors_help">Each namespace\'s tags show in its color. Theme colors change with the color theme.</string>
-    <string name="tags_no_namespaces">No namespaces yet.</string>
+    <string name="tags_colors_help">Each category\'s tags show in its color. Theme colors change with the color theme.</string>
+    <string name="tags_no_namespaces">No categories yet.</string>
     <string name="tags_color_default">Default</string>
     <string name="tags_change_color">Change color</string>
     <string name="tags_color_for">Color for %1$s</string>
@@ -105,7 +105,7 @@
 
     <!-- Shared components: ui/components -->
     <string name="component_tag_add">Add tag</string>
-    <string name="component_tag_new_namespace">New namespace \"%1$s\"</string>
+    <string name="component_tag_new_namespace">New category \"%1$s\"</string>
     <string name="component_tag_add_new">Add new tag \"%1$s\"</string>
     <string name="component_tag_remove">Remove</string>
     <string name="component_date_description">%1$s date, %2$s</string>

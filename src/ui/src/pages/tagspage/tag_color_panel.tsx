@@ -1,12 +1,13 @@
 import {useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
+import {HelpDetails} from '../../components/help_details';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {TblUserTagColor} from '../../api/types';
 import {FmtTagColor} from '../../utils/tags';
 import {messages as t} from '@i18n';
 
 // Color syntax and theme variables are code, the same in every language.
-const COLOR_EXAMPLES = {short: '#rgb', long: '#rrggbb', variable: '--xyz'};
+const COLOR_EXAMPLES = {short: '#f80', long: '#ff8800', variable: '--color-c-pink'};
 const CSS_COLOR_VARS = [
     '--color-c-pink',
     '--color-c-l-pink',
@@ -100,21 +101,19 @@ export const TagColorPanel = ({namespaces, tagColors, onUpdate, onCancel}: TagCo
 
     return (
         <EditorDialog title={t.tags_colors} saveLabel={t.common_save} saving={saving} onSave={handleSave} onClose={onCancel}>
-            <details className="w-full">
-                <summary className="cursor-pointer">{t.tags_colors_help}</summary>
+            <HelpDetails summary={t.tags_colors_help}>
+                <p>
+                    {t.tags_colors_help_accept(
+                        <code>{COLOR_EXAMPLES.short}</code>,
+                        <code>{COLOR_EXAMPLES.long}</code>,
+                        <code>{COLOR_EXAMPLES.variable}</code>
+                    )}
+                </p>
 
-                <div className="flex flex-col gap-2 pt-2">
-                    <p>
-                        {t.tags_colors_help_accept(
-                            <code>{COLOR_EXAMPLES.short}</code>,
-                            <code>{COLOR_EXAMPLES.long}</code>,
-                            <code>{COLOR_EXAMPLES.variable}</code>
-                        )}
-                    </p>
-
+                <section>
                     <p>{t.tags_colors_help_vars}</p>
 
-                    <ul class="space-y-2">
+                    <ul className="flex list-none flex-col gap-2 pl-0">
                         {CSS_COLOR_VARS.map((name) => (
                             <li key={name} className="flex items-center gap-3">
                                 <span className="w-6 h-6 rounded" style={{background: `var(${name})`}} />
@@ -122,8 +121,8 @@ export const TagColorPanel = ({namespaces, tagColors, onUpdate, onCancel}: TagCo
                             </li>
                         ))}
                     </ul>
-                </div>
-            </details>
+                </section>
+            </HelpDetails>
 
             {namespaces.map((ns) => (
                 <TagColorRow

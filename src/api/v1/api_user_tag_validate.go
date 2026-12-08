@@ -22,7 +22,7 @@ func validateTagParts(namespace string, name string, nsPointer string, namePoint
 		errs = append(errs, api.FieldProblem{
 			Pointer: nsPointer,
 			Code:    api.CodeTagNamespaceRequired,
-			Detail:  "Enter a namespace, such as work.",
+			Detail:  "Enter a category, such as work.",
 		})
 	case utf8.RuneCountInString(namespace) > maxTagPartLength:
 		errs = append(errs, api.FieldProblem{
