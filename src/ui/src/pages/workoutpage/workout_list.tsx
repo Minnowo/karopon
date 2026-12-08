@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'preact/hooks';
-import {TblUserExercise, TblUserWorkout} from '../../api/types';
+import {TblUser, TblUserExercise, TblUserWorkout} from '../../api/types';
 import {DropdownButton} from '../../components/drop_down_button';
 import {ParseStructure, WorkoutText} from './structure';
 import {CopyText} from '../../utils/clipboard';
@@ -8,6 +8,8 @@ import {messages as t} from '@i18n';
 
 type WorkoutEditPanelProps = {
     exercises: TblUserExercise[];
+    // The user, for the builder's unit defaults.
+    user: TblUser;
     workout: TblUserWorkout;
     addWorkout: (w: TblUserWorkout) => Promise<void>;
     updateWorkout: (w: TblUserWorkout) => Promise<void>;
@@ -52,6 +54,7 @@ export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
             {showEdit && (
                 <WorkoutBuilderPanel
                     exercises={p.exercises}
+                    user={p.user}
                     title={t.workout_edit_title}
                     submitLabel={t.common_save}
                     initial={p.workout}
@@ -62,6 +65,7 @@ export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
             {showCopy && (
                 <WorkoutBuilderPanel
                     exercises={p.exercises}
+                    user={p.user}
                     title={t.workout_copy_title}
                     submitLabel={t.common_create}
                     initial={{...p.workout, id: 0, name: t.workout_copy_name(p.workout.name)}}

@@ -48,7 +48,9 @@ func (db *SqliteDatabase) AddUser(ctx context.Context, user *database.TblUser) (
 			TIMESPAN_HISTORY_FETCH_LIMIT,
 			CUSTOM_CSS,
 			MISC_SETTINGS,
-			LANGUAGE
+			LANGUAGE,
+			WEIGHT_UNIT,
+			DISTANCE_UNIT
 		) VALUES (
 			:NAME, :PASSWORD,
 			:THEME, :SHOW_DIABETES, :CALORIC_CALC_METHOD,
@@ -62,7 +64,9 @@ func (db *SqliteDatabase) AddUser(ctx context.Context, user *database.TblUser) (
 			:TIMESPAN_HISTORY_FETCH_LIMIT,
 			:CUSTOM_CSS,
 			:MISC_SETTINGS,
-			:LANGUAGE
+			:LANGUAGE,
+			:WEIGHT_UNIT,
+			:DISTANCE_UNIT
 		)
 	`
 
@@ -89,7 +93,9 @@ func (db *SqliteDatabase) UpdateUser(ctx context.Context, user *database.TblUser
 	TIMESPAN_HISTORY_FETCH_LIMIT=:TIMESPAN_HISTORY_FETCH_LIMIT,
 	CUSTOM_CSS=:CUSTOM_CSS,
 	MISC_SETTINGS=:MISC_SETTINGS,
-	LANGUAGE=:LANGUAGE
+	LANGUAGE=:LANGUAGE,
+	WEIGHT_UNIT=:WEIGHT_UNIT,
+	DISTANCE_UNIT=:DISTANCE_UNIT
 	WHERE ID=:ID
 	`
 

@@ -152,6 +152,7 @@ Every problem and field problem the API sends has one of these as `code` (see
 | `api_err_user_password_change_failed`                 | The password could not be changed. Try again.                                                  |
 | `api_err_user_password_too_long`                      | Use a shorter password: at most {max} bytes (letters outside A-Z can take up to 4 bytes each). |
 | `api_err_user_password_too_short`                     | Use a password of at least {min} characters.                                                   |
+| `api_err_user_unit_unknown`                           | Pick a unit from the list.                                                                     |
 | `api_err_validation`                                  | Check the highlighted fields and try again.                                                    |
 | `api_err_workout_delete_failed`                       | The workout could not be deleted. Try again.                                                   |
 | `api_err_workout_empty`                               | This workout is empty. Add a set with at least one step.                                       |

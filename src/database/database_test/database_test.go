@@ -39,7 +39,9 @@ func addTestFood(t *testing.T, db database.DB, userID int, name, unit string) {
 	require.NoError(t, err)
 }
 
-func runDbTests(t *testing.T, newTestDB NewTestDB) {
+// runDbTests runs every shared test. unitMigration is the backend's workout unit migration, run
+// again on purpose by its test.
+func runDbTests(t *testing.T, newTestDB NewTestDB, unitMigration database.Migration) {
 
 	// Prevent any db tests from running at the same time,
 	// since the db backend may or may not be a single instance.
@@ -166,6 +168,7 @@ func runDbTests(t *testing.T, newTestDB NewTestDB) {
 		func(t *testing.T) { testWorkoutLogLimitAndMissingRefs(t, newTestDB, &lock) },
 	)
 	t.Run("workout_user_scoping", func(t *testing.T) { testWorkoutUserScoping(t, newTestDB, &lock) })
+	t.Run("workout_unit_migration", func(t *testing.T) { testWorkoutUnitMigration(t, newTestDB, &lock, unitMigration) })
 	t.Run("reminder_crud_plain", func(t *testing.T) { testReminderCRUDPlain(t, newTestDB, &lock) })
 	t.Run("reminder_crud_with_activities", func(t *testing.T) { testReminderCRUDWithActivities(t, newTestDB, &lock) })
 	t.Run(

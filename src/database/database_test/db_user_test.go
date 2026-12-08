@@ -32,6 +32,8 @@ func testUserCRUD(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 		CustomCSS:                "body { color: red; }",
 		MiscSettings:             `{"a":1}`,
 		Language:                 "ja",
+		WeightUnit:               database.WorkoutUnitLb,
+		DistanceUnit:             database.WorkoutUnitMi,
 	}
 
 	// test the username is not taken
@@ -72,6 +74,8 @@ func testUserCRUD(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 	loaded.CustomCSS = ""
 	loaded.MiscSettings = `{"b":[1,2]}`
 	loaded.Language = ""
+	loaded.WeightUnit = database.WorkoutUnitKg
+	loaded.DistanceUnit = database.WorkoutUnitYd
 	require.NoError(t, db.UpdateUser(ctx, &loaded))
 
 	// check the new username was taken

@@ -21,10 +21,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// validNumbers are settings numbers inside their ranges, for bodies that test
-// other fields.
+// validNumbers are settings numbers inside their ranges, and valid units, for
+// bodies that test other fields.
 const validNumbers = `"session_expire_time_seconds":864000,"event_history_fetch_limit":50,` +
-	`"timespan_history_fetch_limit":50,`
+	`"timespan_history_fetch_limit":50,"weight_unit":"kg","distance_unit":"km",`
 
 // userMockDB answers whether a user name is taken and accepts updates.
 type userMockDB struct {
@@ -137,6 +137,8 @@ func settingsBody(t *testing.T, changes map[string]any) string {
 		"timespan_history_fetch_limit": 50,
 		"session_expire_time_seconds":  864000,
 		"day_time_offset_seconds":      0,
+		"weight_unit":                  "kg",
+		"distance_unit":                "km",
 	}
 	maps.Copy(user, changes)
 
@@ -222,5 +224,36 @@ func TestUserUpdateChecksLanguage(t *testing.T) {
 		require.Equal(t, http.StatusUnprocessableEntity, rr.Code, "language=%q", lang)
 		assert.Equal(t, []string{"#/user/language"}, problemPointers(t, rr), "language=%q", lang)
 		assert.Equal(t, []api.ErrorCode{api.CodeUserLanguageUnknown}, problemCodes(t, rr), "language=%q", lang)
+	}
+}
+
+func TestUserUpdateChecksPreferredUnits(t *testing.T) {
+
+	good := []map[string]any{
+		{"weight_unit": "kg", "distance_unit": "km"},
+		{"weight_unit": "lb", "distance_unit": "mi"},
+		{"distance_unit": "m"},
+		{"distance_unit": "yd"},
+	}
+	for _, changes := range good {
+		rr := updateUserAs(t, &userMockDB{}, settingsBody(t, changes))
+		require.Equal(t, http.StatusOK, rr.Code, "%v: %s", changes, rr.Body.String())
+	}
+
+	bad := []struct {
+		changes map[string]any
+		pointer string
+	}{
+		{map[string]any{"weight_unit": ""}, "#/user/weight_unit"},
+		{map[string]any{"weight_unit": "pounds"}, "#/user/weight_unit"},
+		{map[string]any{"weight_unit": "km"}, "#/user/weight_unit"},
+		{map[string]any{"distance_unit": ""}, "#/user/distance_unit"},
+		{map[string]any{"distance_unit": "kg"}, "#/user/distance_unit"},
+	}
+	for _, c := range bad {
+		rr := updateUserAs(t, &userMockDB{}, settingsBody(t, c.changes))
+		require.Equal(t, http.StatusUnprocessableEntity, rr.Code, "%v", c.changes)
+		assert.Equal(t, []string{c.pointer}, problemPointers(t, rr), "%v", c.changes)
+		assert.Equal(t, []api.ErrorCode{api.CodeUserUnitUnknown}, problemCodes(t, rr), "%v", c.changes)
 	}
 }

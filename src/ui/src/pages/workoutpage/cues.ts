@@ -2,6 +2,7 @@ import {useEffect} from 'preact/hooks';
 import {PlayReminderSound} from '../../utils/sound';
 import {CueEvent, RunStep} from './run_state';
 import {CueSettings} from './structure';
+import {SpokenUnit} from '../../utils/workout_units';
 import {messages as t} from '@i18n';
 import {LOCALE} from '../../i18n/locale';
 
@@ -17,9 +18,9 @@ const spokenStep = (st: RunStep): string => {
         case 'reps':
             return t.workout_cue_reps(st.name, target.reps);
         case 'weighted':
-            return t.workout_cue_weighted(st.name, target.reps, target.weight, target.unit);
+            return t.workout_cue_weighted(st.name, target.reps, target.weight, SpokenUnit(target.unit, target.weight));
         case 'distance':
-            return t.workout_cue_distance(st.name, target.distance, target.unit);
+            return t.workout_cue_distance(st.name, target.distance, SpokenUnit(target.unit, target.distance));
     }
 };
 

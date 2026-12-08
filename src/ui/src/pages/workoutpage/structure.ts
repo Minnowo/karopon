@@ -1,4 +1,5 @@
-import {StepKind, TblUserExercise, TblUserWorkout} from '../../api/types';
+import {StepKind, TblUserExercise, TblUserWorkout, WorkoutUnit} from '../../api/types';
+import {UnitLabel} from '../../utils/workout_units';
 import {messages as t} from '@i18n';
 
 export type WorkoutStep = {
@@ -8,7 +9,8 @@ export type WorkoutStep = {
     reps: number;
     weight: number;
     distance: number;
-    unit: string;
+    // '' for timed and reps steps.
+    unit: WorkoutUnit | '';
 };
 
 export type WorkoutSet = {
@@ -101,9 +103,9 @@ export const TargetText = (kind: StepKind, v: Pick<WorkoutStep, 'seconds' | 'rep
         case 'reps':
             return t.workout_target_reps(v.reps);
         case 'weighted':
-            return `${v.reps} x ${v.weight} ${v.unit}`.trim();
+            return `${v.reps} x ${v.weight} ${UnitLabel(v.unit)}`.trim();
         case 'distance':
-            return `${v.distance} ${v.unit}`.trim();
+            return `${v.distance} ${UnitLabel(v.unit)}`.trim();
     }
 };
 

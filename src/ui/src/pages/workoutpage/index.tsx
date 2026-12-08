@@ -22,7 +22,7 @@ import {WorkoutBuilderPanel} from './workout_builder_panel';
 import {WorkoutEditPanel} from './workout_list';
 import {AddRestExercise, AddSampleWorkout, HasRestExercise} from './presets';
 import {ParseStructure} from './structure';
-import {RunState, StartRun} from './run_state';
+import {FixRunUnits, RunState, StartRun} from './run_state';
 import {Runner} from './runner';
 import {WorkoutLogPanel} from './history_panel';
 import {LocalClearWorkoutRun, LocalGetWorkoutRun, LocalStoreWorkoutRun} from '../../utils/localstate';
@@ -59,7 +59,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
     const tab = WORKOUT_TABS.some((x) => x.href === route) ? route : WORKOUT_ROUTE;
     const [exercises, setExercises] = useState<TblUserExercise[]>([]);
     const [workouts, setWorkouts] = useState<TblUserWorkout[]>([]);
-    const [run, setRunState] = useState<RunState | null>(LocalGetWorkoutRun);
+    const [run, setRunState] = useState<RunState | null>(() => FixRunUnits(LocalGetWorkoutRun()));
     const [showAddPanel, setShowAddPanel] = useState<boolean>(false);
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
 
@@ -235,6 +235,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                         {showAddPanel && (
                             <WorkoutBuilderPanel
                                 exercises={exercises}
+                                user={state.user}
                                 title={t.workout_new_workout}
                                 submitLabel={t.common_create}
                                 onSubmit={addWorkout}
@@ -253,6 +254,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                                     <WorkoutEditPanel
                                         key={w.id}
                                         exercises={exercises}
+                                        user={state.user}
                                         workout={w}
                                         addWorkout={addWorkout}
                                         updateWorkout={updateWorkout}

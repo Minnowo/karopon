@@ -24,6 +24,8 @@ export const messages = {
     common_actions_for: (name: string) => `${name}の操作`,
 
     settings_language: '言語',
+    settings_weight_unit: 'ワークアウトの重量の単位',
+    settings_distance_unit: 'ワークアウトの距離の単位',
     settings_language_auto: 'ブラウザの言語',
 
     food_new: '新しい食品',
@@ -598,6 +600,18 @@ export const messages = {
     workout_step_kind: 'ステップの種類',
     workout_kind_timed: '時間指定',
     workout_kind_weighted: '重量×回数',
+    workout_unit_kg: 'kg',
+    workout_unit_lb: 'lb',
+    workout_unit_m: 'm',
+    workout_unit_km: 'km',
+    workout_unit_mi: 'mi',
+    workout_unit_yd: 'yd',
+    workout_unit_spoken_kg: () => 'キログラム',
+    workout_unit_spoken_lb: () => 'ポンド',
+    workout_unit_spoken_m: () => 'メートル',
+    workout_unit_spoken_km: () => 'キロメートル',
+    workout_unit_spoken_mi: () => 'マイル',
+    workout_unit_spoken_yd: () => 'ヤード',
     workout_target_reps: (reps: number) => `${reps}回`,
     workout_step_exercise_label: (step: number, set: number) => `ステップ${step}の種目（セット${set}）`,
     workout_step_exercise_deleted_label: (step: number, set: number) => `ステップ${step}の種目（セット${set}）、削除済みの種目`,
@@ -663,9 +677,10 @@ export const messages = {
     workout_cue_starts_in: (name: string, seconds: number) => `${seconds}秒後に${name}`,
     workout_cue_timed: (name: string, seconds: number) => `${name}、${seconds}秒`,
     workout_cue_reps: (name: string, reps: number) => `${name}、${reps}回`,
-    workout_cue_weighted: (name: string, reps: number, weight: number, unit: string) =>
-        `${name}、${reps}回、${weight}${unit}`.trim(),
-    workout_cue_distance: (name: string, distance: number, unit: string) => `${name}、${distance}${unit}`.trim(),
+    workout_cue_weighted: (name: string, reps: number, weight: number, spokenUnit: string) =>
+        `${name}、${reps}回、${weight}${spokenUnit}`.trim(),
+    workout_cue_distance: (name: string, distance: number, spokenUnit: string) =>
+        `${name}、${distance}${spokenUnit}`.trim(),
     exercise_edit_title: '種目を編集',
     exercise_name: '種目名',
     exercise_name_placeholder: '種目名（例：スクワット）',
@@ -835,6 +850,7 @@ export const messages = {
     api_err_user_name_taken: 'このユーザー名はすでに使われています。別のユーザー名を選んでください。',
     api_err_user_custom_css_too_large: (p: {max_kb: number}) => `カスタムCSSは${p.max_kb}KB未満にしてください。`,
     api_err_user_language_unknown: '一覧から言語を選んでください。',
+    api_err_user_unit_unknown: '一覧から単位を選んでください。',
     api_err_user_password_too_long: (p: {max: number}) =>
         `パスワードを短くしてください。上限は${p.max}バイトです（半角英数字以外の文字は1文字で最大4バイトになります）。`,
     api_err_user_password_too_short: (p: {min: number}) => `パスワードは${p.min}文字以上にしてください。`,

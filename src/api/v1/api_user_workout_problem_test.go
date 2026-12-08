@@ -25,6 +25,7 @@ func TestWriteWorkoutProblem(t *testing.T) {
 		{ErrWorkoutLogNoSteps, http.StatusUnprocessableEntity, ""},
 		{ErrWorkoutStructureTooLarge, http.StatusUnprocessableEntity, ""},
 		{ErrWorkoutStructureInvalidJSON, http.StatusBadRequest, ""},
+		{ErrWorkoutStepInvalidUnit, http.StatusBadRequest, ""},
 		{ErrWorkoutNoSets, http.StatusUnprocessableEntity, ""},
 		{&WorkoutSetError{Set: 2, Err: ErrWorkoutEmptySet}, http.StatusUnprocessableEntity, ""},
 		{ErrWorkoutLogEmptyName, http.StatusBadRequest, ""},
@@ -33,6 +34,7 @@ func TestWriteWorkoutProblem(t *testing.T) {
 		{ErrWorkoutLogStepEmptyName, http.StatusBadRequest, ""},
 		{ErrWorkoutLogStepInvalidKind, http.StatusBadRequest, ""},
 		{ErrWorkoutLogStepInvalidPosition, http.StatusBadRequest, ""},
+		{ErrWorkoutLogStepInvalidUnit, http.StatusBadRequest, ""},
 		{ErrWorkoutLogSegmentStopsBeforeStart, http.StatusBadRequest, ""},
 	}
 
@@ -84,12 +86,14 @@ func TestWriteWorkoutProblemCodes(t *testing.T) {
 		{ErrWorkoutStructureTooLarge, api.CodeWorkoutTooLarge},
 		{ErrWorkoutNoSets, api.CodeWorkoutEmpty},
 		{ErrWorkoutStructureInvalidJSON, api.CodeWorkoutUnreadable},
+		{ErrWorkoutStepInvalidUnit, api.CodeWorkoutUnreadable},
 		{ErrWorkoutLogEmptyName, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogStopsBeforeStart, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogNegativePause, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogStepEmptyName, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogStepInvalidKind, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogStepInvalidPosition, api.CodeWorkoutLogUnreadable},
+		{ErrWorkoutLogStepInvalidUnit, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogSegmentStopsBeforeStart, api.CodeWorkoutLogUnreadable},
 		{errUnknownWorkoutProblem, api.CodeInternal},
 	}

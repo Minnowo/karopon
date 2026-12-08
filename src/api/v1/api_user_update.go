@@ -102,6 +102,22 @@ func (a *APIV1) updateUser(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	if !newUser.User.WeightUnit.ValidFor(database.StepKindWeighted) {
+		errs = append(errs, api.FieldProblem{
+			Pointer: "#/user/weight_unit",
+			Code:    api.CodeUserUnitUnknown,
+			Detail:  "Pick a unit from the list.",
+		})
+	}
+
+	if !newUser.User.DistanceUnit.ValidFor(database.StepKindDistance) {
+		errs = append(errs, api.FieldProblem{
+			Pointer: "#/user/distance_unit",
+			Code:    api.CodeUserUnitUnknown,
+			Detail:  "Pick a unit from the list.",
+		})
+	}
+
 	// An empty new password means "keep the current one".
 	if newUser.NewPassword != "" {
 		switch {

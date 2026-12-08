@@ -114,5 +114,5 @@ func TestDB_Postgres(t *testing.T) {
 		require.NoError(t, err)
 
 		return conn
-	})
+	}, database.NewFileMigration(35, 36, "pg/0037_workout_units"))
 }

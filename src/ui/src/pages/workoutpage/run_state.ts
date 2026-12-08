@@ -1,5 +1,6 @@
 import {StepKind, NewWorkoutLog, TblUserExercise, TblUserWorkout, TimeSegment} from '../../api/types';
 import {CueSettings, NewWorkoutStep, ParseStructure, WorkoutSet, WorkoutStep} from './structure';
+import {GuessUnit} from '../../utils/workout_units';
 import {messages as t} from '@i18n';
 
 export type RunStep = {
@@ -309,3 +310,13 @@ export const BuildWorkoutLog = (s: RunState, note: string): NewWorkoutLog => ({
         };
     }),
 });
+
+// FixRunUnits returns a run restored from storage with each step's unit made valid for its kind.
+// A run started before units were a fixed list holds free text such as "pounds", which the server
+// would refuse when the run is saved. Returns null for null. Temporary, see GuessUnit.
+export const FixRunUnits = (s: RunState | null): RunState | null => {
+    if (s === null) {
+        return null;
+    }
+    return {...s, steps: s.steps.map((st) => ({...st, target: {...st.target, unit: GuessUnit(st.kind, st.target.unit)}}))};
+};

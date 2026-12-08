@@ -83,5 +83,5 @@ func TestDB_Sqlite(t *testing.T) {
 		require.NoError(t, err)
 
 		return conn
-	})
+	}, database.NewFileMigration(24, 25, "sqlite/0026_workout_units"))
 }

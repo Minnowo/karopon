@@ -1,7 +1,7 @@
 import {useEffect, useId, useRef, useState} from 'preact/hooks';
 import {BaseState} from '../state/basestate';
 import {DoRender} from '../hooks/doRender';
-import {TblUpdateUser, TblUser, UserTimeFormat} from '../api/types';
+import {TblUpdateUser, TblUser, UserTimeFormat, WorkoutUnit} from '../api/types';
 import {NumberInput} from '../components/number_input';
 import {CalorieFormula} from '../utils/calories';
 import {ApiError, ApiUpdateUser} from '../api/api';
@@ -11,6 +11,7 @@ import {RefreshOnUnauthorized} from '../utils/error';
 import {ParseMiscSettings, SetMiscSetting} from '../utils/misc_settings';
 import {messages as t} from '@i18n';
 import {LanguageName, LANGUAGES} from '../i18n/languages';
+import {UnitLabel, UnitsFor} from '../utils/workout_units';
 
 // The settings numbers the server checks (api_user_settings_validate.go), in page order.
 const SETTINGS_NUMBERS = [
@@ -46,6 +47,8 @@ export function SettingsPage(state: BaseState) {
     const confirmPasswordId = useId();
     const themeId = useId();
     const languageId = useId();
+    const weightUnitId = useId();
+    const distanceUnitId = useId();
     const calorieMethodId = useId();
     const customCssId = useId();
     const lockTimersId = useId();
@@ -65,6 +68,8 @@ export function SettingsPage(state: BaseState) {
     const fieldIds = new Map<string, string>([
         ['#/user/name', usernameId],
         ...SETTINGS_NUMBERS.map((field): [string, string] => [`#/user/${field}`, numberId(field)]),
+        ['#/user/weight_unit', weightUnitId],
+        ['#/user/distance_unit', distanceUnitId],
         ['#/user/custom_css', customCssId],
     ]);
     const passwordFieldIds = new Map<string, string>([
@@ -412,6 +417,34 @@ export function SettingsPage(state: BaseState) {
                     ))}
                 </select>
             </div>
+
+            {(
+                [
+                    ['weight_unit', 'weighted', weightUnitId, t.settings_weight_unit],
+                    ['distance_unit', 'distance', distanceUnitId, t.settings_distance_unit],
+                ] as const
+            ).map(([field, kind, id, label]) => (
+                <div key={field} className="flex flex-col gap-1">
+                    <label htmlFor={id}>{label}</label>
+                    <select
+                        id={id}
+                        className="w-full"
+                        value={userRef.current[field]}
+                        {...invalidProps(`#/user/${field}`)}
+                        onInput={(e) => {
+                            update(field, e.currentTarget.value as WorkoutUnit);
+                            clearFieldError(`#/user/${field}`);
+                        }}
+                    >
+                        {UnitsFor(kind).map((u) => (
+                            <option key={u} value={u}>
+                                {UnitLabel(u)}
+                            </option>
+                        ))}
+                    </select>
+                    {errorFor(`#/user/${field}`)}
+                </div>
+            ))}
 
             <div className="flex flex-col gap-1">
                 <label htmlFor={themeId}>{t.settings_color_theme}</label>

@@ -15,6 +15,7 @@ var (
 	ErrWorkoutStructureInvalidJSON       = errors.New("workout structure must be valid JSON")
 	ErrWorkoutNoSets                     = errors.New("workout must have at least one set")
 	ErrWorkoutEmptySet                   = errors.New("workout set must have at least one step")
+	ErrWorkoutStepInvalidUnit            = errors.New("workout step has a unit its kind cannot use")
 	ErrWorkoutLogEmptyName               = errors.New("workout log cannot have an empty name")
 	ErrWorkoutLogStopsBeforeStart        = errors.New("workout log stops before it starts")
 	ErrWorkoutLogNegativePause           = errors.New("workout log paused time cannot be negative")
@@ -22,6 +23,7 @@ var (
 	ErrWorkoutLogStepEmptyName           = errors.New("workout log step cannot have an empty name")
 	ErrWorkoutLogStepInvalidKind         = errors.New("workout log step has an invalid kind")
 	ErrWorkoutLogStepInvalidPosition     = errors.New("workout log step set, round, and step must be >= 1")
+	ErrWorkoutLogStepInvalidUnit         = errors.New("workout log step has a unit its kind cannot use")
 	ErrWorkoutLogSegmentStopsBeforeStart = errors.New("workout log step segment stops before it starts")
 )
 
@@ -43,11 +45,15 @@ func (e *WorkoutSetError) Unwrap() error {
 	return e.Err
 }
 
-// workoutStructureCounts is the part of a workout's structure blob the server
-// checks: its sets and the steps in each. The rest belongs to the UI.
-type workoutStructureCounts struct {
+// workoutStructureChecked is the part of a workout's structure blob the server
+// checks: its sets, the steps in each, and each step's kind and unit. The rest
+// belongs to the UI.
+type workoutStructureChecked struct {
 	Sets []struct {
-		Steps []json.RawMessage `json:"steps"`
+		Steps []struct {
+			Kind database.StepKind    `json:"kind"`
+			Unit database.WorkoutUnit `json:"unit"`
+		} `json:"steps"`
 	} `json:"sets"`
 }
 
@@ -82,19 +88,26 @@ func validateWorkout(w *database.TblUserWorkout) error {
 		return ErrWorkoutNoSets
 	}
 
-	var counts workoutStructureCounts
+	var checked workoutStructureChecked
 
-	if err := json.Unmarshal([]byte(w.Structure), &counts); err != nil {
+	if err := json.Unmarshal([]byte(w.Structure), &checked); err != nil {
 		return ErrWorkoutStructureInvalidJSON
 	}
 
-	if len(counts.Sets) == 0 {
+	if len(checked.Sets) == 0 {
 		return ErrWorkoutNoSets
 	}
 
-	for i, set := range counts.Sets {
+	for i, set := range checked.Sets {
+
 		if len(set.Steps) == 0 {
 			return &WorkoutSetError{Set: i + 1, Err: ErrWorkoutEmptySet}
+		}
+
+		for _, step := range set.Steps {
+			if !step.Unit.ValidFor(step.Kind) {
+				return ErrWorkoutStepInvalidUnit
+			}
 		}
 	}
 
@@ -136,6 +149,10 @@ func validateNewWorkoutLog(l *database.NewWorkoutLog) error {
 
 		if s.Step.SetNumber < 1 || s.Step.Round < 1 || s.Step.Step < 1 {
 			return ErrWorkoutLogStepInvalidPosition
+		}
+
+		if !database.WorkoutUnit(s.Step.Unit).ValidFor(s.Step.Kind) {
+			return ErrWorkoutLogStepInvalidUnit
 		}
 
 		for _, seg := range s.Segments {

@@ -104,6 +104,8 @@ const (
 	CodeUserCustomCSSTooLarge ErrorCode = "api_err_user_custom_css_too_large"
 	// CodeUserLanguageUnknown is a language that is not in the UI language list.
 	CodeUserLanguageUnknown ErrorCode = "api_err_user_language_unknown"
+	// CodeUserUnitUnknown is a preferred weight or distance unit that is not in the unit list.
+	CodeUserUnitUnknown ErrorCode = "api_err_user_unit_unknown"
 )
 
 // Password codes; gosec mistakes their names for credentials.

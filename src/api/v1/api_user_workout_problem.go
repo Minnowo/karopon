@@ -69,7 +69,8 @@ func writeWorkoutProblem(w http.ResponseWriter, err error) {
 			api.Params{"set": set},
 			fmt.Sprintf("Set %d has no steps. Add a step to it or remove the set.", set),
 		)
-	case errors.Is(err, ErrWorkoutStructureInvalidJSON):
+	case errors.Is(err, ErrWorkoutStructureInvalidJSON), errors.Is(err, ErrWorkoutStepInvalidUnit):
+		// Units are picked from a fixed list in the builder, so a bad one means a stale page.
 		api.WriteStatusProblem(w, http.StatusBadRequest, api.CodeWorkoutUnreadable, reload)
 	case errors.Is(err, ErrWorkoutLogEmptyName),
 		errors.Is(err, ErrWorkoutLogStopsBeforeStart),
@@ -77,6 +78,7 @@ func writeWorkoutProblem(w http.ResponseWriter, err error) {
 		errors.Is(err, ErrWorkoutLogStepEmptyName),
 		errors.Is(err, ErrWorkoutLogStepInvalidKind),
 		errors.Is(err, ErrWorkoutLogStepInvalidPosition),
+		errors.Is(err, ErrWorkoutLogStepInvalidUnit),
 		errors.Is(err, ErrWorkoutLogSegmentStopsBeforeStart):
 		// Log times, steps and segments are produced by the runner, so a failure here means a stale page.
 		api.WriteStatusProblem(

@@ -51,6 +51,10 @@ type TblUser struct {
 
 	// Language is the UI language code (see constants.UI_LANGUAGES), or empty to follow the browser.
 	Language string `db:"language" json:"language"`
+
+	// WeightUnit and DistanceUnit are the units new weighted and distance workout steps start with.
+	WeightUnit   WorkoutUnit `db:"weight_unit"   json:"weight_unit"`
+	DistanceUnit WorkoutUnit `db:"distance_unit" json:"distance_unit"`
 }
 
 // NewDefaultTblUser builds a TblUser with the default settings assigned to
@@ -68,6 +72,8 @@ func NewDefaultTblUser(username string, password []byte) TblUser {
 		FillEventLogFromLast:      false,
 		TimespanHistoryFetchLimit: 50,
 		MiscSettings:              "{}",
+		WeightUnit:                WorkoutUnitKg,
+		DistanceUnit:              WorkoutUnitKm,
 		SessionExpireTimeSeconds:  int64(time.Duration(time.Hour * 24 * 10).Seconds()),
 	}
 }
@@ -105,6 +111,8 @@ func (u *TblUser) Copy() *TblUser {
 		CustomCSS:                 u.CustomCSS,
 		MiscSettings:              u.MiscSettings,
 		Language:                  u.Language,
+		WeightUnit:                u.WeightUnit,
+		DistanceUnit:              u.DistanceUnit,
 	}
 }
 

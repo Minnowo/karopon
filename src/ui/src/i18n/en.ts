@@ -30,6 +30,8 @@ export const messages = {
 
     settings_language: 'Language',
     settings_language_auto: 'Browser language',
+    settings_weight_unit: 'Weight unit for workouts',
+    settings_distance_unit: 'Distance unit for workouts',
 
     food_new: 'New Food',
     food_build: 'Build Food',
@@ -606,6 +608,19 @@ export const messages = {
     workout_step_kind: 'Step kind',
     workout_kind_timed: 'Timed',
     workout_kind_weighted: 'Weighted reps',
+    workout_unit_kg: 'kg',
+    workout_unit_lb: 'lb',
+    workout_unit_m: 'm',
+    workout_unit_km: 'km',
+    workout_unit_mi: 'mi',
+    workout_unit_yd: 'yd',
+    // Unit names read out by text to speech, which reads abbreviations such as "lb" letter by letter.
+    workout_unit_spoken_kg: (n: number): string => (n === 1 ? 'kilogram' : 'kilograms'),
+    workout_unit_spoken_lb: (n: number): string => (n === 1 ? 'pound' : 'pounds'),
+    workout_unit_spoken_m: (n: number): string => (n === 1 ? 'meter' : 'meters'),
+    workout_unit_spoken_km: (n: number): string => (n === 1 ? 'kilometer' : 'kilometers'),
+    workout_unit_spoken_mi: (n: number): string => (n === 1 ? 'mile' : 'miles'),
+    workout_unit_spoken_yd: (n: number): string => (n === 1 ? 'yard' : 'yards'),
     workout_target_reps: (reps: number) => `${reps} reps`,
     workout_step_exercise_label: (step: number, set: number) => `Exercise for step ${step} (set ${set})`,
     workout_step_exercise_deleted_label: (step: number, set: number) =>
@@ -672,9 +687,10 @@ export const messages = {
     workout_cue_starts_in: (name: string, seconds: number) => `${name} starts in ${seconds} seconds`,
     workout_cue_timed: (name: string, seconds: number) => `${name}, ${seconds} seconds`,
     workout_cue_reps: (name: string, reps: number) => `${name}, ${reps} reps`,
-    workout_cue_weighted: (name: string, reps: number, weight: number, unit: string) =>
-        `${name}, ${reps} reps, ${weight} ${unit}`.trim(),
-    workout_cue_distance: (name: string, distance: number, unit: string) => `${name}, ${distance} ${unit}`.trim(),
+    workout_cue_weighted: (name: string, reps: number, weight: number, spokenUnit: string) =>
+        `${name}, ${reps} reps, ${weight} ${spokenUnit}`.trim(),
+    workout_cue_distance: (name: string, distance: number, spokenUnit: string) =>
+        `${name}, ${distance} ${spokenUnit}`.trim(),
     exercise_edit_title: 'Edit Exercise',
     exercise_name: 'Exercise Name',
     exercise_name_placeholder: 'Exercise Name (e.g. Squats)',
@@ -842,6 +858,7 @@ export const messages = {
     api_err_user_name_taken: 'That user name is taken. Choose another one.',
     api_err_user_custom_css_too_large: (p: {max_kb: number}) => `Keep custom CSS under ${p.max_kb} KB.`,
     api_err_user_language_unknown: 'Pick a language from the list.',
+    api_err_user_unit_unknown: 'Pick a unit from the list.',
     api_err_user_password_too_long: (p: {max: number}) =>
         `Use a shorter password: at most ${p.max} bytes (letters outside A-Z can take up to 4 bytes each).`,
     api_err_user_password_too_short: (p: {min: number}) => `Use a password of at least ${p.min} characters.`,

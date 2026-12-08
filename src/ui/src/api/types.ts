@@ -1,3 +1,7 @@
+// Units a weighted or distance step can use; timed and reps steps have none ('').
+export const WorkoutUnitValues = ['kg', 'lb', 'm', 'km', 'mi', 'yd'] as const;
+export type WorkoutUnit = (typeof WorkoutUnitValues)[number];
+
 export type TblUser = {
     id: number;
     name: string;
@@ -22,6 +26,9 @@ export type TblUser = {
     misc_settings: string;
     // The UI language code, or empty to follow the browser. Changing it reloads the page.
     language: string;
+    // The units new weighted and distance workout steps start with.
+    weight_unit: WorkoutUnit;
+    distance_unit: WorkoutUnit;
 };
 
 export type TblUpdateUser = {
@@ -391,7 +398,7 @@ export type TblUserWorkoutStepLog = {
     actual_weight: number;
     actual_distance: number;
     // Unit for weight or distance, e.g. kg or km.
-    unit: string;
+    unit: WorkoutUnit | '';
     // Seconds spent on the step, not counting pauses. 0 means it was skipped.
     actual_seconds: number;
 };

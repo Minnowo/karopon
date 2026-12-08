@@ -1,7 +1,7 @@
 import {useId, useMemo, useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
 import {HelpDetails} from '../../components/help_details';
-import {StepKind, StepKindValues, TblUserExercise, TblUserWorkout} from '../../api/types';
+import {StepKind, StepKindValues, TblUser, TblUserExercise, TblUserWorkout, WorkoutUnit} from '../../api/types';
 import {NumberInput} from '../../components/number_input';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {FieldError} from '../../components/field_error';
@@ -9,6 +9,7 @@ import {ApiError} from '../../api/api';
 import {Icon} from '../../components/icons';
 import {FormatDuration} from '../../utils/time';
 import {StepExerciseField} from './step_exercise_field';
+import {DefaultUnit, UnitLabel, UnitsFor} from '../../utils/workout_units';
 import {
     CueSettings,
     EmptyStructure,
@@ -25,6 +26,8 @@ import {messages as t} from '@i18n';
 
 type WorkoutBuilderPanelProps = {
     exercises: TblUserExercise[];
+    // The user, whose preferred units new weighted and distance steps start with.
+    user: TblUser;
     title: string;
     submitLabel: string;
     initial?: TblUserWorkout;
@@ -169,15 +172,18 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                         onValueChange={(v) => updateStep(setIdx, stepIdx, {distance: v})}
                     />
                 )}
-                {(kind === 'weighted' || kind === 'distance') && (
-                    <input
-                        className="w-16"
-                        type="text"
+                {UnitsFor(kind).length > 0 && (
+                    <select
                         value={st.unit}
-                        placeholder={kind === 'weighted' ? 'kg' : 'km'}
                         aria-label={t.common_unit}
-                        onInput={(e) => updateStep(setIdx, stepIdx, {unit: e.currentTarget.value})}
-                    />
+                        onChange={(e) => updateStep(setIdx, stepIdx, {unit: e.currentTarget.value as WorkoutUnit})}
+                    >
+                        {UnitsFor(kind).map((u) => (
+                            <option key={u} value={u}>
+                                {UnitLabel(u)}
+                            </option>
+                        ))}
+                    </select>
                 )}
             </>
         );
@@ -212,7 +218,10 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
                     <select
                         value={st.kind}
                         aria-label={t.workout_step_kind}
-                        onChange={(e) => updateStep(setIdx, stepIdx, {kind: e.currentTarget.value as StepKind})}
+                        onChange={(e) => {
+                            const kind = e.currentTarget.value as StepKind;
+                            updateStep(setIdx, stepIdx, {kind, unit: DefaultUnit(kind, p.user)});
+                        }}
                     >
                         {StepKindValues.map((k) => (
                             <option key={k} value={k}>
