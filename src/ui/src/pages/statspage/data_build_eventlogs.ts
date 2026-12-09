@@ -3,7 +3,8 @@ import {AggregationFunc, GroupBy} from '../../api/types_stats';
 import {EventLogPoint} from '../../api/types_stats_eventlogs';
 import {ApiGetStatsEventLog} from '../../api/api';
 import {DateToGroupByBucket} from './data_build';
-import {ChartData, DataRow, EventLogType, EVENTLOG_NAMES} from './common';
+import {EventLogType, EVENTLOG_NAMES} from './common';
+import {ChartData, DataRow} from '../../components/charts/chart_data';
 
 const NETWORK_SERIES_KEY: Record<EventLogType, keyof EventLogPoint> = {
     blood_glucose: 'blood_glucose',

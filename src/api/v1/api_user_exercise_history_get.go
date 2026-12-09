@@ -1,5 +1,5 @@
-// GET /api/exercises/{id}/history: every workout log with a done step of the exercise, newest
-// first, each holding only that exercise's steps.
+// GET /api/exercises/{id}/history[?n=N]: the newest N workout logs (all without n) with a done step
+// of the exercise, newest first, each holding only that exercise's steps.
 
 package v1
 
@@ -36,9 +36,27 @@ func (a *APIV1) getUserExerciseHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// No n loads every log.
+	n := -1
+
+	if raw := r.URL.Query().Get("n"); raw != "" {
+		n, err = strconv.Atoi(raw)
+
+		if err != nil || n < 1 {
+			api.WriteStatusProblem(
+				w,
+				http.StatusBadRequest,
+				api.CodeExerciseHistoryRequestUnreadable,
+				"The request could not be read. Reload the page and try again.",
+			)
+
+			return
+		}
+	}
+
 	var out []database.WorkoutLogWithSteps
 
-	if err := a.Db.LoadUserExerciseHistory(r.Context(), user.ID, exerciseID, &out); err != nil {
+	if err := a.Db.LoadUserExerciseHistory(r.Context(), user.ID, exerciseID, n, &out); err != nil {
 
 		log.Warn().Err(err).Str("user", user.Name).Int("exercise", exerciseID).Msg("failed to read exercise history")
 		api.WriteStatusProblem(

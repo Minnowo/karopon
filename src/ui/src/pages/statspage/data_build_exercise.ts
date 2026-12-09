@@ -1,7 +1,7 @@
 import {AggregationFunc, GroupBy} from '../../api/types_stats';
 import {ExerciseMeasure} from '../../api/types_stats_exercises';
 import {ApiGetExerciseStats} from '../../api/api';
-import {ChartData} from './common';
+import {ChartData} from '../../components/charts/chart_data';
 import {messages as t} from '@i18n';
 
 // ExerciseLabels names each series. Labels key the legend and the hidden series, so they must be
@@ -28,7 +28,8 @@ export const ExerciseLabels = (exerciseIDs: number[], names: Map<number, string>
 // BuildExerciseChartDataNetwork fetches the measure for each exercise in exerciseIDs, one series
 // each, labelled through names (exercise id -> name). Exercise charts always come from the server,
 // as workout logs are not kept in memory. TIME comes back in seconds and is turned into hours,
-// like tag time charts, so the card's time unit can scale it.
+// like tag time charts, so the card's time unit can scale it. WEIGHT and VOLUME come back in the
+// user's weight unit, whose label is weightUnitLabel.
 export const BuildExerciseChartDataNetwork = (
     rangeStart: string,
     rangeEnd: string,
@@ -37,7 +38,8 @@ export const BuildExerciseChartDataNetwork = (
     measure: ExerciseMeasure,
     exerciseIDs: number[],
     names: Map<number, string>,
-    colors: string[]
+    colors: string[],
+    weightUnitLabel: string
 ): Promise<ChartData> => {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -58,6 +60,7 @@ export const BuildExerciseChartDataNetwork = (
             rows: [],
             labels: ExerciseLabels(exerciseIDs, names),
             colors: exerciseIDs.map((_, i) => colors[i % colors.length]),
+            units: exerciseIDs.map(() => (measure === 'WEIGHT' || measure === 'VOLUME' ? weightUnitLabel : '')),
         };
 
         for (const point of points) {

@@ -132,3 +132,94 @@ export const ExerciseRecordsOf = (
 
     return {heaviest, e1rm, e1rmRough, setVolume, sessionVolume, repMaxes: maxes, mostReps, longestSeconds, longestDistance};
 };
+
+// What the exercise page's chart can show, one point per workout.
+export const ExerciseChartMeasures = ['heaviest', 'e1rm', 'volume', 'reps', 'seconds', 'distance'] as const;
+export type ExerciseChartMeasure = (typeof ExerciseChartMeasures)[number];
+
+// One workout's value for a chart measure. rough is set for an e1rm from a set of more than
+// E1RM_MAX_REPS reps, used because the workout had no set with fewer.
+export type ExerciseChartPoint = {
+    time: number;
+    value: number;
+    rough: boolean;
+};
+
+// ExerciseChartPointsOf returns each workout's value for measure, oldest first, in the user's
+// preferred units. Workouts without a value for it (no weighted set for heaviest, say) are left out.
+// heaviest is the heaviest weight, e1rm the best estimated one rep max, volume the workout's
+// weight x reps, reps the most reps in a set of a reps step, seconds the longest timed step and
+// distance the longest distance.
+export const ExerciseChartPointsOf = (
+    history: WorkoutLogWithSteps[],
+    user: Pick<TblUser, 'weight_unit' | 'distance_unit'>,
+    measure: ExerciseChartMeasure
+): ExerciseChartPoint[] => {
+    const points: ExerciseChartPoint[] = [];
+
+    for (const log of history) {
+        let best: number | null = null;
+        // An e1rm from a high rep set, kept apart so a low rep set in the same workout wins.
+        let roughBest: number | null = null;
+
+        for (const st of log.steps) {
+            if (st.actual_seconds <= 0) {
+                continue;
+            }
+            let value: number | null = null;
+            switch (measure) {
+                case 'heaviest':
+                case 'e1rm':
+                case 'volume': {
+                    if (st.kind !== 'weighted' || st.actual_reps <= 0) {
+                        break;
+                    }
+                    const weight = ConvertUnit(st.actual_weight, st.unit, user.weight_unit);
+                    if (measure === 'heaviest') {
+                        value = weight;
+                    } else if (measure === 'volume') {
+                        // The workout's total, not a best, so it adds up here.
+                        best = (best ?? 0) + weight * st.actual_reps;
+                    } else {
+                        const est = Brzycki(weight, st.actual_reps);
+                        if (est !== null && st.actual_reps > E1RM_MAX_REPS) {
+                            roughBest = Math.max(roughBest ?? est, est);
+                        } else {
+                            value = est;
+                        }
+                    }
+                    break;
+                }
+                case 'reps':
+                    if (st.kind === 'reps' && st.actual_reps > 0) {
+                        value = st.actual_reps;
+                    }
+                    break;
+                case 'seconds':
+                    if (st.kind === 'timed') {
+                        value = st.actual_seconds;
+                    }
+                    break;
+                case 'distance':
+                    if (st.kind === 'distance') {
+                        value = ConvertUnit(st.actual_distance, st.unit, user.distance_unit);
+                    }
+                    break;
+            }
+            if (value !== null) {
+                best = Math.max(best ?? value, value);
+            }
+        }
+
+        const time = log.workoutlog.start_time;
+        if (best !== null) {
+            points.push({time, value: best, rough: false});
+        } else if (roughBest !== null) {
+            points.push({time, value: roughBest, rough: true});
+        }
+    }
+
+    // History comes newest first; charts read left to right from the oldest.
+    points.sort((a, b) => a.time - b.time);
+    return points;
+};

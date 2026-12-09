@@ -401,10 +401,10 @@ type DB interface {
 	// Returns ErrUserDoesNotHaveThisID if the user has no log with that ID.
 	LoadUserWorkoutLog(ctx context.Context, userID int, workoutlogID int, out *WorkoutLogWithSteps) error
 
-	// LoadUserExerciseHistory loads every workout log of the user with at least one done (not
-	// skipped) step of the exercise, newest first. Each log holds only those steps, in the order
-	// they were saved. An exercise the user does not have gives an empty list.
-	LoadUserExerciseHistory(ctx context.Context, userID int, exerciseID int, out *[]WorkoutLogWithSteps) error
+	// LoadUserExerciseHistory loads the user's n newest workout logs with at least one done (not
+	// skipped) step of the exercise, newest first; n < 0 loads them all. Each log holds only those
+	// steps, in the order they were saved. An exercise the user does not have gives an empty list.
+	LoadUserExerciseHistory(ctx context.Context, userID int, exerciseID int, n int, out *[]WorkoutLogWithSteps) error
 
 	// UpdateUserWorkoutLog updates the log's note and each step's actuals, matched by step ID.
 	// Nothing else is changed, including timespans. Returns ErrUserDoesNotHaveThisID if the
@@ -496,8 +496,8 @@ type DB interface {
 	// LoadUserExerciseTimeData buckets and aggregates the steps of a user's saved workout runs
 	// for the given exercises, one series per exercise ID. Each step counts at its run's start
 	// time. measure picks the value (see ExerciseMeasureSQL); skipped steps (ACTUAL_SECONDS 0) and
-	// steps of kinds the measure doesn't apply to are left out.
-	// Returns ErrInvalidExerciseMeasure or ErrInvalidAggregation for bad input.
+	// steps of kinds the measure doesn't apply to are left out. Weights are in weightUnit.
+	// Returns ErrInvalidExerciseMeasure, ErrInvalidWeightUnit or ErrInvalidAggregation for bad input.
 	LoadUserExerciseTimeData(
 		ctx context.Context,
 		userID int,
@@ -505,6 +505,7 @@ type DB interface {
 		endTime time.Time,
 		exerciseIDs []int,
 		measure ExerciseMeasure,
+		weightUnit WorkoutUnit,
 		aggregation AggregationFunc,
 		groupby GroupBy,
 		timezone Timezone,

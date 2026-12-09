@@ -390,6 +390,8 @@ const (
 	CodeExercisesLoadFailed ErrorCode = "api_err_exercises_load_failed"
 	// CodeExerciseHistoryLoadFailed is a failure to load the workout logs of one exercise.
 	CodeExerciseHistoryLoadFailed ErrorCode = "api_err_exercise_history_load_failed"
+	// CodeExerciseHistoryRequestUnreadable is an exercise history request with a bad n.
+	CodeExerciseHistoryRequestUnreadable ErrorCode = "api_err_exercise_history_request_unreadable"
 )
 
 // Workouts.

@@ -61,7 +61,7 @@ func testLoadUserExerciseTimeData(t *testing.T, newTestDB NewTestDB, lock *sync.
 		var out []database.ExercisePoint
 		require.NoError(t, db.LoadUserExerciseTimeData(
 			ctx, user, day1.Add(-time.Hour), day2.Add(time.Hour),
-			ids, measure, agg, database.GroupByDay, database.Timezone{}, 0, &out,
+			ids, measure, database.WorkoutUnitKg, agg, database.GroupByDay, database.Timezone{}, 0, &out,
 		))
 
 		return out
@@ -133,13 +133,68 @@ func testLoadUserExerciseTimeData(t *testing.T, newTestDB NewTestDB, lock *sync.
 
 	// Bad input is rejected.
 	var out []database.ExercisePoint
-	err = db.LoadUserExerciseTimeData(ctx, userID, day1, day2, []int{squatID}, "NOPE",
+	err = db.LoadUserExerciseTimeData(ctx, userID, day1, day2, []int{squatID}, "NOPE", database.WorkoutUnitKg,
 		database.AggregationSum, database.GroupByDay, database.Timezone{}, 0, &out)
 	assert.ErrorIs(t, err, database.ErrInvalidExerciseMeasure)
 
 	err = db.LoadUserExerciseTimeData(ctx, userID, day1, day2, []int{squatID}, database.ExerciseMeasureTime,
-		"NOPE", database.GroupByDay, database.Timezone{}, 0, &out)
+		database.WorkoutUnitKg, "NOPE", database.GroupByDay, database.Timezone{}, 0, &out)
 	assert.ErrorIs(t, err, database.ErrInvalidAggregation)
+
+	for _, unit := range []database.WorkoutUnit{"", "km", "stone"} {
+		err = db.LoadUserExerciseTimeData(ctx, userID, day1, day2, []int{squatID}, database.ExerciseMeasureWeight,
+			unit, database.AggregationSum, database.GroupByDay, database.Timezone{}, 0, &out)
+		assert.ErrorIs(t, err, database.ErrInvalidWeightUnit, "unit %q", unit)
+	}
+}
+
+// testLoadUserExerciseTimeDataUnits checks weights logged in kg and lb are converted to the unit
+// asked for before they are aggregated.
+func testLoadUserExerciseTimeDataUnits(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
+
+	lock.Lock()
+	t.Cleanup(lock.Unlock)
+
+	ctx := t.Context()
+	db := newTestDB(t)
+	userID := getTestUser(t, db)
+
+	benchID, err := db.AddUserExercise(ctx, &database.TblUserExercise{UserID: userID, Name: "Bench"})
+	require.NoError(t, err)
+
+	day := time.Date(2024, 3, 4, 10, 0, 0, 0, time.UTC)
+	addExerciseTestLog(t, db, userID, day, []exerciseTestStep{
+		{exerciseID: benchID, kind: database.StepKindWeighted, reps: 5, weight: 100, unit: "lb", seconds: 30},
+		{exerciseID: benchID, kind: database.StepKindWeighted, reps: 5, weight: 50, unit: "kg", seconds: 30},
+	})
+
+	load := func(measure database.ExerciseMeasure, unit database.WorkoutUnit, agg database.AggregationFunc) float64 {
+		var out []database.ExercisePoint
+		require.NoError(t, db.LoadUserExerciseTimeData(
+			ctx, userID, day.Add(-time.Hour), day.Add(time.Hour),
+			[]int{benchID}, measure, unit, agg, database.GroupByDay, database.Timezone{}, 0, &out,
+		))
+		require.Len(t, out, 1)
+
+		return out[0].Value
+	}
+
+	const (
+		weight = database.ExerciseMeasureWeight
+		volume = database.ExerciseMeasureVolume
+		kg     = database.WorkoutUnitKg
+		lb     = database.WorkoutUnitLb
+	)
+
+	// 100 lb is 45.36 kg, so the 50 kg set is the heaviest in both units.
+	assert.InDelta(t, 50, load(weight, kg, database.AggregationMax), 0.001)
+	assert.InDelta(t, 110.231, load(weight, lb, database.AggregationMax), 0.001)
+	assert.InDelta(t, 45.359, load(weight, kg, database.AggregationMin), 0.001)
+	assert.InDelta(t, 100, load(weight, lb, database.AggregationMin), 0.001)
+
+	// Volume adds 5 x 100 lb and 5 x 50 kg in one unit.
+	assert.InDelta(t, 476.796, load(volume, kg, database.AggregationSum), 0.001)
+	assert.InDelta(t, 1051.156, load(volume, lb, database.AggregationSum), 0.001)
 }
 
 type exerciseTestStep struct {
@@ -147,6 +202,7 @@ type exerciseTestStep struct {
 	kind       database.StepKind
 	reps       int
 	weight     float64
+	unit       string
 	// Time spent on the step; 0 makes it a skipped step.
 	seconds int
 }
@@ -181,6 +237,7 @@ func addExerciseTestLog(t *testing.T, db database.DB, userID int, start time.Tim
 				Step:         1,
 				ActualReps:   s.reps,
 				ActualWeight: s.weight,
+				Unit:         s.unit,
 			},
 		}
 

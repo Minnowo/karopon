@@ -92,6 +92,7 @@ func (a *APIV1) postExerciseStats(w http.ResponseWriter, r *http.Request) {
 		endTime,
 		req.Exercises,
 		req.Measure,
+		user.WeightUnit,
 		aggregation,
 		groupBy,
 		req.Timezone,

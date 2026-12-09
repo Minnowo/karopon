@@ -481,6 +481,7 @@ func (p *BaseMockDB) LoadUserExerciseHistory(
 	ctx context.Context,
 	userID int,
 	exerciseID int,
+	n int,
 	out *[]database.WorkoutLogWithSteps,
 ) error {
 	panic("not implemented")
@@ -624,6 +625,7 @@ func (p *BaseMockDB) LoadUserExerciseTimeData(
 	endTime time.Time,
 	exerciseIDs []int,
 	measure database.ExerciseMeasure,
+	weightUnit database.WorkoutUnit,
 	aggregation database.AggregationFunc,
 	groupby database.GroupBy,
 	timezone database.Timezone,

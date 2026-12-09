@@ -1,5 +1,5 @@
-import {ChartData} from './common';
-import {FormatXLabel, FormatWithUnit, SeriesName} from './graph';
+import {ChartData} from './chart_data';
+import {FormatXLabel, FormatWithUnit, SeriesName} from './axes';
 import {messages as t} from '@i18n';
 import {GroupBy} from '../../api/types_stats';
 

@@ -62,7 +62,7 @@ func testExerciseHistory(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 	addLog(otherID, 6_000, step(&otherSquatID, 1, 7, 30))
 
 	var out []database.WorkoutLogWithSteps
-	require.NoError(t, db.LoadUserExerciseHistory(ctx, userID, squatID, &out))
+	require.NoError(t, db.LoadUserExerciseHistory(ctx, userID, squatID, -1, &out))
 
 	require.Len(t, out, 2)
 	assert.Equal(t, newest, out[0].WorkoutLog.ID)
@@ -73,18 +73,24 @@ func testExerciseHistory(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 	require.Len(t, out[1].Steps, 1, "only the squat step of a log that also has bench")
 	assert.Equal(t, squatID, *out[1].Steps[0].ExerciseID)
 
-	require.NoError(t, db.LoadUserExerciseHistory(ctx, otherID, squatID, &out))
+	// n keeps the newest logs; a skipped-only log does not count towards it.
+	require.NoError(t, db.LoadUserExerciseHistory(ctx, userID, squatID, 1, &out))
+	require.Len(t, out, 1)
+	assert.Equal(t, newest, out[0].WorkoutLog.ID)
+	require.Len(t, out[0].Steps, 2)
+
+	require.NoError(t, db.LoadUserExerciseHistory(ctx, otherID, squatID, -1, &out))
 	assert.Empty(t, out, "another user never sees this user's exercise")
 
-	require.NoError(t, db.LoadUserExerciseHistory(ctx, userID, otherSquatID, &out))
+	require.NoError(t, db.LoadUserExerciseHistory(ctx, userID, otherSquatID, -1, &out))
 	assert.Empty(t, out, "nor this user the other user's")
 
-	require.NoError(t, db.LoadUserExerciseHistory(ctx, otherID, otherSquatID, &out))
+	require.NoError(t, db.LoadUserExerciseHistory(ctx, otherID, otherSquatID, -1, &out))
 	require.Len(t, out, 1)
 	require.Len(t, out[0].Steps, 1)
 	assert.Equal(t, 7, out[0].Steps[0].ActualReps)
 
-	require.NoError(t, db.LoadUserExerciseHistory(ctx, userID, 99999, &out))
+	require.NoError(t, db.LoadUserExerciseHistory(ctx, userID, 99999, -1, &out))
 	assert.NotNil(t, out)
 	assert.Empty(t, out)
 }

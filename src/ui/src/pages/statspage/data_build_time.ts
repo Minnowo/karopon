@@ -3,7 +3,7 @@ import {TagToString} from '../../utils/tags';
 import {AggregationFunc, GroupBy} from '../../api/types_stats';
 import {ApiGetStatsTime} from '../../api/api';
 import {DateToGroupByBucket} from './data_build';
-import {ChartData, DataRow} from './common';
+import {ChartData, DataRow} from '../../components/charts/chart_data';
 
 export const BuildTimeChartDataNetwork = async (
     rangeStart: string,

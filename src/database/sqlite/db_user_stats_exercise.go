@@ -19,6 +19,7 @@ func (db *SqliteDatabase) LoadUserExerciseTimeData(
 	endTime time.Time,
 	exerciseIDs []int,
 	measure database.ExerciseMeasure,
+	weightUnit database.WorkoutUnit,
 	aggregation database.AggregationFunc,
 	groupby database.GroupBy,
 	timezone database.Timezone,
@@ -26,7 +27,7 @@ func (db *SqliteDatabase) LoadUserExerciseTimeData(
 	out *[]database.ExercisePoint,
 ) error {
 
-	valueSQL, kinds, err := database.ExerciseMeasureSQL(measure)
+	valueSQL, kinds, err := database.ExerciseMeasureSQL(measure, weightUnit)
 
 	if err != nil {
 		return err

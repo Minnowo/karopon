@@ -2,7 +2,7 @@ import {UserBodyLog, UserEventFoodLog} from '../../api/types';
 import {AggregationFunc, GroupBy} from '../../api/types_stats';
 import {ApiGetBodyLogStatsTime} from '../../api/api';
 import {DateToGroupByBucket} from './data_build';
-import {ChartData, DataRow} from './common';
+import {ChartData, DataRow} from '../../components/charts/chart_data';
 import {messages as t} from '@i18n';
 
 export const BuildChartData = (

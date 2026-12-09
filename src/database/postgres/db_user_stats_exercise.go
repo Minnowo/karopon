@@ -17,6 +17,7 @@ func (db *PGDatabase) LoadUserExerciseTimeData(
 	endTime time.Time,
 	exerciseIDs []int,
 	measure database.ExerciseMeasure,
+	weightUnit database.WorkoutUnit,
 	aggregation database.AggregationFunc,
 	groupby database.GroupBy,
 	timezone database.Timezone,
@@ -24,7 +25,7 @@ func (db *PGDatabase) LoadUserExerciseTimeData(
 	out *[]database.ExercisePoint,
 ) error {
 
-	valueSQL, kinds, err := database.ExerciseMeasureSQL(measure)
+	valueSQL, kinds, err := database.ExerciseMeasureSQL(measure, weightUnit)
 
 	if err != nil {
 		return err

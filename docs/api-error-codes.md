@@ -56,6 +56,7 @@ Every problem and field problem the API sends has one of these as `code` (see
 | `api_err_events_request_unreadable`                   | The request could not be read. Reload the page and try again.                                  |
 | `api_err_exercise_delete_failed`                      | The exercise could not be deleted. Try again.                                                  |
 | `api_err_exercise_history_load_failed`                | This exercise's history could not be loaded. Reload the page to try again.                     |
+| `api_err_exercise_history_request_unreadable`         | The request could not be read. Reload the page and try again.                                  |
 | `api_err_exercise_name_required`                      | Enter a name for the exercise.                                                                 |
 | `api_err_exercise_no_longer_exists`                   | This exercise no longer exists. Reload the page and try again.                                 |
 | `api_err_exercise_not_found`                          | This exercise could not be found. Reload the page and try again.                               |

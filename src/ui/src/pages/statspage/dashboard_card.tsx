@@ -1,17 +1,9 @@
 import {Dispatch, StateUpdater, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
-import {TaggedTimespan, TblUserBodyMetric, TblUserExercise, UserBodyLog, UserEventFoodLog} from '../../api/types';
-import {
-    CardTimeUnit,
-    ChartData,
-    CommonRanges,
-    DashboardCard,
-    EventLogType,
-    GraphStyle,
-    MacroType,
-    ShowsTime,
-    TimeUnit,
-} from './common';
+import {TaggedTimespan, TblUserBodyMetric, TblUserExercise, UserBodyLog, UserEventFoodLog, WorkoutUnit} from '../../api/types';
+import {UnitLabel} from '../../utils/workout_units';
+import {CardTimeUnit, CommonRanges, DashboardCard, EventLogType, GraphStyle, MacroType, ShowsTime, TimeUnit} from './common';
+import {ChartData} from '../../components/charts/chart_data';
 import {PieChart} from './graph_pie_chart';
 import {MultiLineGraph2} from './graph_line_multi2';
 import {StackedBarGraph2} from './graph_bar_stacked2';
@@ -127,6 +119,8 @@ type DashboardCardProps = {
     timespans: TaggedTimespan[];
     dayOffsetSeconds: number;
     caloricCalcMethod: string;
+    // The unit exercise weight and volume charts are in; the server converts to it.
+    weightUnit: WorkoutUnit;
     editing: boolean;
     isFirst: boolean;
     isLast: boolean;
@@ -153,6 +147,7 @@ export function DashboardCardComponent({
     timespans,
     dayOffsetSeconds,
     caloricCalcMethod,
+    weightUnit,
     editing,
     isFirst,
     isLast,
@@ -382,7 +377,8 @@ export function DashboardCardComponent({
                     preview.exerciseMeasure ?? 'TIME',
                     selectedExercises,
                     names,
-                    colors
+                    colors,
+                    UnitLabel(weightUnit)
                 ).then(setChartData);
 
                 break;
@@ -410,6 +406,7 @@ export function DashboardCardComponent({
         rangeEndStr,
         caloricCalcMethod,
         timespans,
+        weightUnit,
     ]);
 
     const timeUnit = TIME_UNITS[CardTimeUnit(live)];

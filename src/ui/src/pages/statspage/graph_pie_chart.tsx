@@ -1,6 +1,7 @@
 import {useMemo, useState} from 'preact/hooks';
 import {messages as t} from '@i18n';
-import {BaseGraphProps, FormatWithUnit, SeriesName} from './graph';
+import {BaseGraphProps} from './graph';
+import {FormatWithUnit, SeriesName} from '../../components/charts/axes';
 import {GraphStyleSelect} from './graph_style_select';
 
 type Point2D = {

@@ -4,7 +4,8 @@ import {MacronutrientPoint} from '../../api/types_stats_macros';
 import {ApiGetStatsMacro} from '../../api/api';
 import {CalculateCalories, Str2CalorieFormula} from '../../utils/calories';
 import {DateToGroupByBucket} from './data_build';
-import {ChartData, DataRow, MacroType, MACRO_NAMES} from './common';
+import {MacroType, MACRO_NAMES} from './common';
+import {ChartData, DataRow} from '../../components/charts/chart_data';
 
 const NETWORK_SERIES_KEY: Record<MacroType, keyof MacronutrientPoint> = {
     fat: 'fat',

@@ -296,6 +296,7 @@ export const DashboardComponent = ({baseState, tagColors, dashboard, onUpdate, o
                             timespans={baseState.timespans}
                             dayOffsetSeconds={baseState.user.day_time_offset_seconds}
                             caloricCalcMethod={baseState.user.caloric_calc_method}
+                            weightUnit={baseState.user.weight_unit}
                             namespaces={baseState.namespaces}
                             setNamespaces={baseState.setNamespaces}
                             tagColors={tagColors}

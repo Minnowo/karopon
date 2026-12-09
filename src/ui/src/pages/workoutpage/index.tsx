@@ -1,9 +1,11 @@
-import {Dispatch, StateUpdater, useCallback, useEffect, useState} from 'preact/hooks';
+import {Dispatch, StateUpdater, useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {BaseState} from '../../state/basestate';
 import {
     ApiDeleteUserExercise,
+    ApiError,
     ApiDeleteUserWorkout,
     ApiDeleteUserWorkoutLog,
+    ApiGetExerciseHistory,
     ApiGetUserExercises,
     ApiGetUserWorkoutLogs,
     ApiGetUserWorkouts,
@@ -14,7 +16,14 @@ import {
     ApiUpdateUserWorkout,
     ApiUpdateUserWorkoutLog,
 } from '../../api/api';
-import {NewWorkoutLog, TblUserExercise, TblUserWorkout, UserTimeFormat, WorkoutLogWithSteps} from '../../api/types';
+import {
+    NewWorkoutLog,
+    TblUserExercise,
+    TblUserWorkout,
+    TblUserWorkoutStepLog,
+    UserTimeFormat,
+    WorkoutLogWithSteps,
+} from '../../api/types';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {GetErrorHandler, RefreshOnUnauthorized} from '../../utils/error';
 import {AddExercisePanel, ExerciseEditPanel} from './exercise_panel';
@@ -83,6 +92,43 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const handleErr = useCallback(GetErrorHandler(setErrorMsg, state.doRefresh), [state.doRefresh]);
+
+    // The steps each exercise of the run had the last time it was done, for the runner's hint.
+    const [lastTime, setLastTime] = useState<Map<number, TblUserWorkoutStepLog[]>>(new Map());
+    const runKey = run === null ? null : run.started_at;
+    // The run the hints being loaded are for, so a fetch from an earlier run cannot add to them.
+    const hintRunKey = useRef<number | null>(null);
+    useEffect(() => {
+        hintRunKey.current = runKey;
+        setLastTime(new Map());
+        if (run === null) {
+            return;
+        }
+        // Timed steps (rest, planks) have nothing to beat but time, so they get no hint.
+        const ids = new Set<number>();
+        for (const st of run.steps) {
+            if (!st.between && st.exercise_id > 0 && st.kind !== 'timed') {
+                ids.add(st.exercise_id);
+            }
+        }
+        for (const id of ids) {
+            ApiGetExerciseHistory(id, 1)
+                .then((last) => {
+                    if (hintRunKey.current === runKey) {
+                        setLastTime((m) => new Map(m).set(id, last.length > 0 ? last[0].steps : []));
+                    }
+                })
+                .catch((e: unknown) => {
+                    // The hint is optional, so a failed load only leaves it out, without an error
+                    // over the running workout. An ended session still goes back to the login.
+                    if (e instanceof ApiError && e.isUnauthorizedError()) {
+                        state.doRefresh();
+                    }
+                });
+        }
+        // Loaded once per run: runKey changes only when a new run starts.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [runKey]);
 
     const paging = useListPaging({
         total: logs.length,
@@ -232,7 +278,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
         return (
             <div className="my-4">
                 <ErrorDiv errorMsg={errorMsg} />
-                <Runner run={run} setRun={setRun} onSave={saveRun} onDiscard={endRun} />
+                <Runner run={run} lastTime={lastTime} setRun={setRun} onSave={saveRun} onDiscard={endRun} />
             </div>
         );
     }

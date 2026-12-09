@@ -135,6 +135,10 @@ func runDbTests(t *testing.T, newTestDB NewTestDB, unitMigration database.Migrat
 	t.Run("LoadUserBodyLogTimeData", func(t *testing.T) { testLoadUserBodyLogTimeData(t, newTestDB, &lock) })
 	t.Run("LoadUserExerciseTimeData", func(t *testing.T) { testLoadUserExerciseTimeData(t, newTestDB, &lock) })
 	t.Run(
+		"LoadUserExerciseTimeData_units",
+		func(t *testing.T) { testLoadUserExerciseTimeDataUnits(t, newTestDB, &lock) },
+	)
+	t.Run(
 		"LoadUserBodyLogTimeData_aggregations",
 		func(t *testing.T) { testLoadUserBodyLogTimeDataAggregations(t, newTestDB, &lock) },
 	)

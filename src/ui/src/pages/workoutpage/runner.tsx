@@ -1,12 +1,13 @@
 import {Fragment} from 'preact';
 import {useEffect, useRef, useState} from 'preact/hooks';
-import {StepKind, NewWorkoutLog} from '../../api/types';
+import {StepKind, NewWorkoutLog, TblUserWorkoutStepLog} from '../../api/types';
 import {EditorDialog} from '../../components/editor_dialog';
 import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
 import {NumberInput} from '../../components/number_input';
 import {FormatDuration} from '../../utils/time';
 import {UnlockAudioContext} from '../../utils/sound';
 import {DEFAULT_CUES, TargetText} from './structure';
+import {StepActualText} from './workout_log_text';
 import {Cue, StopSpeaking, useWakeLock} from './cues';
 import {
     Actuals,
@@ -34,6 +35,33 @@ const clock = (ms: number, roundUp: boolean): string => {
 };
 
 const stepTitle = (st: RunStep) => `${st.name} - ${TargetText(st.kind, st.target)}`;
+
+// lastTimeOf returns what was done last time in the place of the run's step at index: the n-th
+// done set of that exercise in its last workout when this is its n-th step in the run (skipped
+// sets are not kept). Null when there is nothing to show, including when the last workout had
+// fewer sets.
+const lastTimeOf = (run: RunState, index: number, lastTime: Map<number, TblUserWorkoutStepLog[]>): string | null => {
+    const st = run.steps[index];
+    if (st.between || st.kind === 'timed') {
+        return null;
+    }
+    const steps = lastTime.get(st.exercise_id);
+    if (steps === undefined || steps.length === 0) {
+        return null;
+    }
+    let n = 0;
+    for (let i = 0; i < index; i++) {
+        if (!run.steps[i].between && run.steps[i].exercise_id === st.exercise_id) {
+            n++;
+        }
+    }
+    if (n >= steps.length) {
+        return null;
+    }
+    const last = steps[n];
+    const text = StepActualText(last);
+    return text === '' ? null : text;
+};
 
 type ActualInputsProps = {
     kind: StepKind;
@@ -77,6 +105,9 @@ export function ActualInputs({kind, value, onChange}: ActualInputsProps) {
 
 type RunnerProps = {
     run: RunState;
+    // Each exercise's steps from the last time it was done (exercise id -> steps), for the hint
+    // under the target. An exercise missing from it has not loaded or has no history.
+    lastTime: Map<number, TblUserWorkoutStepLog[]>;
     setRun: (s: RunState) => void;
     // Saves the log; rejects with the error so the summary can show it next to Save.
     onSave: (log: NewWorkoutLog) => Promise<void>;
@@ -225,6 +256,7 @@ export function Runner(p: RunnerProps) {
 
     const st = run.steps[run.index];
     const next = run.steps[run.index + 1];
+    const lastText = lastTimeOf(run, run.index, p.lastTime);
     const remaining = StepRemaining(run, now);
     const paused = run.paused_at !== null;
     // Each set is listed once, at the round it is on: done sets at their last, upcoming sets at their first.
@@ -260,6 +292,7 @@ export function Runner(p: RunnerProps) {
             ) : (
                 <>
                     <div className="text-3xl">{TargetText(st.kind, st.target)}</div>
+                    {lastText !== null && <small>{t.workout_last_time(lastText)}</small>}
                     <div className="text-xl tabular-nums">{clock(StepElapsed(run, now), false)}</div>
                 </>
             )}

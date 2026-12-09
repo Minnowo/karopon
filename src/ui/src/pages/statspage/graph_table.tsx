@@ -1,6 +1,7 @@
 import {GROUP_BY_LABELS} from './common';
 import {messages as t} from '@i18n';
-import {FormatXLabel, BaseGraphProps, CommonUnit, SeriesName} from './graph';
+import {BaseGraphProps} from './graph';
+import {FormatXLabel, CommonUnit, SeriesName} from '../../components/charts/axes';
 import {GroupBy} from '../../api/types_stats';
 import {GraphStyleSelect} from './graph_style_select';
 

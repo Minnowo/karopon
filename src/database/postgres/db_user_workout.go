@@ -399,13 +399,22 @@ func (db *PGDatabase) LoadUserExerciseHistory(
 	ctx context.Context,
 	userID int,
 	exerciseID int,
+	n int,
 	out *[]database.WorkoutLogWithSteps,
 ) error {
+
+	// LIMIT NULL is no limit, a negative LIMIT is an error.
+	var limit any = n
+
+	if n < 0 {
+		limit = nil
+	}
 
 	return db.WithTxRead(ctx, func(tx *sqlx.Tx) error {
 
 		var logs []database.TblUserWorkoutLog
 
+		// The user's newest n logs with a done step of the exercise.
 		query := `
 			SELECT l.ID, l.USER_ID, l.WORKOUT_ID, l.CREATED, l.NAME, l.START_TIME, l.STOP_TIME, l.PAUSED_MS,
 				l.COMPLETED, l.NOTE
@@ -415,13 +424,17 @@ func (db *PGDatabase) LoadUserExerciseHistory(
 				WHERE s.WORKOUTLOG_ID = l.ID AND s.EXERCISE_ID = $2 AND s.ACTUAL_SECONDS > 0
 			)
 			ORDER BY l.START_TIME DESC, l.ID DESC
+			LIMIT $3
 		`
 
-		if err := tx.Select(&logs, query, userID, exerciseID); err != nil {
+		if err := tx.Select(&logs, query, userID, exerciseID, limit); err != nil {
 			return err
 		}
 
-		var steps []database.TblUserWorkoutStepLog
+		if len(logs) == 0 {
+			*out = []database.WorkoutLogWithSteps{}
+			return nil
+		}
 
 		query = `
 			SELECT
@@ -429,11 +442,29 @@ func (db *PGDatabase) LoadUserExerciseHistory(
 				TARGET_SECONDS, TARGET_REPS, TARGET_WEIGHT, TARGET_DISTANCE,
 				ACTUAL_REPS, ACTUAL_WEIGHT, ACTUAL_DISTANCE, UNIT, ACTUAL_SECONDS
 			FROM PON.USER_WORKOUTLOG_STEP
-			WHERE USER_ID = $1 AND EXERCISE_ID = $2 AND ACTUAL_SECONDS > 0
-			ORDER BY ID ASC
+			WHERE USER_ID = ? AND EXERCISE_ID = ? AND ACTUAL_SECONDS > 0
 		`
+		args := []any{userID, exerciseID}
 
-		if err := tx.Select(&steps, query, userID, exerciseID); err != nil {
+		// With a limit, only the steps of the loaded logs; without one every log is loaded.
+		if n >= 0 {
+			ids := make([]int, len(logs))
+			for i, l := range logs {
+				ids[i] = l.ID
+			}
+			query += ` AND WORKOUTLOG_ID IN (?)`
+			args = append(args, ids)
+		}
+
+		query, args, err := sqlx.In(query+` ORDER BY ID ASC`, args...)
+
+		if err != nil {
+			return err
+		}
+
+		var steps []database.TblUserWorkoutStepLog
+
+		if err := tx.Select(&steps, tx.Rebind(query), args...); err != nil {
 			return err
 		}
 

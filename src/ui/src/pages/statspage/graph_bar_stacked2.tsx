@@ -1,20 +1,11 @@
 import {useLayoutEffect, useMemo, useRef, useState} from 'preact/hooks';
-import {
-    FormatXLabel,
-    ReadChartFontSize,
-    ShouldTiltXLabels,
-    TiltedLabelTransform,
-    BaseGraphProps,
-    ComputeYAxisTicks,
-    CommonUnit,
-    FormatWithUnit,
-    SeriesName,
-} from './graph';
+import {BaseGraphProps} from './graph';
+import {FormatXLabel, ReadChartFontSize, ShouldTiltXLabels, TiltedLabelTransform, ComputeYAxisTicks, CommonUnit, FormatWithUnit, SeriesName} from '../../components/charts/axes';
 import {GROUP_BY_LABELS} from './common';
 import {messages as t} from '@i18n';
 import {useElementWidth} from '../../hooks/useElementWidth';
 import {GroupBy} from '../../api/types_stats';
-import {GraphSrTable} from './graph_sr_table';
+import {GraphSrTable} from '../../components/charts/graph_sr_table';
 import {GraphStyleSelect} from './graph_style_select';
 
 const CHART_HEIGHT = 300;
