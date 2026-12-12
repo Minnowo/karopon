@@ -78,6 +78,7 @@ func runDbTests(t *testing.T, newTestDB NewTestDB, unitMigration database.Migrat
 	t.Run("DBx_and_Base", func(t *testing.T) { testDBxAndBase(t, newTestDB, &lock) })
 	t.Run("LoadUser", func(t *testing.T) { testLoadUser(t, newTestDB, &lock) })
 	t.Run("LoadUserSessions", func(t *testing.T) { testLoadUserSessions(t, newTestDB, &lock) })
+	t.Run("user_access_token_lifecycle", func(t *testing.T) { testUserAccessTokenLifecycle(t, newTestDB, &lock) })
 	t.Run(
 		"DeleteUserSessionsExpireAfter",
 		func(t *testing.T) { testDeleteUserSessionsExpireAfter(t, newTestDB, &lock) },

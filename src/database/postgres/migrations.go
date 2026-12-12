@@ -47,6 +47,7 @@ var postgresUpMigrations = []database.Migration{
 	database.NewFileMigration(36, 37, "pg/0038_user_workout_units"),
 	database.NewFileMigration(37, 38, "pg/0039_workoutlog_step_exercise_index"),
 	database.NewFileMigration(38, 39, "pg/0040_workout_plan"),
+	database.NewFileMigration(39, 40, "pg/0041_user_access_token"),
 }
 
 func (db *PGDatabase) GetMigrationMaxVersion() database.Version {

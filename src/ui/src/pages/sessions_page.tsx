@@ -6,6 +6,8 @@ import {ErrorDiv, ErrorDivMsg} from '../components/error_div';
 import {FieldError} from '../components/field_error';
 import {FormatSmartTimestamp} from '../utils/date_utils';
 import {DropdownButton} from '../components/drop_down_button';
+import {AccessTokens} from './access_tokens';
+import {Tabs} from '../components/tabs';
 import {messages as t} from '@i18n';
 
 function SessionRow({
@@ -118,7 +120,15 @@ function SessionRow({
     );
 }
 
-export function SessionsPage() {
+export const SESSIONS_ROUTE = '#sessions';
+export const SESSIONS_TOKENS_ROUTE = '#sessions/tokens';
+
+const SESSIONS_TABS = [
+    {href: SESSIONS_ROUTE, label: t.sessions_tab_sessions},
+    {href: SESSIONS_TOKENS_ROUTE, label: t.tokens_title},
+];
+
+function SessionList() {
     const [sessions, setSessions] = useState<UserSession[] | null>(null);
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
 
@@ -142,24 +152,32 @@ export function SessionsPage() {
     };
 
     return (
-        <div className="flex flex-col items-center justify-center gap-4">
-            <div className="w-full flex flex-col gap-4">
-                <h1>{t.sessions_title}</h1>
+        <div className="flex flex-col gap-4">
+            <ErrorDiv errorMsg={errorMsg} />
+            {sessions === null ? (
+                <div>{t.sessions_none_reload}</div>
+            ) : sessions.length === 0 ? (
+                <div>{t.sessions_none}</div>
+            ) : (
+                <div className="flex flex-col gap-3">
+                    {sessions.map((s) => (
+                        <SessionRow key={s.token_id} session={s} onDelete={handleDelete} onUpdate={handleUpdate} />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
 
-                <ErrorDiv errorMsg={errorMsg} />
+// SessionsPage shows the logged-in sessions and the access tokens, each on its own tab.
+export function SessionsPage({route}: {route: string}) {
+    const tab = route === SESSIONS_TOKENS_ROUTE ? SESSIONS_TOKENS_ROUTE : SESSIONS_ROUTE;
 
-                {sessions === null ? (
-                    <div>{t.sessions_none_reload}</div>
-                ) : sessions.length === 0 ? (
-                    <div>{t.sessions_none}</div>
-                ) : (
-                    <div className="flex flex-col gap-3">
-                        {sessions.map((s) => (
-                            <SessionRow key={s.token_id} session={s} onDelete={handleDelete} onUpdate={handleUpdate} />
-                        ))}
-                    </div>
-                )}
-            </div>
+    return (
+        <div className="pt-4">
+            <Tabs label={t.nav_sessions} tabs={SESSIONS_TABS} selected={tab}>
+                {tab === SESSIONS_ROUTE ? <SessionList /> : <AccessTokens />}
+            </Tabs>
         </div>
     );
 }

@@ -105,6 +105,30 @@ func (p *BaseMockDB) LoadUserSession(ctx context.Context, token []byte, session 
 	panic("not implemented")
 }
 
+func (p *BaseMockDB) AddUserAccessToken(ctx context.Context, t *database.TblUserAccessToken) (int, error) {
+	panic("not implemented")
+}
+
+func (p *BaseMockDB) LoadUserAccessTokens(ctx context.Context, userID int, out *[]database.TblUserAccessToken) error {
+	panic("not implemented")
+}
+
+func (p *BaseMockDB) LoadUserAccessTokenByHash(
+	ctx context.Context,
+	hash []byte,
+	out *database.TblUserAccessToken,
+) error {
+	panic("not implemented")
+}
+
+func (p *BaseMockDB) SetUserAccessTokenLastUsed(ctx context.Context, id int, at database.TimeMillis) error {
+	panic("not implemented")
+}
+
+func (p *BaseMockDB) DeleteUserAccessToken(ctx context.Context, userID int, id int) error {
+	panic("not implemented")
+}
+
 func (p *BaseMockDB) LoadUserSessions(ctx context.Context, userID int, session *[]database.TblUserSession) error {
 	panic("not implemented")
 }

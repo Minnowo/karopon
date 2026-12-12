@@ -680,7 +680,7 @@ export const App = () => {
                                         />
                                     );
                                 case '#sessions':
-                                    return <SessionsPage />;
+                                    return <SessionsPage route={hashRoute} />;
                                 case '#settings':
                                     return (
                                         <SettingsPage

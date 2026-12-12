@@ -89,6 +89,22 @@ type DB interface {
 	LoadUser(ctx context.Context, username string, user *TblUser) error
 	LoadUserByID(ctx context.Context, id int, user *TblUser) error
 
+	// AddUserAccessToken adds a personal access token and returns its ID. Does not edit the given struct.
+	AddUserAccessToken(ctx context.Context, t *TblUserAccessToken) (int, error)
+
+	// LoadUserAccessTokens loads the user's personal access tokens, newest first.
+	LoadUserAccessTokens(ctx context.Context, userID int, out *[]TblUserAccessToken) error
+
+	// LoadUserAccessTokenByHash loads the personal access token with the given hash.
+	// Returns sql.ErrNoRows when there is none.
+	LoadUserAccessTokenByHash(ctx context.Context, hash []byte, out *TblUserAccessToken) error
+
+	// SetUserAccessTokenLastUsed records when the token was last used.
+	SetUserAccessTokenLastUsed(ctx context.Context, id int, at TimeMillis) error
+
+	// DeleteUserAccessToken deletes a personal access token by its ID, scoped to the owning user.
+	DeleteUserAccessToken(ctx context.Context, userID int, id int) error
+
 	// Load a session by the given token in the database.
 	// The token must be 32 bytes in size.
 	LoadUserSession(ctx context.Context, token []byte, session *TblUserSession) error

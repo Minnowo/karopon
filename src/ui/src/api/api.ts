@@ -19,6 +19,7 @@ import {
     TblUserTimespan,
     TaggedTimespan,
     UserSession,
+    TblUserAccessToken,
     TblUserDashboard,
     TblUserTagColor,
     TblUserActivity,
@@ -552,6 +553,31 @@ export const ApiUpdateUserSession = (session: UserSession, userAgent: string): P
         headers: {'content-type': 'application/json'},
         method: 'POST',
         body: JSON.stringify({token_id: session.token_id, user_agent: userAgent}),
+    });
+};
+
+export const ApiGetAccessTokens = (): Promise<TblUserAccessToken[]> => {
+    return fetchJson(`${ApiBase}/api/accesstokens`);
+};
+
+// ApiNewAccessToken makes a token; secret is the token itself, returned only this once.
+export const ApiNewAccessToken = (
+    name: string,
+    scopes: string,
+    expires: number
+): Promise<{token: TblUserAccessToken; secret: string}> => {
+    return fetchJson(`${ApiBase}/api/accesstoken/new`, {
+        headers: {'content-type': 'application/json'},
+        method: 'POST',
+        body: JSON.stringify({name, scopes, expires}),
+    });
+};
+
+export const ApiDeleteAccessToken = (id: number): Promise<void> => {
+    return fetchNone(`${ApiBase}/api/accesstoken/delete`, {
+        headers: {'content-type': 'application/json'},
+        method: 'POST',
+        body: JSON.stringify({id}),
     });
 };
 

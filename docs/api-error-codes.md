@@ -8,6 +8,14 @@ Every problem and field problem the API sends has one of these as `code` (see
 
 | Code                                                  | Message (English)                                                                              |
 |-------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| `api_err_access_token_delete_failed`                  | The token could not be deleted. Try again.                                                     |
+| `api_err_access_token_expires_past`                   | The expiry date has already passed. Pick a later one.                                          |
+| `api_err_access_token_name_required`                  | Enter a name for the token.                                                                    |
+| `api_err_access_token_name_too_long`                  | Token names are at most {max} characters.                                                      |
+| `api_err_access_token_save_failed`                    | The token could not be made. Try again.                                                        |
+| `api_err_access_token_scopes_empty`                   | Give the token access to at least one area.                                                    |
+| `api_err_access_token_scopes_invalid`                 | The access could not be read. Reload the page and try again.                                   |
+| `api_err_access_tokens_load_failed`                   | Your access tokens could not be loaded. Reload the page to try again.                          |
 | `api_err_activities_load_failed`                      | Your activities could not be loaded. Reload the page to try again.                             |
 | `api_err_activity_delete_failed`                      | The activity could not be deleted. Try again.                                                  |
 | `api_err_activity_duration_not_positive`              | Duration must be more than 0.                                                                  |
@@ -154,6 +162,7 @@ Every problem and field problem the API sends has one of these as `code` (see
 | `api_err_timer_tags_save_failed`                      | The timer's tags could not be saved. Try again.                                                |
 | `api_err_timers_load_failed`                          | Your timers could not be loaded. Reload the page to try again.                                 |
 | `api_err_timers_request_unreadable`                   | The request could not be read. Reload the page and try again.                                  |
+| `api_err_token_scope`                                 | This access token is not allowed to do this. Give it more access, or log in.                   |
 | `api_err_unreadable`                                  | The request could not be read. Reload the page and try again.                                  |
 | `api_err_user_custom_css_too_large`                   | Keep custom CSS under {max_kb} KB.                                                             |
 | `api_err_user_language_unknown`                       | Pick a language from the list.                                                                 |

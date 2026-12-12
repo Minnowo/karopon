@@ -32,6 +32,13 @@ func (p langTokens) CheckToken(ctx context.Context, token string) (*database.Tbl
 	return &database.TblUser{ID: 1, Name: "alice", Language: p.lang}, true
 }
 
+func (p langTokens) CheckAccessToken(
+	ctx context.Context,
+	token string,
+) (*database.TblUser, database.AccessScopes, bool) {
+	return nil, nil, false
+}
+
 func TestIndexLanguage(t *testing.T) {
 
 	cases := []struct {

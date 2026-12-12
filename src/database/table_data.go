@@ -124,6 +124,23 @@ type TblUserSession struct {
 	UserAgent string     `db:"user_agent" json:"user_agent"`
 }
 
+// TblUserAccessToken is a personal access token: a long-lived token the user makes for an AI
+// app or a script, limited to its scopes (see AccessScopes). Only a hash of the token is kept.
+type TblUserAccessToken struct {
+	ID      int        `db:"id"      json:"id"`
+	UserID  int        `db:"user_id" json:"user_id"`
+	Created TimeMillis `db:"created" json:"created"`
+	Name    string     `db:"name"    json:"name"`
+	// Token is the SHA-256 hash of the token's nonce, never sent to the client.
+	Token []byte `db:"token" json:"-"`
+	// Scopes as ParseAccessScopes reads them, e.g. "food:read,workout:write".
+	Scopes string `db:"scopes" json:"scopes"`
+	// Expires is the zero time for a token that never expires.
+	Expires TimeMillis `db:"expires" json:"expires"`
+	// LastUsed is the zero time for a token never used.
+	LastUsed TimeMillis `db:"last_used" json:"last_used"`
+}
+
 type TblUserEventLog struct {
 	ID                       int        `db:"id"                         json:"id"`
 	UserID                   int        `db:"user_id"                    json:"user_id"`

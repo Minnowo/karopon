@@ -15,6 +15,20 @@ import (
 
 type fakeUserReg struct {
 	tokenToUsers map[string]*database.TblUser
+	accessTokens map[string]database.AccessScopes
+}
+
+func (r *fakeUserReg) CheckAccessToken(
+	ctx context.Context,
+	tokenStr string,
+) (*database.TblUser, database.AccessScopes, bool) {
+
+	scopes, ok := r.accessTokens[tokenStr]
+	if !ok {
+		return nil, nil, false
+	}
+
+	return &database.TblUser{ID: 9, Name: "token-user"}, scopes, true
 }
 
 func (r *fakeUserReg) CheckToken(ctx context.Context, tokenStr string) (*database.TblUser, bool) {
@@ -239,4 +253,41 @@ func TestGetToken(t *testing.T) {
 
 		handler("").ServeHTTP(rr, req)
 	})
+}
+
+func TestParseAuthAccessToken(t *testing.T) {
+
+	scopes := database.AccessScopes{database.AreaFood: database.AccessRead}
+	reg := &fakeUserReg{
+		tokenToUsers: map[string]*database.TblUser{"session-token": {ID: 1, Name: "session-user"}},
+		accessTokens: map[string]database.AccessScopes{"kp_good": scopes},
+	}
+
+	type seen struct {
+		user   string
+		scopes database.AccessScopes
+		token  bool
+	}
+
+	run := func(header string) seen {
+		var got seen
+		h := ParseAuth(reg)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if u := GetUser(r); u != nil {
+				got.user = u.Name
+			}
+			got.scopes, got.token = GetScopes(r)
+		}))
+		req := httptest.NewRequest(http.MethodGet, "/x", nil)
+		if header != "" {
+			req.Header.Set("Authorization", header)
+		}
+		h.ServeHTTP(httptest.NewRecorder(), req)
+
+		return got
+	}
+
+	assert.Equal(t, seen{user: "token-user", scopes: scopes, token: true}, run("Bearer kp_good"))
+	assert.Equal(t, seen{}, run("Bearer kp_bad"))
+	assert.Equal(t, seen{user: "session-user"}, run("Bearer session-token"))
+	assert.Equal(t, seen{}, run(""))
 }

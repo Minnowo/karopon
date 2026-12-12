@@ -26,6 +26,8 @@ const (
 	CodeRateLimited ErrorCode = "api_err_rate_limited"
 	// CodeInternal is an unexpected server failure, such as a recovered panic.
 	CodeInternal ErrorCode = "api_err_internal"
+	// CodeTokenScope is a request made with an access token whose scopes do not cover the route.
+	CodeTokenScope ErrorCode = "api_err_token_scope" //nolint:gosec // G101: an error code, not a credential
 )
 
 // Logging in.
@@ -460,4 +462,26 @@ const (
 	CodeWorkoutLogsLoadFailed ErrorCode = "api_err_workout_logs_load_failed"
 	// CodeWorkoutLogsRequestUnreadable is a request for workout logs whose paging values cannot be read.
 	CodeWorkoutLogsRequestUnreadable ErrorCode = "api_err_workout_logs_request_unreadable"
+)
+
+// Personal access tokens. The names say "token" but the values are error codes.
+//
+//nolint:gosec // G101: error codes, not credentials
+const (
+	// CodeAccessTokenNameRequired is an access token without a name.
+	CodeAccessTokenNameRequired ErrorCode = "api_err_access_token_name_required"
+	// CodeAccessTokenNameTooLong is an access token name over the limit. Params: max.
+	CodeAccessTokenNameTooLong ErrorCode = "api_err_access_token_name_too_long"
+	// CodeAccessTokenScopesInvalid is a scopes string that does not parse.
+	CodeAccessTokenScopesInvalid ErrorCode = "api_err_access_token_scopes_invalid"
+	// CodeAccessTokenScopesEmpty is an access token given no area.
+	CodeAccessTokenScopesEmpty ErrorCode = "api_err_access_token_scopes_empty"
+	// CodeAccessTokenExpiresPast is an expiry that has already passed.
+	CodeAccessTokenExpiresPast ErrorCode = "api_err_access_token_expires_past"
+	// CodeAccessTokenSaveFailed is a failure to make an access token.
+	CodeAccessTokenSaveFailed ErrorCode = "api_err_access_token_save_failed"
+	// CodeAccessTokensLoadFailed is a failure to load the user's access tokens.
+	CodeAccessTokensLoadFailed ErrorCode = "api_err_access_tokens_load_failed"
+	// CodeAccessTokenDeleteFailed is a failure to delete an access token.
+	CodeAccessTokenDeleteFailed ErrorCode = "api_err_access_token_delete_failed"
 )
