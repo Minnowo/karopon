@@ -129,9 +129,13 @@ func createSampleLogs(
 		return errors.Wrap(err, "failed to add sample body logs")
 	}
 
-	exerciseIDs, err := createSampleWorkouts(ctx, db, user.ID, rng, days, today, now)
+	exerciseIDs, workouts, err := createSampleWorkouts(ctx, db, user.ID, rng, days, today, now)
 	if err != nil {
 		return errors.Wrap(err, "failed to add sample workouts")
+	}
+
+	if err := createSamplePlans(ctx, db, user.ID, exerciseIDs, workouts, rng, days, today, now); err != nil {
+		return errors.Wrap(err, "failed to add sample plans")
 	}
 
 	if err := createSampleActivities(ctx, db, user.ID, now); err != nil {
@@ -506,8 +510,14 @@ type sampleWorkoutStructure struct {
 	Cues map[string]any     `json:"cues"`
 }
 
+// sampleWorkout is a saved sample workout: its ID and structure.
+type sampleWorkout struct {
+	ID        int
+	Structure sampleWorkoutStructure
+}
+
 // createSampleWorkouts adds the sample exercises and workouts, and runs of them, and returns
-// the exercise IDs by name.
+// the exercise IDs and the workouts by name.
 func createSampleWorkouts(
 	ctx context.Context,
 	db DB,
@@ -516,7 +526,7 @@ func createSampleWorkouts(
 	days int,
 	today time.Time,
 	now time.Time,
-) (map[string]int, error) {
+) (map[string]int, map[string]sampleWorkout, error) {
 
 	type sampleExercise struct {
 		Name string
@@ -532,15 +542,17 @@ func createSampleWorkouts(
 		// Only ever done for more than 12 reps, so its page shows a rough one rep max estimate.
 		{Name: "goblet squat", Note: "light, high reps"},
 		{Name: "run", Note: ""},
+		{Name: "bench press", Note: "barbell"},
 	}
 
 	ids := map[string]int{}
+	saved := map[string]sampleWorkout{}
 
 	for _, e := range exercises {
 		ex := TblUserExercise{UserID: userID, Name: e.Name, Note: e.Note}
 		id, err := db.AddUserExercise(ctx, &ex)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		ids[e.Name] = id
 	}
@@ -624,14 +636,15 @@ func createSampleWorkouts(
 
 		structure, err := json.Marshal(w.Structure)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 
 		workout := TblUserWorkout{UserID: userID, Name: w.Name, Note: w.Note, Structure: string(structure)}
 		workoutID, err := db.AddUserWorkout(ctx, &workout)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
+		saved[w.Name] = sampleWorkout{ID: workoutID, Structure: w.Structure}
 
 		for day := days - 1; day >= 0; day-- {
 
@@ -660,12 +673,12 @@ func createSampleWorkouts(
 			}
 
 			if _, err := db.AddUserWorkoutLog(ctx, &workoutlog); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 		}
 	}
 
-	return ids, nil
+	return ids, saved, nil
 }
 
 // actualWeight is the step's target weight give or take up to 5, for weighted steps, else 0.
