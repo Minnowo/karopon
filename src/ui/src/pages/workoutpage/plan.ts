@@ -1,8 +1,9 @@
 // The structure of a training plan, and the targets each week of it gives a workout.
-import {StepKind, TblUserPlan, TblUserWorkout, WorkoutUnit} from '../../api/types';
+import {StepKind, TblUserPlan, TblUserWorkout, WorkoutLogWithSteps, WorkoutUnit} from '../../api/types';
 import {ConvertUnit} from '../../utils/workout_units';
 import {ParseStructure, StringifyStructure, WorkoutStep, WorkoutStructure} from './structure';
 import {RowTargets} from './plan_templates';
+import {PlanRule, ReplayRule, RoundWeight, RuleSession, RuleState, RuleWeight, SessionHit} from './plan_rules';
 
 // The values a plan week can change in one step. rounds is the rounds of the set holding the step.
 export const PlanFields = ['rounds', 'seconds', 'reps', 'weight', 'distance'] as const;
@@ -33,6 +34,8 @@ export type PlanStructure = {
     slots: PlanSlot[];
     // Training maxes that weights given as a percent are taken from, at most one per exercise.
     tms: PlanTM[];
+    // Progression rules, at most one per exercise. See plan_rules.ts.
+    rules: PlanRule[];
     // Starts the weeks over after the last one instead of finishing. The plan's week keeps
     // counting, so week weeks + 1 is the first week of the second cycle.
     repeat: boolean;
@@ -43,19 +46,10 @@ const PLAN_MAX_WEEK = 10000;
 
 export const PLAN_MAX_WEEKS = 52;
 
-export const EmptyPlanStructure = (): PlanStructure => ({weeks: 4, slots: [], tms: [], repeat: false});
+export const EmptyPlanStructure = (): PlanStructure => ({weeks: 4, slots: [], tms: [], rules: [], repeat: false});
 
 // PLAN_MAX_WEIGHT_PCT caps a weight given as a percent of a training max. Matches the server.
 export const PLAN_MAX_WEIGHT_PCT = 1000;
-
-// Weights worked out from a percent are rounded to what plates can make.
-const WEIGHT_ROUNDING: Record<'kg' | 'lb', number> = {kg: 2.5, lb: 5};
-
-// RoundWeight rounds a weight in unit to the nearest 2.5 kg or 5 lb.
-export const RoundWeight = (v: number, unit: WorkoutUnit | ''): number => {
-    const step = unit === 'kg' || unit === 'lb' ? WEIGHT_ROUNDING[unit] : 0;
-    return step > 0 ? Math.round(v / step) * step : v;
-};
 
 // PercentWeight returns pct percent of tm in unit, rounded; undefined without a training max.
 export const PercentWeight = (tm: PlanTM | undefined, pct: number, unit: WorkoutUnit | ''): number | undefined =>
@@ -72,6 +66,7 @@ export const ParsePlanStructure = (s: string): PlanStructure => {
                     changes: Array.isArray(x.changes) ? x.changes : [],
                 })),
                 tms: Array.isArray(parsed.tms) ? parsed.tms : [],
+                rules: Array.isArray(parsed.rules) ? parsed.rules : [],
                 repeat: parsed.repeat === true,
             };
         }
@@ -82,12 +77,13 @@ export const ParsePlanStructure = (s: string): PlanStructure => {
 };
 
 // StringifyPlanStructure drops changes for weeks the plan no longer has, which the server refuses,
-// and training maxes of exercises none of its workouts has any more.
-export const StringifyPlanStructure = (s: PlanStructure, keepTM: (exerciseID: number) => boolean = () => true): string =>
+// and training maxes and rules of exercises none of its workouts has any more.
+export const StringifyPlanStructure = (s: PlanStructure, keep: (exerciseID: number) => boolean = () => true): string =>
     JSON.stringify({
         weeks: s.weeks,
         slots: s.slots.map((x) => ({workout_id: x.workout_id, changes: x.changes.filter((c) => c.week <= s.weeks)})),
-        tms: s.tms.filter((x) => keepTM(x.exercise_id)),
+        tms: s.tms.filter((x) => keep(x.exercise_id)),
+        rules: s.rules.filter((x) => keep(x.exercise_id)),
         repeat: s.repeat,
     });
 
@@ -325,12 +321,6 @@ export const PlanChanged = (w: WorkoutStructure, slot: PlanSlot, week: number, r
     );
 };
 
-// PlanWorkoutAt returns the workout with the targets of the plan's week, to run.
-export const PlanWorkoutAt = (w: TblUserWorkout, slot: PlanSlot, week: number, tms: PlanTM[]): TblUserWorkout => ({
-    ...w,
-    structure: StringifyStructure(PlanStructureAt(ParseStructure(w.structure), slot, week, tms)),
-});
-
 // PlanWeightedExercises lists, in order of first appearance, the exercises with a weighted step in
 // the plan's workouts, each with the unit of its first weighted step.
 export const PlanWeightedExercises = (
@@ -353,3 +343,78 @@ export const PlanWeightedExercises = (
     }
     return [...out].map(([exercise_id, unit]) => ({exercise_id, unit}));
 };
+
+// SetPlanRule returns rules with the rule of an exercise replaced by rule, or removed without one.
+export const SetPlanRule = (rules: PlanRule[], exerciseID: number, rule: PlanRule | undefined): PlanRule[] => [
+    ...rules.filter((x) => x.exercise_id !== exerciseID),
+    ...(rule ? [rule] : []),
+];
+
+// PlanRuleSessions turns an exercise's history into the plan's past sessions of it, oldest first,
+// for ReplayRule. Only logs run as part of planID count, and only their weighted steps.
+export const PlanRuleSessions = (history: WorkoutLogWithSteps[], planID: number, rule: PlanRule): RuleSession[] =>
+    history
+        .filter((l) => l.workoutlog.plan_id === planID)
+        .sort((a, b) => a.workoutlog.start_time - b.workoutlog.start_time)
+        .map((l) => l.steps.filter((st) => st.exercise_id === rule.exercise_id && st.kind === 'weighted'))
+        .filter((steps) => steps.length > 0)
+        .map((steps) => ({
+            hit: SessionHit(
+                steps.map((st) => ({
+                    target_reps: st.target_reps,
+                    actual_reps: st.actual_reps,
+                    target_weight: st.target_weight,
+                    actual_weight: st.actual_weight,
+                    done: st.actual_seconds > 0,
+                }))
+            ),
+            top_weight: Math.max(...steps.map((st) => ConvertUnit(st.target_weight, st.unit, rule.unit))),
+        }));
+
+// PlanRuleStates replays each rule over its exercise's history, keyed by exercise id.
+export const PlanRuleStates = (
+    rules: PlanRule[],
+    planID: number,
+    histories: Map<number, WorkoutLogWithSteps[]>
+): Map<number, {rule: PlanRule; state: RuleState}> =>
+    new Map(
+        rules.map((rule) => [
+            rule.exercise_id,
+            {rule, state: ReplayRule(rule, PlanRuleSessions(histories.get(rule.exercise_id) ?? [], planID, rule))},
+        ])
+    );
+
+// ApplyPlanRules returns the structure with each ruled exercise's weighted steps moved on by its
+// rule's state: the weight offset added (see RuleWeight) and, for double progression, its reps set.
+export const ApplyPlanRules = (
+    w: WorkoutStructure,
+    states: Map<number, {rule: PlanRule; state: RuleState}>
+): WorkoutStructure => {
+    const out = structuredClone(w);
+    for (const set of out.sets) {
+        for (const st of set.steps) {
+            const x = states.get(st.exercise_id);
+            if (st.kind !== 'weighted' || x === undefined) {
+                continue;
+            }
+            st.weight = RuleWeight(st.weight, ConvertUnit(x.state.weight_offset, x.rule.unit, st.unit), st.unit);
+            if (x.state.reps !== undefined) {
+                st.reps = x.state.reps;
+            }
+        }
+    }
+    return out;
+};
+
+// PlanWorkoutAt returns the workout with the targets of the plan's week, moved on by its rules'
+// states, to run.
+export const PlanWorkoutAt = (
+    w: TblUserWorkout,
+    slot: PlanSlot,
+    week: number,
+    tms: PlanTM[],
+    rules: Map<number, {rule: PlanRule; state: RuleState}> = new Map()
+): TblUserWorkout => ({
+    ...w,
+    structure: StringifyStructure(ApplyPlanRules(PlanStructureAt(ParseStructure(w.structure), slot, week, tms), rules)),
+});

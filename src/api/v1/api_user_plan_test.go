@@ -24,6 +24,10 @@ func TestValidatePlan(t *testing.T) {
 		return `{"weeks":4,"slots":[{"workout_id":3,"changes":[` + c + `]}]}`
 	}
 
+	rules := func(r string) string {
+		return `{"weeks":4,"rules":[` + r + `],"slots":[{"workout_id":3}]}`
+	}
+
 	tms := func(tm, c string) string {
 		return `{"weeks":4,"tms":[` + tm + `],"slots":[{"workout_id":3,"changes":[` + c + `]}]}`
 	}
@@ -94,6 +98,57 @@ func TestValidatePlan(t *testing.T) {
 			"negative step",
 			"PPL",
 			tms(`{"exercise_id":5,"weight":100,"unit":"kg","step":-5}`, ``),
+			ErrPlanStructureInvalid,
+		},
+		{"linear rule", "PPL", rules(`{"exercise_id":5,"kind":"linear","step":2.5,"unit":"kg"}`), nil},
+		{
+			"double rule",
+			"PPL",
+			rules(`{"exercise_id":5,"kind":"double","step":5,"unit":"lb","min_reps":8,"max_reps":12}`),
+			nil,
+		},
+		{
+			"rule of no kind",
+			"PPL",
+			rules(`{"exercise_id":5,"kind":"wave","step":2.5,"unit":"kg"}`),
+			ErrPlanStructureInvalid,
+		},
+		{
+			"rule without exercise",
+			"PPL",
+			rules(`{"exercise_id":0,"kind":"linear","step":2.5,"unit":"kg"}`),
+			ErrPlanStructureInvalid,
+		},
+		{
+			"rule twice",
+			"PPL",
+			rules(
+				`{"exercise_id":5,"kind":"linear","step":2.5,"unit":"kg"},{"exercise_id":5,"kind":"linear","step":5,"unit":"kg"}`,
+			),
+			ErrPlanStructureInvalid,
+		},
+		{
+			"rule with negative step",
+			"PPL",
+			rules(`{"exercise_id":5,"kind":"linear","step":-2.5,"unit":"kg"}`),
+			ErrPlanStructureInvalid,
+		},
+		{
+			"rule in km",
+			"PPL",
+			rules(`{"exercise_id":5,"kind":"linear","step":2.5,"unit":"km"}`),
+			ErrPlanStructureInvalid,
+		},
+		{
+			"double rule without reps",
+			"PPL",
+			rules(`{"exercise_id":5,"kind":"double","step":5,"unit":"kg"}`),
+			ErrPlanStructureInvalid,
+		},
+		{
+			"double rule range backwards",
+			"PPL",
+			rules(`{"exercise_id":5,"kind":"double","step":5,"unit":"kg","min_reps":12,"max_reps":8}`),
 			ErrPlanStructureInvalid,
 		},
 		{

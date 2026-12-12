@@ -28,12 +28,14 @@ import {
     PlanValue,
     PlanWeightedExercises,
     PlanWeightPct,
+    SetPlanRule,
     SetPlanTM,
     SetPlanValue,
     SetPlanWeightPct,
     StringifyPlanStructure,
 } from './plan';
 import {DoubleProgression, FIVE_THREE_ONE_SETS, FiveThreeOne, LinearWeights} from './plan_templates';
+import {PlanRule, PlanRuleKind} from './plan_rules';
 import {messages as t} from '@i18n';
 
 type PlanBuilderPanelProps = {
@@ -433,6 +435,99 @@ function TrainingMaxes({plan, workoutMap, exerciseMap, onChange}: TrainingMaxesP
     );
 }
 
+type ProgressionRulesProps = {
+    plan: PlanStructure;
+    workoutMap: Map<number, TblUserWorkout>;
+    exerciseMap: Map<number, TblUserExercise>;
+    onChange: (rules: PlanRule[]) => void;
+};
+
+// The progression rule of each exercise with a weighted step in the plan.
+function ProgressionRules({plan, workoutMap, exerciseMap, onChange}: ProgressionRulesProps) {
+    const id = useId();
+    const rows = PlanWeightedExercises(plan, workoutMap);
+    if (rows.length === 0) {
+        return null;
+    }
+    return (
+        <div role="group" aria-labelledby={id} className="flex flex-col gap-2">
+            <h3 id={id}>{t.plan_progression}</h3>
+            <small>{t.plan_rule_hint}</small>
+            {rows.map((r) => {
+                const name = exerciseMap.get(r.exercise_id)?.name ?? t.workout_deleted_exercise;
+                const rule = plan.rules.find((x) => x.exercise_id === r.exercise_id);
+                const unit = rule?.unit ?? (r.unit === 'lb' ? 'lb' : 'kg');
+                const set = (next: PlanRule | undefined) => onChange(SetPlanRule(plan.rules, r.exercise_id, next));
+                const onKind = (kind: PlanRuleKind | '') => {
+                    if (kind === '') {
+                        set(undefined);
+                        return;
+                    }
+                    const step = rule?.step ?? (unit === 'lb' ? 5 : 2.5);
+                    set(
+                        kind === 'double'
+                            ? {
+                                  exercise_id: r.exercise_id,
+                                  kind,
+                                  step,
+                                  unit,
+                                  min_reps: rule?.min_reps ?? 8,
+                                  max_reps: rule?.max_reps ?? 12,
+                              }
+                            : {exercise_id: r.exercise_id, kind, step, unit}
+                    );
+                };
+                return (
+                    <div key={r.exercise_id} className="flex flex-wrap items-end gap-2">
+                        <label className="flex flex-col gap-1">
+                            {name}
+                            <select
+                                aria-label={t.plan_rule_label(name)}
+                                value={rule?.kind ?? ''}
+                                onChange={(e) => onKind(e.currentTarget.value as PlanRuleKind | '')}
+                            >
+                                <option value="">{t.plan_rule_none}</option>
+                                <option value="linear">{t.plan_rule_linear}</option>
+                                <option value="double">{t.plan_fill_double}</option>
+                            </select>
+                        </label>
+                        {rule?.kind === 'double' && (
+                            <>
+                                <NumberInput
+                                    label={t.plan_fill_fewest_reps}
+                                    ariaLabel={t.plan_fill_field(name, t.plan_fill_fewest_reps)}
+                                    min={1}
+                                    precision={0}
+                                    value={rule.min_reps ?? 1}
+                                    onValueChange={(v) => set({...rule, min_reps: v, max_reps: Math.max(v, rule.max_reps ?? v)})}
+                                />
+                                <NumberInput
+                                    label={t.plan_fill_most_reps}
+                                    ariaLabel={t.plan_fill_field(name, t.plan_fill_most_reps)}
+                                    min={rule.min_reps ?? 1}
+                                    precision={0}
+                                    value={rule.max_reps ?? 1}
+                                    onValueChange={(v) => set({...rule, max_reps: Math.max(v, rule.min_reps ?? 1)})}
+                                />
+                            </>
+                        )}
+                        {rule && (
+                            <NumberInput
+                                label={`${t.plan_rule_step} (${UnitLabel(unit)})`}
+                                ariaLabel={t.plan_fill_field(name, t.plan_rule_step)}
+                                min={0}
+                                precision={2}
+                                value={rule.step}
+                                onValueChange={(v) => set({...rule, step: v})}
+                            />
+                        )}
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
 type WeeksTableProps = {
     plan: PlanStructure;
     workoutMap: Map<number, TblUserWorkout>;
@@ -549,6 +644,7 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                 <p>{t.plan_help_runs}</p>
                 <p>{t.plan_help_tm}</p>
                 <p>{t.plan_help_repeat}</p>
+                <p>{t.plan_help_rules}</p>
             </HelpDetails>
 
             <div className="flex flex-col gap-4">
@@ -669,6 +765,13 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                     workoutMap={workoutMap}
                     exerciseMap={exerciseMap}
                     onChange={(tms) => setPlan((s) => ({...s, tms}))}
+                />
+
+                <ProgressionRules
+                    plan={plan}
+                    workoutMap={workoutMap}
+                    exerciseMap={exerciseMap}
+                    onChange={(rules) => setPlan((s) => ({...s, rules}))}
                 />
 
                 {plan.slots.length > 0 && (

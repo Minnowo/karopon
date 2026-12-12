@@ -13,6 +13,9 @@ type PlanStructure struct {
 	// TMs are the training maxes that weights given as a percent are taken from, at most one per
 	// exercise.
 	TMs []PlanTM `json:"tms,omitempty"`
+	// Rules move an exercise's weight and reps on from the plan's past runs, at most one per
+	// exercise. They are worked out when a run starts; nothing about them is stored.
+	Rules []PlanRule `json:"rules,omitempty"`
 	// Repeat starts the weeks over after the last one instead of finishing the plan. The plan's
 	// week keeps counting, so week Weeks+1 is the first week of the second cycle.
 	Repeat bool `json:"repeat,omitempty"`
@@ -20,6 +23,27 @@ type PlanStructure struct {
 
 // MaxPlanWeek is the furthest week a repeating plan moves to, so its week cannot overflow.
 const MaxPlanWeek = 10000
+
+// PlanRuleKind is how a rule moves an exercise on.
+type PlanRuleKind string
+
+const (
+	// PlanRuleLinear adds Step after every run that hit its targets.
+	PlanRuleLinear PlanRuleKind = "linear"
+	// PlanRuleDouble adds a rep after every run that hit its targets, and past MaxReps adds Step
+	// and starts again at MinReps.
+	PlanRuleDouble PlanRuleKind = "double"
+)
+
+// PlanRule is the progression rule of one exercise in a plan. Step is in Unit, kg or lb.
+type PlanRule struct {
+	ExerciseID int          `json:"exercise_id"`
+	Kind       PlanRuleKind `json:"kind"`
+	Step       float64      `json:"step"`
+	Unit       WorkoutUnit  `json:"unit"`
+	MinReps    int          `json:"min_reps,omitempty"`
+	MaxReps    int          `json:"max_reps,omitempty"`
+}
 
 // PlanTM is the training max of one exercise in a plan, in kg or lb. Step is added to it once for
 // each cycle a repeating plan has done.

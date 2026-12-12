@@ -43,7 +43,7 @@ import {WorkoutLogPanel} from './history_panel';
 import {ExercisePage} from './exercise_page';
 import {PlanBuilderPanel} from './plan_builder_panel';
 import {PlanPanel} from './plan_list';
-import {ParsePlanStructure, PlanCycleWeek, PlanTMsAt, PlanWorkoutAt} from './plan';
+import {ParsePlanStructure, PlanCycleWeek, PlanRuleStates, PlanTMsAt, PlanWorkoutAt} from './plan';
 import {LocalClearWorkoutRun, LocalGetWorkoutRun, LocalStoreWorkoutRun} from '../../utils/localstate';
 import {Tabs} from '../../components/tabs';
 import {LIST_PAGE_SIZE, LoadMore, useListPaging} from '../../components/load_more';
@@ -299,7 +299,8 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
         setRun(s);
     };
 
-    // startPlan runs the plan's next workout with that week's targets.
+    // startPlan runs the plan's next workout with that week's targets, moved on by the plan's rules
+    // from the history of each ruled exercise in the workout.
     const startPlan = (pl: TblUserPlan) => {
         const plan = ParsePlanStructure(pl.structure);
         const slot = plan.slots[pl.slot - 1];
@@ -308,14 +309,21 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
             setErrorMsg(t.plan_missing_workout_error);
             return;
         }
-        const at = PlanCycleWeek(plan, pl.week);
-        const s = StartRun(PlanWorkoutAt(w, slot, at.week, PlanTMsAt(plan.tms, at.cycle)), exercises, Date.now());
-        if (!s) {
-            setErrorMsg(t.workout_no_steps_error);
-            return;
-        }
-        setErrorMsg(null);
-        setRun({...s, plan: {id: pl.id, week: pl.week, slot: pl.slot}});
+        const inWorkout = new Set(ParseStructure(w.structure).sets.flatMap((x) => x.steps.map((st) => st.exercise_id)));
+        const rules = plan.rules.filter((r) => inWorkout.has(r.exercise_id));
+        Promise.all(rules.map((r) => ApiGetExerciseHistory(r.exercise_id).then((h) => [r.exercise_id, h] as const)))
+            .then((histories) => {
+                const at = PlanCycleWeek(plan, pl.week);
+                const states = PlanRuleStates(rules, pl.id, new Map(histories));
+                const s = StartRun(PlanWorkoutAt(w, slot, at.week, PlanTMsAt(plan.tms, at.cycle), states), exercises, Date.now());
+                if (!s) {
+                    setErrorMsg(t.workout_no_steps_error);
+                    return;
+                }
+                setErrorMsg(null);
+                setRun({...s, plan: {id: pl.id, week: pl.week, slot: pl.slot}});
+            })
+            .catch(handleErr);
     };
 
     // saveRun rejects with the API error so the run summary can show it next to Save.

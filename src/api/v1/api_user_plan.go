@@ -75,6 +75,38 @@ func validatePlanTMs(tms []database.PlanTM) bool {
 	return true
 }
 
+// validatePlanRules reports whether every rule names an exercise, at most once, with a known kind,
+// a step of at least 0 in a weight unit, and for double progression a rep range from at least 1.
+func validatePlanRules(rules []database.PlanRule) bool {
+
+	seen := make(map[int]bool, len(rules))
+
+	for _, r := range rules {
+
+		if r.ExerciseID < 1 || seen[r.ExerciseID] {
+			return false
+		}
+
+		seen[r.ExerciseID] = true
+
+		if !validPlanValue(&r.Step) || !r.Unit.ValidFor(database.StepKindWeighted) {
+			return false
+		}
+
+		switch r.Kind {
+		case database.PlanRuleLinear:
+		case database.PlanRuleDouble:
+			if r.MinReps < 1 || r.MaxReps < r.MinReps {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+
+	return true
+}
+
 func validatePlan(p *database.TblUserPlan) error {
 
 	p.Name = strings.TrimSpace(p.Name)
@@ -106,7 +138,7 @@ func validatePlan(p *database.TblUserPlan) error {
 		return ErrPlanStructureInvalid
 	}
 
-	if !validatePlanTMs(s.TMs) {
+	if !validatePlanTMs(s.TMs) || !validatePlanRules(s.Rules) {
 		return ErrPlanStructureInvalid
 	}
 
