@@ -130,6 +130,8 @@ check-ui: generate
 	$(NPM) exec -- tsc --noEmit -p .
 	@echo "==> ui lint"
 	$(NPM) run lint
+	@echo "==> ui test"
+	$(NPM) test
 
 
 DEV_DIR      := ./data/dev

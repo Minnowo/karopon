@@ -1,4 +1,4 @@
-import {useId, useMemo, useState} from 'preact/hooks';
+import {useId, useMemo, useRef, useState} from 'preact/hooks';
 import {EditorDialog} from '../../components/editor_dialog';
 import {HelpDetails} from '../../components/help_details';
 import {TblUserExercise, TblUserPlan, TblUserWorkout} from '../../api/types';
@@ -11,6 +11,7 @@ import {UnitLabel} from '../../utils/workout_units';
 import {ParseStructure, TargetText, WorkoutStructure} from './structure';
 import {
     EmptyPlanStructure,
+    FillPlanRow,
     ParsePlanStructure,
     PLAN_MAX_WEEKS,
     PercentWeight,
@@ -32,6 +33,7 @@ import {
     SetPlanWeightPct,
     StringifyPlanStructure,
 } from './plan';
+import {DoubleProgression, LinearWeights} from './plan_templates';
 import {messages as t} from '@i18n';
 
 type PlanBuilderPanelProps = {
@@ -149,10 +151,110 @@ function WeightField({structure, slot, week, row, name, tms, onChange}: WeightFi
     );
 }
 
+type RowFillProps = {
+    structure: WorkoutStructure;
+    slot: PlanSlot;
+    row: PlanRow;
+    name: string;
+    weeks: number;
+    tms: PlanTM[];
+    onChange: (slot: PlanSlot) => void;
+};
+
+type FillPattern = 'linear' | 'double';
+
+// Fills the reps and weight of one row across every week from a pattern.
+function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProps) {
+    const saved = structure.sets[row.setIdx].steps[row.stepIdx];
+    const unit = UnitLabel(saved.unit);
+    const defaultStep = saved.unit === 'lb' ? 5 : 2.5;
+    const [pattern, setPattern] = useState<FillPattern>('linear');
+    const [start, setStart] = useState<number>(saved.weight);
+    const [step, setStep] = useState<number>(defaultStep);
+    const [minReps, setMinReps] = useState<number>(saved.reps);
+    const [maxReps, setMaxReps] = useState<number>(saved.reps + 4);
+    const detailsRef = useRef<HTMLDetailsElement>(null);
+
+    const onFill = () => {
+        const targets =
+            pattern === 'linear' ? LinearWeights(start, step, weeks) : DoubleProgression(start, step, minReps, maxReps, weeks);
+        onChange(FillPlanRow(structure, slot, row, targets, tms));
+        if (detailsRef.current) {
+            detailsRef.current.open = false;
+        }
+    };
+
+    const field = (label: string) => t.plan_fill_field(name, label);
+
+    return (
+        <details ref={detailsRef} className="flex flex-col gap-2">
+            <summary>{t.plan_fill_weeks}</summary>
+            <div className="flex flex-col gap-2">
+                <label className="flex flex-col gap-1">
+                    {t.plan_fill_pattern}
+                    <select
+                        className="self-start"
+                        aria-label={field(t.plan_fill_pattern)}
+                        value={pattern}
+                        onChange={(e) => setPattern(e.currentTarget.value as FillPattern)}
+                    >
+                        <option value="linear">{t.plan_fill_linear}</option>
+                        <option value="double">{t.plan_fill_double}</option>
+                    </select>
+                </label>
+                <small>{pattern === 'linear' ? t.plan_fill_help_linear : t.plan_fill_help_double}</small>
+                <div className="flex flex-wrap items-end gap-2">
+                    <NumberInput
+                        label={`${t.plan_fill_start_weight} (${unit})`}
+                        ariaLabel={field(t.plan_fill_start_weight)}
+                        min={0}
+                        precision={2}
+                        value={start}
+                        onValueChange={setStart}
+                    />
+                    {pattern === 'double' && (
+                        <>
+                            <NumberInput
+                                label={t.plan_fill_fewest_reps}
+                                ariaLabel={field(t.plan_fill_fewest_reps)}
+                                min={1}
+                                precision={0}
+                                value={minReps}
+                                onValueChange={setMinReps}
+                            />
+                            <NumberInput
+                                label={t.plan_fill_most_reps}
+                                ariaLabel={field(t.plan_fill_most_reps)}
+                                min={1}
+                                precision={0}
+                                value={maxReps}
+                                onValueChange={setMaxReps}
+                            />
+                        </>
+                    )}
+                    <NumberInput
+                        label={`${pattern === 'linear' ? t.plan_fill_add_each_week : t.plan_fill_add_weight} (${unit})`}
+                        ariaLabel={field(pattern === 'linear' ? t.plan_fill_add_each_week : t.plan_fill_add_weight)}
+                        min={0}
+                        precision={2}
+                        value={step}
+                        onValueChange={setStep}
+                    />
+                </div>
+                <small>{t.plan_fill_replaces}</small>
+                <button className="self-start" onClick={onFill}>
+                    {t.plan_fill_apply}
+                </button>
+            </div>
+        </details>
+    );
+}
+
 type SlotWeekProps = {
     slot: PlanSlot;
     slotIdx: number;
     week: number;
+    weeks: number;
     tms: PlanTM[];
     workout: TblUserWorkout | undefined;
     exerciseMap: Map<number, TblUserExercise>;
@@ -160,7 +262,7 @@ type SlotWeekProps = {
 };
 
 // The targets of one plan workout in one week, editable.
-function SlotWeek({slot, slotIdx, week, tms, workout, exerciseMap, onChange}: SlotWeekProps) {
+function SlotWeek({slot, slotIdx, week, weeks, tms, workout, exerciseMap, onChange}: SlotWeekProps) {
     const structure = useMemo(() => (workout ? ParseStructure(workout.structure) : null), [workout]);
     const title = `${slotIdx + 1}. ${workout ? workout.name : t.plan_deleted_workout}`;
 
@@ -221,6 +323,17 @@ function SlotWeek({slot, slotIdx, week, tms, workout, exerciseMap, onChange}: Sl
                             )}
                         </div>
                         {changed && <small>{t.plan_changed_this_week}</small>}
+                        {r.kind === 'weighted' && (
+                            <RowFill
+                                structure={structure}
+                                slot={slot}
+                                row={r}
+                                name={name}
+                                weeks={weeks}
+                                tms={tms}
+                                onChange={onChange}
+                            />
+                        )}
                     </div>
                 );
             })}
@@ -543,6 +656,7 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                                 slot={slot}
                                 slotIdx={i}
                                 week={shownWeek}
+                                weeks={plan.weeks}
                                 tms={plan.tms}
                                 workout={workoutMap.get(slot.workout_id)}
                                 exerciseMap={exerciseMap}

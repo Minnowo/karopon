@@ -2,6 +2,7 @@
 import {StepKind, TblUserPlan, TblUserWorkout, WorkoutUnit} from '../../api/types';
 import {ConvertUnit} from '../../utils/workout_units';
 import {ParseStructure, StringifyStructure, WorkoutStep, WorkoutStructure} from './structure';
+import {RowTargets} from './plan_templates';
 
 // The values a plan week can change in one step. rounds is the rounds of the set holding the step.
 export const PlanFields = ['rounds', 'seconds', 'reps', 'weight', 'distance'] as const;
@@ -283,6 +284,34 @@ export const SetPlanWeightPct = (slot: PlanSlot, week: number, r: PlanRow, pct: 
             next.weight_pct = pct;
         }
     });
+
+// FillPlanRow returns the slot with the reps and weight of row set from targets, one per week
+// from week 1. Earlier reps, weight and percent changes of the row are dropped first, and a week
+// equal to the week before stores nothing.
+export const FillPlanRow = (w: WorkoutStructure, slot: PlanSlot, r: PlanRow, targets: RowTargets[], tms: PlanTM[]): PlanSlot => {
+    const changes = slot.changes
+        .map((c) => {
+            if (!sameRow(c, r)) {
+                return c;
+            }
+            const next = {...c};
+            delete next.reps;
+            delete next.weight;
+            delete next.weight_pct;
+            return next;
+        })
+        .filter((c) => c.weight_pct !== undefined || PlanFields.some((f) => c[f] !== undefined));
+    let out: PlanSlot = {...slot, changes};
+    targets.forEach((x, i) => {
+        if (x.reps !== undefined) {
+            out = SetPlanValue(w, out, i + 1, r, 'reps', x.reps, tms);
+        }
+        if (x.weight !== undefined) {
+            out = SetPlanValue(w, out, i + 1, r, 'weight', x.weight, tms);
+        }
+    });
+    return out;
+};
 
 // PlanChanged reports whether week sets field of row itself, rather than following the week before.
 export const PlanChanged = (w: WorkoutStructure, slot: PlanSlot, week: number, r: PlanRow, field: PlanField): boolean => {

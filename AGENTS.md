@@ -287,7 +287,8 @@ build:    make build-site
 test:     make check-go-test   go test with CGO_ENABLED=0 and =1
           TEST_POSTGRES_DSN=... enables the Postgres tests (see .env)
 lint go:  make check-go-lint   config in .golangci.yaml
-lint ui:  make check-ui        tsc, eslint, prettier --check
+lint ui:  make check-ui        tsc, eslint, prettier --check, and node --test
+                                on src/ui/tests (pure modules only, no imports)
 ascii:    make check-ascii     tracked and new files, see rule 1
 format:   make format          golangci-lint fmt + prettier --write
 run:      make run             needs a database, see README.md
