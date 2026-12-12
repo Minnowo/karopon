@@ -224,10 +224,10 @@ export function AccessTokens() {
     };
 
     return (
-        <div className="flex flex-col gap-3">
-            <button className="self-center" onClick={() => setCreating(true)}>
-                {t.tokens_new}
-            </button>
+        <>
+            <div className="flex justify-evenly mb-4">
+                <button onClick={() => setCreating(true)}>{t.tokens_new}</button>
+            </div>
             {creating && (
                 <NewTokenDialog
                     onCreated={(tok, sec) => {
@@ -239,11 +239,13 @@ export function AccessTokens() {
                 />
             )}
             <ErrorDiv errorMsg={errorMsg} />
-            {secret !== null && <NewSecret secret={secret} onDone={() => setSecret(null)} />}
-            {tokens !== null && tokens.length === 0 && <p>{t.tokens_none}</p>}
-            {tokens?.map((tok) => (
-                <TokenRow key={tok.id} token={tok} onRevoke={revoke} />
-            ))}
-        </div>
+            <div className="flex flex-col gap-4">
+                {secret !== null && <NewSecret secret={secret} onDone={() => setSecret(null)} />}
+                {tokens !== null && tokens.length === 0 && <p>{t.tokens_none}</p>}
+                {tokens?.map((tok) => (
+                    <TokenRow key={tok.id} token={tok} onRevoke={revoke} />
+                ))}
+            </div>
+        </>
     );
 }

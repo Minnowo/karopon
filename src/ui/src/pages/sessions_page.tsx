@@ -159,7 +159,7 @@ function SessionList() {
             ) : sessions.length === 0 ? (
                 <div>{t.sessions_none}</div>
             ) : (
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-4">
                     {sessions.map((s) => (
                         <SessionRow key={s.token_id} session={s} onDelete={handleDelete} onUpdate={handleUpdate} />
                     ))}
