@@ -72,6 +72,7 @@ func New(apiHandler http.Handler, tokens TokenChecker) *Server {
 
 	s.addSettingsTools(m)
 	s.addWorkoutTools(m)
+	s.addReadTools(m)
 
 	s.http = server.NewStreamableHTTPServer(m,
 		// Every request stands alone, and answers are plain JSON, so nothing is kept between

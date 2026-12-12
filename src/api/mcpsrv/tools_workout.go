@@ -20,9 +20,6 @@ var errBadDate = errors.New("dates are written YYYY-MM-DD")
 // defaultRangeDays is how far back a date range goes when no start is given.
 const defaultRangeDays = 30
 
-// runsPageSize is how many runs each in-process API call loads while paging back to a start date.
-const runsPageSize = 50
-
 // defaultHistorySessions is how many of an exercise's latest sessions its history gives by default.
 const defaultHistorySessions = 20
 
@@ -157,8 +154,7 @@ func (s *Server) addWorkoutTools(m *server.MCPServer) {
 	m.AddTool(mcp.NewTool("list_workout_runs",
 		mcp.WithDescription("Workouts the user did, newest first, with every set of every exercise: "+
 			"the target and what was done (reps x weight, reps, seconds or distance; \"skipped\" for a skipped set)."),
-		mcp.WithString("from", mcp.Description("First day, YYYY-MM-DD. Defaults to 30 days before to.")),
-		mcp.WithString("to", mcp.Description("Last day, YYYY-MM-DD. Defaults to today.")),
+		fromArg, toArg,
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.listWorkoutRuns)
 
@@ -211,32 +207,19 @@ func (s *Server) listWorkoutRuns(ctx context.Context, req mcp.CallToolRequest) (
 		return mcp.NewToolResultError(err.Error()), nil
 	}
 
-	plans := s.planNames(ctx)
-	out := []runView{}
-
-	// Runs come newest first, a page at a time, until one starts before from.
-	for offset := 0; ; offset += runsPageSize {
-
-		var page []database.WorkoutLogWithSteps
-		path := "/api/workoutlogs?n=" + strconv.Itoa(runsPageSize) + "&offset=" + strconv.Itoa(offset)
-		if err := s.callAPI(ctx, "GET", path, nil, &page); err != nil {
-			return result(nil, err)
-		}
-
-		for _, l := range page {
-			start := l.WorkoutLog.StartTime.Time()
-			if start.Before(from) {
-				return result(out, nil)
-			}
-			if !start.After(to) {
-				out = append(out, compactRun(l, tz, plans))
-			}
-		}
-
-		if len(page) < runsPageSize {
-			return result(out, nil)
-		}
+	logs, err := pageBack(ctx, s, "/api/workoutlogs", from, to,
+		func(l database.WorkoutLogWithSteps) time.Time { return l.WorkoutLog.StartTime.Time() })
+	if err != nil {
+		return result(nil, err)
 	}
+
+	plans := s.planNames(ctx)
+	out := make([]runView, 0, len(logs))
+	for _, l := range logs {
+		out = append(out, compactRun(l, tz, plans))
+	}
+
+	return result(out, nil)
 }
 
 // sessionView is one session of an exercise.

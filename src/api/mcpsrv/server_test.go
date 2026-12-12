@@ -125,7 +125,11 @@ func TestMCPWorkoutTools(t *testing.T) {
 	}
 	assert.ElementsMatch(
 		t,
-		[]string{"get_settings", "list_workouts", "list_workout_runs", "get_exercise_history", "list_plans"},
+		[]string{
+			"get_settings", "list_workouts", "list_workout_runs", "get_exercise_history", "list_plans",
+			"list_food_logs", "list_foods", "list_body_logs", "list_timespans", "list_activities", "list_reminders",
+			"list_goals",
+		},
 		names,
 	)
 
@@ -173,6 +177,54 @@ func TestMCPToolsKeepToTheTokensScopes(t *testing.T) {
 	tok := s.token(t, "food:read")
 
 	text, isErr := s.callTool(t, tok, "list_workouts", nil)
+	assert.True(t, isErr)
+	assert.Contains(t, text, "not allowed")
+}
+
+func TestMCPReadTools(t *testing.T) {
+
+	s := newTestServer(t)
+	tok := s.token(t, "food:read,body:read,time:read,goals:read")
+
+	text, isErr := s.callTool(t, tok, "list_food_logs", map[string]any{"totals_only": true})
+	require.False(t, isErr, text)
+	var food foodLogsView
+	require.NoError(t, json.Unmarshal([]byte(text), &food))
+	assert.NotEmpty(t, food.Days)
+	assert.Empty(t, food.Logs, "totals only")
+	assert.Positive(t, food.Days[0].Calories)
+
+	text, isErr = s.callTool(
+		t,
+		tok,
+		"list_food_logs",
+		map[string]any{"from": time.Now().AddDate(0, 0, -2).Format("2006-01-02")},
+	)
+	require.False(t, isErr, text)
+	require.NoError(t, json.Unmarshal([]byte(text), &food))
+	assert.NotEmpty(t, food.Logs)
+	assert.LessOrEqual(t, len(food.Days), 3)
+
+	text, isErr = s.callTool(t, tok, "list_body_logs", nil)
+	require.False(t, isErr, text)
+	assert.Contains(t, text, `"values":[`)
+
+	text, isErr = s.callTool(t, tok, "list_timespans", nil)
+	require.False(t, isErr, text)
+	assert.Contains(t, text, `"tags":[`)
+
+	for _, name := range []string{"list_foods", "list_activities", "list_reminders", "list_goals"} {
+		text, isErr = s.callTool(t, tok, name, nil)
+		require.False(t, isErr, name+": "+text)
+		assert.NotContains(t, text, "user_id", name)
+		assert.True(t, strings.HasPrefix(text, "["), name)
+	}
+
+	text, isErr = s.callTool(t, tok, "list_food_logs", map[string]any{"from": "last week"})
+	assert.True(t, isErr)
+	assert.Contains(t, text, "YYYY-MM-DD")
+
+	text, isErr = s.callTool(t, s.token(t, "food:read"), "list_body_logs", nil)
 	assert.True(t, isErr)
 	assert.Contains(t, text, "not allowed")
 }
