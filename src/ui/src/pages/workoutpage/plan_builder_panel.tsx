@@ -10,6 +10,7 @@ import {Icon} from '../../components/icons';
 import {UnitLabel} from '../../utils/workout_units';
 import {ParseStructure, TargetText, WorkoutStructure} from './structure';
 import {
+    ApplyPlanRules,
     EmptyPlanStructure,
     FillPlanRow,
     ParsePlanStructure,
@@ -19,6 +20,7 @@ import {
     PlanChanged,
     PlanField,
     PlanRow,
+    PlanRuleProjection,
     PlanRows,
     PlanSlot,
     PlanStructure,
@@ -157,6 +159,7 @@ type RowFillProps = {
     structure: WorkoutStructure;
     slot: PlanSlot;
     row: PlanRow;
+    week: number;
     name: string;
     weeks: number;
     tms: PlanTM[];
@@ -165,11 +168,12 @@ type RowFillProps = {
 
 type FillPattern = 'linear' | 'double' | 'fivethreeone';
 
-// Fills the reps and weight of one row across every week from a pattern.
-function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProps) {
-    const saved = structure.sets[row.setIdx].steps[row.stepIdx];
+// Fills the reps and weight of one row from week on with a pattern; earlier weeks are kept.
+function RowFill({structure, slot, row, week, name, weeks, tms, onChange}: RowFillProps) {
+    const saved = PlanStructureAt(structure, slot, week, tms).sets[row.setIdx].steps[row.stepIdx];
     const unit = UnitLabel(saved.unit);
     const defaultStep = saved.unit === 'lb' ? 5 : 2.5;
+    const count = weeks - week + 1;
     const [pattern, setPattern] = useState<FillPattern>('linear');
     const [start, setStart] = useState<number>(saved.weight);
     const [step, setStep] = useState<number>(defaultStep);
@@ -188,7 +192,7 @@ function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProp
             return;
         }
         if (pattern === 'fivethreeone') {
-            const weeksTargets = FiveThreeOne(weeks);
+            const weeksTargets = FiveThreeOne(count);
             onChange(
                 sameExercise.reduce(
                     (acc, r, k) =>
@@ -197,7 +201,8 @@ function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProp
                             acc,
                             r,
                             weeksTargets.map((w) => w[k]),
-                            tms
+                            tms,
+                            week
                         ),
                     slot
                 )
@@ -205,9 +210,9 @@ function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProp
         } else {
             const targets =
                 pattern === 'linear'
-                    ? LinearWeights(start, step, weeks)
-                    : DoubleProgression(start, step, minReps, maxReps, weeks);
-            onChange(FillPlanRow(structure, slot, row, targets, tms));
+                    ? LinearWeights(start, step, count)
+                    : DoubleProgression(start, step, minReps, maxReps, count);
+            onChange(FillPlanRow(structure, slot, row, targets, tms, week));
         }
         if (detailsRef.current) {
             detailsRef.current.open = false;
@@ -218,7 +223,7 @@ function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProp
 
     return (
         <details ref={detailsRef} className="flex flex-col gap-2">
-            <summary>{t.plan_fill_weeks}</summary>
+            <summary>{t.plan_fill_weeks(week)}</summary>
             <div className="flex flex-col gap-2">
                 <label className="flex flex-col gap-1">
                     {t.plan_fill_pattern}
@@ -235,7 +240,7 @@ function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProp
                 </label>
                 <small>
                     {pattern === 'linear'
-                        ? t.plan_fill_help_linear
+                        ? t.plan_fill_help_linear(week)
                         : pattern === 'double'
                           ? t.plan_fill_help_double
                           : t.plan_fill_help_531}
@@ -280,7 +285,7 @@ function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProp
                         onValueChange={setStep}
                     />
                 </div>
-                <small>{t.plan_fill_replaces}</small>
+                <small>{t.plan_fill_replaces(week)}</small>
                 <button className="self-start" disabled={!canFill} onClick={onFill}>
                     {t.plan_fill_apply}
                 </button>
@@ -295,13 +300,15 @@ type SlotWeekProps = {
     week: number;
     weeks: number;
     tms: PlanTM[];
+    rules: PlanRule[];
+    slotExercises: Array<Set<number>>;
     workout: TblUserWorkout | undefined;
     exerciseMap: Map<number, TblUserExercise>;
     onChange: (slot: PlanSlot) => void;
 };
 
 // The targets of one plan workout in one week, editable.
-function SlotWeek({slot, slotIdx, week, weeks, tms, workout, exerciseMap, onChange}: SlotWeekProps) {
+function SlotWeek({slot, slotIdx, week, weeks, tms, rules, slotExercises, workout, exerciseMap, onChange}: SlotWeekProps) {
     const structure = useMemo(() => (workout ? ParseStructure(workout.structure) : null), [workout]);
     const title = `${slotIdx + 1}. ${workout ? workout.name : t.plan_deleted_workout}`;
 
@@ -315,6 +322,7 @@ function SlotWeek({slot, slotIdx, week, weeks, tms, workout, exerciseMap, onChan
 
     const rows = PlanRows(structure);
     const at = PlanStructureAt(structure, slot, week, tms);
+    const projected = ApplyPlanRules(at, PlanRuleProjection(rules, slotExercises, week, slotIdx));
 
     return (
         <div className="surface-2 flex flex-col gap-2">
@@ -362,11 +370,16 @@ function SlotWeek({slot, slotIdx, week, weeks, tms, workout, exerciseMap, onChan
                             )}
                         </div>
                         {changed && <small>{t.plan_changed_this_week}</small>}
+                        {r.kind === 'weighted' && rules.some((x) => x.exercise_id === r.exercise_id) && (
+                            <small>{t.plan_auto_preview(cellText(projected, r, undefined))}</small>
+                        )}
                         {r.kind === 'weighted' && (
                             <RowFill
+                                key={week}
                                 structure={structure}
                                 slot={slot}
                                 row={r}
+                                week={week}
                                 name={name}
                                 weeks={weeks}
                                 tms={tms}
@@ -530,47 +543,64 @@ function ProgressionRules({plan, workoutMap, exerciseMap, onChange}: Progression
 
 type WeeksTableProps = {
     plan: PlanStructure;
+    slotExercises: Array<Set<number>>;
     workoutMap: Map<number, TblUserWorkout>;
     exerciseMap: Map<number, TblUserExercise>;
 };
 
 // Every target of every week, one row per exercise and one column per week.
-function WeeksTable({plan, workoutMap, exerciseMap}: WeeksTableProps) {
+// With auto, weights move on by the plan's rules as if every run hit its targets.
+function WeeksTable({plan, slotExercises, workoutMap, exerciseMap}: WeeksTableProps) {
     const weeks = Array.from({length: plan.weeks}, (_, i) => i + 1);
+    const [auto, setAuto] = useState<boolean>(true);
+    const showAuto = auto && plan.rules.length > 0;
     return (
-        <div className="overflow-x-auto">
-            <table>
-                <thead>
-                    <tr>
-                        <th scope="col">{t.plan_exercise}</th>
-                        {weeks.map((w) => (
-                            <th key={w} scope="col">
-                                {t.plan_week(w)}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {plan.slots.flatMap((slot, slotIdx) => {
-                        const workout = workoutMap.get(slot.workout_id);
-                        if (!workout) {
-                            return [];
-                        }
-                        const structure = ParseStructure(workout.structure);
-                        const byWeek = weeks.map((w) => PlanStructureAt(structure, slot, w, plan.tms));
-                        return PlanRows(structure).map((r) => (
-                            <tr key={`${slotIdx}-${r.exercise_id}-${r.nth}`}>
-                                <th scope="row">
-                                    {`${slotIdx + 1}. ${exerciseMap.get(r.exercise_id)?.name ?? t.workout_deleted_exercise}`}
+        <div className="flex flex-col gap-2">
+            {plan.rules.length > 0 && (
+                <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />
+                    {t.plan_show_auto}
+                </label>
+            )}
+            <div className="overflow-x-auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">{t.plan_exercise}</th>
+                            {weeks.map((w) => (
+                                <th key={w} scope="col">
+                                    {t.plan_week(w)}
                                 </th>
-                                {byWeek.map((s, i) => (
-                                    <td key={i}>{cellText(s, r, PlanWeightPct(slot, i + 1, r))}</td>
-                                ))}
-                            </tr>
-                        ));
-                    })}
-                </tbody>
-            </table>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {plan.slots.flatMap((slot, slotIdx) => {
+                            const workout = workoutMap.get(slot.workout_id);
+                            if (!workout) {
+                                return [];
+                            }
+                            const structure = ParseStructure(workout.structure);
+                            const byWeek = weeks.map((w) => {
+                                const at = PlanStructureAt(structure, slot, w, plan.tms);
+                                return showAuto
+                                    ? ApplyPlanRules(at, PlanRuleProjection(plan.rules, slotExercises, w, slotIdx))
+                                    : at;
+                            });
+                            return PlanRows(structure).map((r) => (
+                                <tr key={`${slotIdx}-${r.exercise_id}-${r.nth}`}>
+                                    <th scope="row">
+                                        {`${slotIdx + 1}. ${exerciseMap.get(r.exercise_id)?.name ?? t.workout_deleted_exercise}`}
+                                    </th>
+                                    {byWeek.map((s, i) => (
+                                        <td key={i}>{cellText(s, r, PlanWeightPct(slot, i + 1, r))}</td>
+                                    ))}
+                                </tr>
+                            ));
+                        })}
+                    </tbody>
+                </table>
+            </div>
         </div>
     );
 }
@@ -590,6 +620,16 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
 
     const workoutMap = useMemo(() => new Map(p.workouts.map((w) => [w.id, w])), [p.workouts]);
     const exerciseMap = useMemo(() => new Map(p.exercises.map((e) => [e.id, e])), [p.exercises]);
+    // The weighted exercises of each workout of the plan, to preview its rules.
+    const slotExercises = useMemo(
+        () =>
+            plan.slots.map((slot) => {
+                const w = workoutMap.get(slot.workout_id);
+                const rows = w ? PlanRows(ParseStructure(w.structure)) : [];
+                return new Set(rows.filter((r) => r.kind === 'weighted').map((r) => r.exercise_id));
+            }),
+        [plan.slots, workoutMap]
+    );
 
     // The week being edited stays inside the plan when weeks shrink.
     const shownWeek = Math.min(week, plan.weeks);
@@ -798,6 +838,8 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                                 week={shownWeek}
                                 weeks={plan.weeks}
                                 tms={plan.tms}
+                                rules={plan.rules}
+                                slotExercises={slotExercises}
                                 workout={workoutMap.get(slot.workout_id)}
                                 exerciseMap={exerciseMap}
                                 onChange={(next) => updateSlots((ss) => ss.map((x, j) => (j === i ? next : x)))}
@@ -809,7 +851,7 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                 {plan.slots.length > 0 && plan.weeks > 1 && (
                     <details className="flex flex-col gap-2">
                         <summary>{t.plan_all_weeks}</summary>
-                        <WeeksTable plan={plan} workoutMap={workoutMap} exerciseMap={exerciseMap} />
+                        <WeeksTable plan={plan} slotExercises={slotExercises} workoutMap={workoutMap} exerciseMap={exerciseMap} />
                     </details>
                 )}
             </div>

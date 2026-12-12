@@ -3,7 +3,17 @@ import {StepKind, TblUserPlan, TblUserWorkout, WorkoutLogWithSteps, WorkoutUnit}
 import {ConvertUnit} from '../../utils/workout_units';
 import {ParseStructure, StringifyStructure, WorkoutStep, WorkoutStructure} from './structure';
 import {RowTargets} from './plan_templates';
-import {PlanRule, ReplayRule, RoundWeight, RuleSession, RuleState, RuleWeight, SessionHit} from './plan_rules';
+import {
+    PlanRule,
+    ProjectRule,
+    ReplayRule,
+    RoundWeight,
+    RuleSession,
+    RuleState,
+    RuleWeight,
+    RunsBefore,
+    SessionHit,
+} from './plan_rules';
 
 // The values a plan week can change in one step. rounds is the rounds of the set holding the step.
 export const PlanFields = ['rounds', 'seconds', 'reps', 'weight', 'distance'] as const;
@@ -282,12 +292,19 @@ export const SetPlanWeightPct = (slot: PlanSlot, week: number, r: PlanRow, pct: 
     });
 
 // FillPlanRow returns the slot with the reps and weight (or percent) of row set from targets, one per week
-// from week 1. Earlier reps, weight and percent changes of the row are dropped first, and a week
-// equal to the week before stores nothing.
-export const FillPlanRow = (w: WorkoutStructure, slot: PlanSlot, r: PlanRow, targets: RowTargets[], tms: PlanTM[]): PlanSlot => {
+// from week from on. The row's reps, weight and percent changes from that week on are dropped
+// first, so earlier weeks stay as they were, and a week equal to the week before stores nothing.
+export const FillPlanRow = (
+    w: WorkoutStructure,
+    slot: PlanSlot,
+    r: PlanRow,
+    targets: RowTargets[],
+    tms: PlanTM[],
+    from = 1
+): PlanSlot => {
     const changes = slot.changes
         .map((c) => {
-            if (!sameRow(c, r)) {
+            if (!sameRow(c, r) || c.week < from) {
                 return c;
             }
             const next = {...c};
@@ -299,14 +316,15 @@ export const FillPlanRow = (w: WorkoutStructure, slot: PlanSlot, r: PlanRow, tar
         .filter((c) => c.weight_pct !== undefined || PlanFields.some((f) => c[f] !== undefined));
     let out: PlanSlot = {...slot, changes};
     targets.forEach((x, i) => {
+        const week = from + i;
         if (x.reps !== undefined) {
-            out = SetPlanValue(w, out, i + 1, r, 'reps', x.reps, tms);
+            out = SetPlanValue(w, out, week, r, 'reps', x.reps, tms);
         }
         if (x.weight !== undefined) {
-            out = SetPlanValue(w, out, i + 1, r, 'weight', x.weight, tms);
+            out = SetPlanValue(w, out, week, r, 'weight', x.weight, tms);
         }
         if (x.weight_pct !== undefined) {
-            out = SetPlanWeightPct(out, i + 1, r, x.weight_pct);
+            out = SetPlanWeightPct(out, week, r, x.weight_pct);
         }
     });
     return out;
@@ -405,6 +423,31 @@ export const ApplyPlanRules = (
     }
     return out;
 };
+
+// PlanRuleProjection returns the rule states of workout slotIdx in week as if every earlier run of
+// the plan hit its targets, for previewing. slotExercises[i] holds the weighted exercises of workout i.
+export const PlanRuleProjection = (
+    rules: PlanRule[],
+    slotExercises: Array<Set<number>>,
+    week: number,
+    slotIdx: number
+): Map<number, {rule: PlanRule; state: RuleState}> =>
+    new Map(
+        rules.map((rule) => [
+            rule.exercise_id,
+            {
+                rule,
+                state: ProjectRule(
+                    rule,
+                    RunsBefore(
+                        slotExercises.map((x) => x.has(rule.exercise_id)),
+                        week,
+                        slotIdx
+                    )
+                ),
+            },
+        ])
+    );
 
 // PlanWorkoutAt returns the workout with the targets of the plan's week, moved on by its rules'
 // states, to run.

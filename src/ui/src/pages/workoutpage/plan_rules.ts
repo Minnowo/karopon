@@ -96,3 +96,15 @@ export const RoundWeight = (v: number, unit: string): number => {
 // so a weight the plan gives stays as typed; the result is never below 0.
 export const RuleWeight = (weight: number, offset: number, unit: string): number =>
     Math.max(0, weight + RoundWeight(offset, unit));
+
+// RunsBefore counts the runs of an exercise before workout slotIdx of week, when the plan's
+// workouts are run in order from week 1. slotHas[i] tells whether workout i has the exercise.
+export const RunsBefore = (slotHas: boolean[], week: number, slotIdx: number): number =>
+    (week - 1) * slotHas.filter(Boolean).length + slotHas.slice(0, slotIdx).filter(Boolean).length;
+
+// ProjectRule is a rule's state after hits runs that all hit their targets, for previewing a plan.
+export const ProjectRule = (rule: PlanRule, hits: number): RuleState =>
+    ReplayRule(
+        rule,
+        Array.from({length: hits}, () => ({hit: true, top_weight: 0}))
+    );

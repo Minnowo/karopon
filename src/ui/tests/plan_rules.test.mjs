@@ -1,7 +1,7 @@
 // Tests for replaying a plan's progression rules over its past sessions. Run with: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ReplayRule, RuleWeight, SessionHit} from '../src/pages/workoutpage/plan_rules.ts';
+import {ProjectRule, ReplayRule, RuleWeight, RunsBefore, SessionHit} from '../src/pages/workoutpage/plan_rules.ts';
 
 const linear = {exercise_id: 5, kind: 'linear', step: 2.5, unit: 'kg'};
 const double = {exercise_id: 5, kind: 'double', step: 5, unit: 'kg', min_reps: 8, max_reps: 10};
@@ -62,4 +62,19 @@ test('a rule keeps the plan weight exact and rounds only what it adds', () => {
 
 test('a rule never makes a weight negative', () => {
     assert.equal(RuleWeight(5, -10, 'kg'), 0);
+});
+
+test('runs before a workout count every earlier workout with the exercise, in order', () => {
+    const has = [true, false, true];
+    assert.equal(RunsBefore(has, 1, 0), 0);
+    assert.equal(RunsBefore(has, 1, 1), 1);
+    assert.equal(RunsBefore(has, 1, 2), 1);
+    assert.equal(RunsBefore(has, 2, 0), 2);
+    assert.equal(RunsBefore(has, 3, 2), 5);
+});
+
+test('a projected rule is the rule after that many hits', () => {
+    assert.deepEqual(ProjectRule(linear, 0), {weight_offset: 0});
+    assert.deepEqual(ProjectRule(linear, 4), {weight_offset: 10});
+    assert.deepEqual(ProjectRule(double, 3), {weight_offset: 5, reps: 8});
 });
