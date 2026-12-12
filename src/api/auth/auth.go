@@ -200,14 +200,25 @@ func withAccessToken(r *http.Request, tokenProvider TokenProvider, token string)
 
 	logger.Debug().Int("userID", user.ID).Str("path", r.URL.Path).Msg("Access token accepted")
 
+	return PutAccessToken(r, user, scopes)
+}
+
+// PutAccessToken adds the user and scopes of a checked personal access token to the request, as
+// ParseAuth does.
+func PutAccessToken(r *http.Request, user *database.TblUser, scopes database.AccessScopes) *http.Request {
 	return putScopes(PutUser(r, user), scopes)
 }
 
 // GetScopes returns the scopes of the personal access token the request was made with, and true;
 // or false for a request made with a login session (which has every scope) or no login.
 func GetScopes(r *http.Request) (database.AccessScopes, bool) {
+	return ContextScopes(r.Context())
+}
 
-	s, ok := r.Context().Value(ctxScopesKey).(database.AccessScopes)
+// ContextScopes is GetScopes for a context taken from a request.
+func ContextScopes(ctx context.Context) (database.AccessScopes, bool) {
+
+	s, ok := ctx.Value(ctxScopesKey).(database.AccessScopes)
 
 	return s, ok
 }

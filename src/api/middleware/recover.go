@@ -40,7 +40,7 @@ func Recoverer(next http.Handler) http.Handler {
 			log.
 				Error().
 				Str("method", r.Method).
-				Stringer("url", r.URL).
+				Str("path", r.URL.Path).
 				Bytes("stack", debug.Stack()).
 				Msgf("recovering from panic: %v", rvr)
 

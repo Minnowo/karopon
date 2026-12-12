@@ -2,7 +2,7 @@
 // areas of data it is given, each read or read and change.
 import {useEffect, useId, useState} from 'preact/hooks';
 import {TblUserAccessToken} from '../api/types';
-import {ApiDeleteAccessToken, ApiError, ApiGetAccessTokens, ApiNewAccessToken} from '../api/api';
+import {ApiDeleteAccessToken, ApiError, ApiGetAccessTokens, ApiNewAccessToken, GetApiBase} from '../api/api';
 import {ErrorDiv, ErrorDivMsg} from '../components/error_div';
 import {FieldError} from '../components/field_error';
 import {DropdownButton} from '../components/drop_down_button';
@@ -187,20 +187,40 @@ function NewTokenDialog({
 }
 
 // A token just made, shown once so it can be copied.
+// mcpURL is the address an AI app connects to with the token: the server's /mcp, with the token
+// and this browser's time zone, so dates in tool results are the user's local ones.
+const mcpURL = (secret: string): string => {
+    const url = new URL('/mcp', GetApiBase() || window.location.origin);
+    url.searchParams.set('token', secret);
+    url.searchParams.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    return url.toString();
+};
+
+// A field showing a value to copy, with its own copy button.
+function CopyField({label, value, copyLabel}: {label: string; value: string; copyLabel: string}) {
+    return (
+        <div className="flex flex-col gap-1">
+            <label className="flex flex-col gap-1">
+                {label}
+                <input className="w-full font-mono" readOnly value={value} onFocus={(e) => e.currentTarget.select()} />
+            </label>
+            <button className="self-end" onClick={() => void CopyText(value)}>
+                {copyLabel}
+            </button>
+        </div>
+    );
+}
+
+// A token just made, shown once so it can be copied: as an MCP URL for an AI app, or on its own.
 function NewSecret({secret, onDone}: {secret: string; onDone: () => void}) {
     return (
-        <div className="surface-1 surface-border border-c-success flex flex-col gap-2">
-            <label className="flex flex-col gap-1">
-                {t.tokens_secret_label}
-                <input className="w-full font-mono" readOnly value={secret} onFocus={(e) => e.currentTarget.select()} />
-            </label>
+        <div className="surface-1 surface-border border-c-success flex flex-col gap-3">
+            <CopyField label={t.tokens_mcp_url_label} value={mcpURL(secret)} copyLabel={t.tokens_copy_url} />
+            <CopyField label={t.tokens_secret_label} value={secret} copyLabel={t.tokens_copy} />
             <small>{t.tokens_copy_now}</small>
-            <div className="flex justify-end gap-2">
-                <button onClick={() => void CopyText(secret)}>{t.tokens_copy}</button>
-                <button className="btn-success" onClick={onDone}>
-                    {t.common_done}
-                </button>
-            </div>
+            <button className="btn-success self-end" onClick={onDone}>
+                {t.common_done}
+            </button>
         </div>
     );
 }
