@@ -14,6 +14,12 @@ import (
 	"github.com/mark3labs/mcp-go/server"
 )
 
+// maxRangeDays caps a date range, so one call stays well inside the server's write timeout.
+const maxRangeDays = 366
+
+// errRangeTooLong is a date range over maxRangeDays.
+var errRangeTooLong = errors.New("a date range covers at most a year; ask for a shorter one")
+
 // errBadDate is a date argument that is not YYYY-MM-DD.
 var errBadDate = errors.New("dates are written YYYY-MM-DD")
 
@@ -106,6 +112,10 @@ func dateRange(req mcp.CallToolRequest, tz *time.Location) (time.Time, time.Time
 			return time.Time{}, time.Time{}, fmt.Errorf("from: %w, e.g. %s", errBadDate, now.Format("2006-01-02"))
 		}
 		from = d
+	}
+
+	if from.Before(to.AddDate(0, 0, -maxRangeDays-1)) {
+		return time.Time{}, time.Time{}, errRangeTooLong
 	}
 
 	return from, to, nil

@@ -360,3 +360,26 @@ func TestMCPWriteTools(t *testing.T) {
 	assert.True(t, isErr)
 	assert.Contains(t, text, "deadlift")
 }
+
+func TestMCPLimits(t *testing.T) {
+
+	s := newTestServer(t)
+	tok := s.token(t, "food:read,workout:write")
+
+	text, isErr := s.callTool(t, tok, "list_food_logs", map[string]any{"from": "2015-01-01"})
+	assert.True(t, isErr)
+	assert.Contains(t, text, "at most a year")
+
+	// Timed sets longer than the minutes given stretch the run instead of running past its end.
+	text, isErr = s.callTool(t, tok, "log_workout_run", map[string]any{
+		"name": "plank test", "minutes": 1,
+		"exercises": []any{map[string]any{"name": "plank", "sets": []any{
+			map[string]any{"seconds": 90}, map[string]any{"seconds": 90},
+		}}},
+	})
+	require.False(t, isErr, text)
+	var run runView
+	require.NoError(t, json.Unmarshal([]byte(text), &run))
+	assert.Equal(t, 3, run.Minutes)
+	assert.Equal(t, []string{"90s", "90s"}, run.Exercises[0].Done)
+}

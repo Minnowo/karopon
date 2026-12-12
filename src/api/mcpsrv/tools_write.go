@@ -383,8 +383,13 @@ func (s *Server) stopTimer(ctx context.Context, req mcp.CallToolRequest) (*mcp.C
 	id := req.GetInt("id", 0)
 	now := time.Now()
 
-	// Running timers started recently; a week back covers any a person would still have running.
-	spans, err := pageBack(ctx, s, "/api/timespans/tagged", now.AddDate(0, 0, -7), now,
+	// Running timers started recently: a week back covers any a person would still have running.
+	// A timer named by id is looked for over the longest range a tool allows.
+	back := -7
+	if id > 0 {
+		back = -maxRangeDays
+	}
+	spans, err := pageBack(ctx, s, "/api/timespans/tagged", now.AddDate(0, 0, back), now,
 		func(l database.TaggedTimespan) time.Time { return l.Timespan.StartTime.Time() })
 	if err != nil {
 		return result(nil, err)
@@ -496,7 +501,8 @@ func (s *Server) logWorkoutRun(ctx context.Context, req mcp.CallToolRequest) (*m
 	if minutes <= 0 {
 		minutes = defaultRunMinutes
 	}
-	stop := start.Add(time.Duration(minutes * float64(time.Minute)))
+	// The run lasts at least as long as its sets: timed ones their seconds, others a second each.
+	stop := start.Add(max(time.Duration(minutes*float64(time.Minute)), timed+time.Duration(untimed)*time.Second))
 
 	// A set's time is the length of its segment. Timed sets get their seconds; the others share
 	// what is left of the run evenly, at least a second each so none reads as skipped.
