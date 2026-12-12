@@ -113,7 +113,7 @@ export const EventsPage = (state: BaseState) => {
 
     return (
         <>
-            <div className="w-full flex justify-evenly my-4">
+            <div className="w-full flex justify-evenly mb-4">
                 <button
                     onClick={() => {
                         setShowNewEventPanel(true);
