@@ -285,7 +285,7 @@ export const SetPlanWeightPct = (slot: PlanSlot, week: number, r: PlanRow, pct: 
         }
     });
 
-// FillPlanRow returns the slot with the reps and weight of row set from targets, one per week
+// FillPlanRow returns the slot with the reps and weight (or percent) of row set from targets, one per week
 // from week 1. Earlier reps, weight and percent changes of the row are dropped first, and a week
 // equal to the week before stores nothing.
 export const FillPlanRow = (w: WorkoutStructure, slot: PlanSlot, r: PlanRow, targets: RowTargets[], tms: PlanTM[]): PlanSlot => {
@@ -308,6 +308,9 @@ export const FillPlanRow = (w: WorkoutStructure, slot: PlanSlot, r: PlanRow, tar
         }
         if (x.weight !== undefined) {
             out = SetPlanValue(w, out, i + 1, r, 'weight', x.weight, tms);
+        }
+        if (x.weight_pct !== undefined) {
+            out = SetPlanWeightPct(out, i + 1, r, x.weight_pct);
         }
     });
     return out;

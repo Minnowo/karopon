@@ -33,7 +33,7 @@ import {
     SetPlanWeightPct,
     StringifyPlanStructure,
 } from './plan';
-import {DoubleProgression, LinearWeights} from './plan_templates';
+import {DoubleProgression, FIVE_THREE_ONE_SETS, FiveThreeOne, LinearWeights} from './plan_templates';
 import {messages as t} from '@i18n';
 
 type PlanBuilderPanelProps = {
@@ -161,7 +161,7 @@ type RowFillProps = {
     onChange: (slot: PlanSlot) => void;
 };
 
-type FillPattern = 'linear' | 'double';
+type FillPattern = 'linear' | 'double' | 'fivethreeone';
 
 // Fills the reps and weight of one row across every week from a pattern.
 function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProps) {
@@ -175,10 +175,38 @@ function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProp
     const [maxReps, setMaxReps] = useState<number>(saved.reps + 4);
     const detailsRef = useRef<HTMLDetailsElement>(null);
 
+    // 5/3/1 fills the first steps of the exercise, one per set, so it is offered on the first.
+    const sameExercise = PlanRows(structure).filter((x) => x.exercise_id === row.exercise_id && x.nth <= FIVE_THREE_ONE_SETS);
+    const offer531 = row.nth === 1;
+    const can531 = sameExercise.length === FIVE_THREE_ONE_SETS;
+    const canFill = pattern !== 'fivethreeone' || can531;
+
     const onFill = () => {
-        const targets =
-            pattern === 'linear' ? LinearWeights(start, step, weeks) : DoubleProgression(start, step, minReps, maxReps, weeks);
-        onChange(FillPlanRow(structure, slot, row, targets, tms));
+        if (!canFill) {
+            return;
+        }
+        if (pattern === 'fivethreeone') {
+            const weeksTargets = FiveThreeOne(weeks);
+            onChange(
+                sameExercise.reduce(
+                    (acc, r, k) =>
+                        FillPlanRow(
+                            structure,
+                            acc,
+                            r,
+                            weeksTargets.map((w) => w[k]),
+                            tms
+                        ),
+                    slot
+                )
+            );
+        } else {
+            const targets =
+                pattern === 'linear'
+                    ? LinearWeights(start, step, weeks)
+                    : DoubleProgression(start, step, minReps, maxReps, weeks);
+            onChange(FillPlanRow(structure, slot, row, targets, tms));
+        }
         if (detailsRef.current) {
             detailsRef.current.open = false;
         }
@@ -200,10 +228,19 @@ function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProp
                     >
                         <option value="linear">{t.plan_fill_linear}</option>
                         <option value="double">{t.plan_fill_double}</option>
+                        {offer531 && <option value="fivethreeone">{t.plan_fill_531}</option>}
                     </select>
                 </label>
-                <small>{pattern === 'linear' ? t.plan_fill_help_linear : t.plan_fill_help_double}</small>
-                <div className="flex flex-wrap items-end gap-2">
+                <small>
+                    {pattern === 'linear'
+                        ? t.plan_fill_help_linear
+                        : pattern === 'double'
+                          ? t.plan_fill_help_double
+                          : t.plan_fill_help_531}
+                </small>
+                {pattern === 'fivethreeone' && !can531 && <small>{t.plan_fill_531_needs_sets}</small>}
+                {pattern === 'fivethreeone' && can531 && !PlanTMOf(tms, row.exercise_id) && <small>{t.plan_fill_needs_tm}</small>}
+                <div className="flex flex-wrap items-end gap-2" hidden={pattern === 'fivethreeone'}>
                     <NumberInput
                         label={`${t.plan_fill_start_weight} (${unit})`}
                         ariaLabel={field(t.plan_fill_start_weight)}
@@ -242,7 +279,7 @@ function RowFill({structure, slot, row, name, weeks, tms, onChange}: RowFillProp
                     />
                 </div>
                 <small>{t.plan_fill_replaces}</small>
-                <button className="self-start" onClick={onFill}>
+                <button className="self-start" disabled={!canFill} onClick={onFill}>
                     {t.plan_fill_apply}
                 </button>
             </div>

@@ -781,6 +781,11 @@ export const messages = {
     plan_fill_add_weight: 'Then add',
     plan_fill_apply: 'Fill',
     plan_fill_field: (exercise: string, field: string) => `${exercise} ${field}`,
+    plan_fill_531: '5/3/1',
+    plan_fill_help_531:
+        'Sets 1 to 3 of this exercise follow 5/3/1 as a percent of the training max: 5s, 3s, then 5, 3 and 1, then an easy week. Do as many reps as you can on the last set of the first three weeks.',
+    plan_fill_531_needs_sets: 'For 5/3/1 the workout needs this exercise three times, once for each set.',
+    plan_fill_needs_tm: 'This exercise has no training max yet.',
     plan_training_maxes: 'Training maxes',
     plan_tm_label: (exercise: string) => `${exercise} training max`,
     plan_weight_as: (exercise: string) => `${exercise} weight as`,

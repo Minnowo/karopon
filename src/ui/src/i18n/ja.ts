@@ -772,6 +772,11 @@ export const messages = {
     plan_fill_add_weight: 'そのあと追加',
     plan_fill_apply: '入力',
     plan_fill_field: (exercise: string, field: string) => `${exercise}の${field}`,
+    plan_fill_531: '5/3/1',
+    plan_fill_help_531:
+        'この種目のセット1から3をトレーニングマックスの%で5/3/1に沿って入力します。5回の週、3回の週、5・3・1回の週、軽い週の順です。最初の3週は最後のセットをできるだけ多く行います。',
+    plan_fill_531_needs_sets: '5/3/1には、ワークアウトにこの種目がセットごとに1つずつ、計3つ必要です。',
+    plan_fill_needs_tm: 'この種目にはまだトレーニングマックスがありません。',
     plan_training_maxes: 'トレーニングマックス',
     plan_tm_label: (exercise: string) => `${exercise}のトレーニングマックス`,
     plan_weight_as: (exercise: string) => `${exercise}の重量の指定方法`,
