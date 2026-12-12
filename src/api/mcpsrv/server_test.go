@@ -2,6 +2,7 @@ package mcpsrv
 
 import (
 	"encoding/json"
+	"fmt"
 	"karopon/src/api/userreg"
 	v1 "karopon/src/api/v1"
 	"karopon/src/database"
@@ -125,11 +126,7 @@ func TestMCPWorkoutTools(t *testing.T) {
 	}
 	assert.ElementsMatch(
 		t,
-		[]string{
-			"get_settings", "list_workouts", "list_workout_runs", "get_exercise_history", "list_plans",
-			"list_food_logs", "list_foods", "list_body_logs", "list_timespans", "list_activities", "list_reminders",
-			"list_goals",
-		},
+		[]string{"get_settings", "list_workouts", "list_workout_runs", "get_exercise_history", "list_plans"},
 		names,
 	)
 
@@ -174,11 +171,10 @@ func TestMCPWorkoutTools(t *testing.T) {
 func TestMCPToolsKeepToTheTokensScopes(t *testing.T) {
 
 	s := newTestServer(t)
-	tok := s.token(t, "food:read")
 
-	text, isErr := s.callTool(t, tok, "list_workouts", nil)
-	assert.True(t, isErr)
-	assert.Contains(t, text, "not allowed")
+	code, out := s.rpc(t, s.token(t, "food:read"), "tools/call", map[string]any{"name": "list_workouts"})
+	require.Equal(t, http.StatusOK, code)
+	assert.Contains(t, fmt.Sprint(out["error"]), "not found", "a tool outside the token's scopes is not there")
 }
 
 func TestMCPReadTools(t *testing.T) {
@@ -224,7 +220,143 @@ func TestMCPReadTools(t *testing.T) {
 	assert.True(t, isErr)
 	assert.Contains(t, text, "YYYY-MM-DD")
 
-	text, isErr = s.callTool(t, s.token(t, "food:read"), "list_body_logs", nil)
+}
+
+// TestEveryToolDeclaresItsScope fails when a tool is added without s.add, which would hide it
+// from every token.
+func TestEveryToolDeclaresItsScope(t *testing.T) {
+
+	s := newTestServer(t)
+	tok := s.token(t, "food:write,body:write,workout:write,time:write,goals:write")
+
+	code, out := s.rpc(t, tok, "tools/list", map[string]any{})
+	require.Equal(t, http.StatusOK, code)
+	listed, _ := out["result"].(map[string]any)["tools"].([]any)
+	assert.Len(t, listed, 22, "every tool is listed for a token with every scope")
+}
+
+func TestMCPHidesToolsATokenCannotUse(t *testing.T) {
+
+	s := newTestServer(t)
+
+	code, out := s.rpc(t, s.token(t, "food:read"), "tools/list", map[string]any{})
+	require.Equal(t, http.StatusOK, code)
+	tools, _ := out["result"].(map[string]any)["tools"].([]any)
+	names := make([]string, 0, len(tools))
+	for _, tool := range tools {
+		names = append(names, tool.(map[string]any)["name"].(string))
+	}
+	assert.ElementsMatch(t, []string{"get_settings", "list_food_logs", "list_foods"}, names)
+}
+
+func TestMCPWriteTools(t *testing.T) {
+
+	s := newTestServer(t)
+	tok := s.token(t, "food:write,body:write,workout:write,time:write")
+
+	// A meal from saved foods; the macros come from the saved food.
+	text, isErr := s.callTool(t, tok, "log_meal", map[string]any{
+		"event": "mcp test snack", "when": "2026-12-01 15:30",
+		"foods": []any{map[string]any{"name": "Egg - Medium", "amount": 2}},
+	})
+	require.False(t, isErr, text)
+	var meal foodLogView
+	require.NoError(t, json.Unmarshal([]byte(text), &meal))
+	assert.Equal(t, "2026-12-01 15:30", meal.Date)
+	assert.Equal(t, []string{"egg - medium 2 egg"}, meal.Foods)
+	assert.InDelta(t, 11, meal.Protein, 0.01)
+
+	text, isErr = s.callTool(t, tok, "log_meal", map[string]any{
+		"event": "snack", "foods": []any{map[string]any{"name": "dragon fruit", "amount": 1}},
+	})
 	assert.True(t, isErr)
-	assert.Contains(t, text, "not allowed")
+	assert.Contains(t, text, "list_foods")
+
+	text, isErr = s.callTool(t, tok, "delete_meal", map[string]any{"id": meal.ID})
+	require.False(t, isErr, text)
+	text, _ = s.callTool(t, tok, "list_food_logs", map[string]any{"from": "2026-12-01", "to": "2026-12-01"})
+	assert.NotContains(t, text, `"event":"mcp test snack"`)
+
+	// Body measurements by name.
+	text, isErr = s.callTool(t, tok, "log_body_measurements", map[string]any{"values": map[string]any{"Weight": 80.5}})
+	require.False(t, isErr, text)
+	var body bodyLogView
+	require.NoError(t, json.Unmarshal([]byte(text), &body))
+	assert.Equal(t, []string{"weight: 80.5 kg"}, body.Values)
+
+	text, isErr = s.callTool(t, tok, "log_body_measurements", map[string]any{"values": map[string]any{"height": 180}})
+	assert.True(t, isErr)
+	assert.Contains(t, text, "weight", "lists the measurements there are")
+
+	text, isErr = s.callTool(t, tok, "delete_body_log", map[string]any{"id": body.ID})
+	require.False(t, isErr, text)
+
+	// Time: a finished entry, then a running timer stopped by id.
+	text, isErr = s.callTool(
+		t,
+		tok,
+		"log_time",
+		map[string]any{"tags": []any{"jp:reading"}, "minutes": 30, "note": "ch 4"},
+	)
+	require.False(t, isErr, text)
+	var span timespanView
+	require.NoError(t, json.Unmarshal([]byte(text), &span))
+	assert.Equal(
+		t,
+		timespanView{ID: span.ID, Start: span.Start, Minutes: 30, Tags: []string{"jp:reading"}, Note: "ch 4"},
+		span,
+	)
+
+	text, isErr = s.callTool(t, tok, "log_time", map[string]any{"tags": []any{"life:cleaning"}})
+	require.False(t, isErr, text)
+	require.NoError(t, json.Unmarshal([]byte(text), &span))
+	assert.True(t, span.Running)
+
+	text, isErr = s.callTool(t, tok, "stop_timer", map[string]any{"id": span.ID})
+	require.False(t, isErr, text)
+	var stopped []timespanView
+	require.NoError(t, json.Unmarshal([]byte(text), &stopped))
+	require.Len(t, stopped, 1)
+	assert.False(t, stopped[0].Running)
+
+	text, isErr = s.callTool(t, tok, "stop_timer", map[string]any{"id": span.ID})
+	assert.True(t, isErr, text)
+
+	text, isErr = s.callTool(t, tok, "log_time", map[string]any{"tags": []any{"reading"}})
+	assert.True(t, isErr)
+	assert.Contains(t, text, "namespace:name")
+
+	// A workout run, set by set, then a note, then deleted.
+	text, isErr = s.callTool(t, tok, "log_workout_run", map[string]any{
+		"name": "deadlift day", "when": "2026-12-02 18:00", "minutes": 20,
+		"exercises": []any{
+			map[string]any{"name": "deadlift", "sets": []any{
+				map[string]any{"reps": 5, "weight": 100}, map[string]any{"reps": 5, "weight": 105},
+			}},
+			map[string]any{"name": "plank", "sets": []any{map[string]any{"seconds": 45}}},
+		},
+	})
+	require.False(t, isErr, text)
+	var run runView
+	require.NoError(t, json.Unmarshal([]byte(text), &run))
+	assert.Equal(t, "2026-12-02 18:00", run.Date)
+	assert.Equal(t, 20, run.Minutes)
+	assert.Equal(t, []exerciseView{
+		{Name: "deadlift", Unit: "kg", Targets: []string{"5 x 100", "5 x 105"}, Done: []string{"5 x 100", "5 x 105"}},
+		{Name: "plank", Target: "45s", Done: []string{"45s"}},
+	}, run.Exercises)
+
+	text, isErr = s.callTool(t, tok, "set_workout_run_note", map[string]any{"id": run.ID, "note": "felt strong"})
+	require.False(t, isErr, text)
+	assert.Contains(t, text, `"note":"felt strong"`)
+	assert.Contains(t, text, `"5 x 105"`, "the sets are kept")
+
+	text, isErr = s.callTool(t, tok, "delete_workout_run", map[string]any{"id": run.ID})
+	require.False(t, isErr, text)
+
+	text, isErr = s.callTool(t, tok, "log_workout_run", map[string]any{
+		"name": "x", "exercises": []any{map[string]any{"name": "curls", "sets": []any{map[string]any{"reps": 5}}}},
+	})
+	assert.True(t, isErr)
+	assert.Contains(t, text, "deadlift")
 }

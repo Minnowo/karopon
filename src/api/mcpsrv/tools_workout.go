@@ -146,19 +146,19 @@ func (s *Server) exerciseNames(ctx context.Context) (map[int]string, []database.
 
 func (s *Server) addWorkoutTools(m *server.MCPServer) {
 
-	m.AddTool(mcp.NewTool("list_workouts",
+	s.add(m, readTool(database.AreaWorkout), mcp.NewTool("list_workouts",
 		mcp.WithDescription("The user's saved workouts: their sets, rounds and each step's target."),
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.listWorkouts)
 
-	m.AddTool(mcp.NewTool("list_workout_runs",
+	s.add(m, readTool(database.AreaWorkout), mcp.NewTool("list_workout_runs",
 		mcp.WithDescription("Workouts the user did, newest first, with every set of every exercise: "+
 			"the target and what was done (reps x weight, reps, seconds or distance; \"skipped\" for a skipped set)."),
 		fromArg, toArg,
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.listWorkoutRuns)
 
-	m.AddTool(mcp.NewTool(
+	s.add(m, readTool(database.AreaWorkout), mcp.NewTool(
 		"get_exercise_history",
 		mcp.WithDescription("Every recent session of one exercise, newest first, with the heaviest set and the best "+
 			"estimated one rep max (Brzycki, from sets of 12 reps or fewer)."),
@@ -171,7 +171,7 @@ func (s *Server) addWorkoutTools(m *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.getExerciseHistory)
 
-	m.AddTool(mcp.NewTool("list_plans",
+	s.add(m, readTool(database.AreaWorkout), mcp.NewTool("list_plans",
 		mcp.WithDescription("The user's training plans: their workouts in order, where each plan is up to and the "+
 			"next workout, training maxes and auto progression rules."),
 		mcp.WithReadOnlyHintAnnotation(true),

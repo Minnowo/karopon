@@ -18,7 +18,7 @@ var (
 // addReadTools adds the read tools for food, body, time and goals.
 func (s *Server) addReadTools(m *server.MCPServer) {
 
-	m.AddTool(mcp.NewTool("list_food_logs",
+	s.add(m, readTool(database.AreaFood), mcp.NewTool("list_food_logs",
 		mcp.WithDescription("What the user ate, newest first: each meal's foods and portions, and grams of protein, "+
 			"carb, fibre, fat and net carbs, plus blood glucose and insulin when recorded. Also totals by day with kcal."),
 		fromArg, toArg,
@@ -26,21 +26,21 @@ func (s *Server) addReadTools(m *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.listFoodLogs)
 
-	m.AddTool(mcp.NewTool(
+	s.add(m, readTool(database.AreaFood), mcp.NewTool(
 		"list_foods",
 		mcp.WithDescription(
-			"The user's saved foods: name, portion and unit, and grams of protein, carb, fibre and fat in that portion.",
+			"The user's saved foods with grams of protein, carb, fibre and fat per 100 g or ml, or per 1 of another unit.",
 		),
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.listFoods)
 
-	m.AddTool(mcp.NewTool("list_body_logs",
+	s.add(m, readTool(database.AreaBody), mcp.NewTool("list_body_logs",
 		mcp.WithDescription("Body measurements the user logged, newest first, such as weight."),
 		fromArg, toArg,
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.listBodyLogs)
 
-	m.AddTool(mcp.NewTool(
+	s.add(m, readTool(database.AreaTime), mcp.NewTool(
 		"list_timespans",
 		mcp.WithDescription(
 			"Time the user tracked, newest first: start, minutes (or running) and tags as namespace:name.",
@@ -50,7 +50,7 @@ func (s *Server) addReadTools(m *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.listTimespans)
 
-	m.AddTool(mcp.NewTool(
+	s.add(m, readTool(database.AreaTime), mcp.NewTool(
 		"list_activities",
 		mcp.WithDescription(
 			"The user's activities: named things to time, each with a tag and a planned duration in minutes.",
@@ -58,12 +58,12 @@ func (s *Server) addReadTools(m *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.generic("/api/activities"))
 
-	m.AddTool(mcp.NewTool("list_reminders",
+	s.add(m, readTool(database.AreaTime), mcp.NewTool("list_reminders",
 		mcp.WithDescription("The user's reminders: when they fire and which activities they are for."),
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.generic("/api/reminders"))
 
-	m.AddTool(mcp.NewTool("list_goals",
+	s.add(m, readTool(database.AreaGoals), mcp.NewTool("list_goals",
 		mcp.WithDescription("The user's goals: what each measures, its target and over what time."),
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.generic("/api/goals"))

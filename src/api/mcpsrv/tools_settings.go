@@ -23,7 +23,7 @@ type settingsView struct {
 
 func (s *Server) addSettingsTools(m *server.MCPServer) {
 
-	m.AddTool(mcp.NewTool(
+	s.add(m, anyTool(), mcp.NewTool(
 		"get_settings",
 		mcp.WithDescription(
 			"The user's name, units, time zone, today's date and what this connection may read or change. Call it first.",

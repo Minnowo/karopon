@@ -46,6 +46,8 @@ type Server struct {
 	api    http.Handler
 	tokens TokenChecker
 	http   http.Handler
+	// toolScopes holds what each tool needs from a token, by tool name (see add).
+	toolScopes map[string]toolScope
 }
 
 // buildVersion is the version the MCP server reports: the module version of a release build, or
@@ -63,16 +65,18 @@ func buildVersion() string {
 // tools call in process.
 func New(apiHandler http.Handler, tokens TokenChecker) *Server {
 
-	s := &Server{api: apiHandler, tokens: tokens}
+	s := &Server{api: apiHandler, tokens: tokens, toolScopes: map[string]toolScope{}}
 
 	m := server.NewMCPServer("karopon", buildVersion(),
 		server.WithToolCapabilities(false),
 		server.WithInstructions(instructions),
+		server.WithToolFilter(s.filterTools),
 	)
 
 	s.addSettingsTools(m)
 	s.addWorkoutTools(m)
 	s.addReadTools(m)
+	s.addWriteTools(m)
 
 	s.http = server.NewStreamableHTTPServer(m,
 		// Every request stands alone, and answers are plain JSON, so nothing is kept between
