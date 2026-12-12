@@ -45,7 +45,7 @@ func (db *SqliteDatabase) UpdateUserPlan(ctx context.Context, p *database.TblUse
 			return err
 		}
 
-		week, slot := database.ClampPlanPosition(structure.Weeks, len(structure.Slots), current.Week, current.Slot)
+		week, slot := database.ClampPlanPosition(structure, current.Week, current.Slot)
 
 		query := `
 			UPDATE PON_USER_PLAN
@@ -75,7 +75,7 @@ func (db *SqliteDatabase) SetUserPlanPosition(ctx context.Context, userID int, p
 			return err
 		}
 
-		week, slot = database.ClampPlanPosition(structure.Weeks, len(structure.Slots), week, slot)
+		week, slot = database.ClampPlanPosition(structure, week, slot)
 
 		query := `UPDATE PON_USER_PLAN SET WEEK = $1, SLOT = $2 WHERE USER_ID = $3 AND ID = $4`
 

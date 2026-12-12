@@ -85,6 +85,18 @@ func TestValidatePlan(t *testing.T) {
 		{"tm in km", "PPL", tms(`{"exercise_id":5,"weight":100,"unit":"km"}`, ``), ErrPlanStructureInvalid},
 		{"tm without unit", "PPL", tms(`{"exercise_id":5,"weight":100}`, ``), ErrPlanStructureInvalid},
 		{
+			"repeating with a step",
+			"PPL",
+			`{"weeks":4,"repeat":true,"tms":[{"exercise_id":5,"weight":100,"unit":"kg","step":5}],"slots":[{"workout_id":3}]}`,
+			nil,
+		},
+		{
+			"negative step",
+			"PPL",
+			tms(`{"exercise_id":5,"weight":100,"unit":"kg","step":-5}`, ``),
+			ErrPlanStructureInvalid,
+		},
+		{
 			"too large", "PPL",
 			`{"weeks":1,"slots":[{"workout_id":3}],"x":"` + strings.Repeat("a", maxPlanStructureLen) + `"}`,
 			ErrPlanStructureTooLarge,

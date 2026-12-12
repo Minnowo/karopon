@@ -2,7 +2,7 @@ import {useMemo, useState} from 'preact/hooks';
 import {TblUserExercise, TblUserPlan, TblUserWorkout} from '../../api/types';
 import {DropdownButton} from '../../components/drop_down_button';
 import {PlanBuilderPanel} from './plan_builder_panel';
-import {NextPlanPosition, ParsePlanStructure, PlanDone, PrevPlanPosition} from './plan';
+import {NextPlanPosition, ParsePlanStructure, PlanCycleWeek, PlanDone, PrevPlanPosition} from './plan';
 import {messages as t} from '@i18n';
 
 type PlanPanelProps = {
@@ -26,6 +26,10 @@ export function PlanPanel(p: PlanPanelProps) {
     const done = PlanDone(plan, structure);
     const workoutName = (id: number) => workoutMap.get(id)?.name ?? t.plan_deleted_workout;
     const next = done ? null : structure.slots[plan.slot - 1];
+    const at = PlanCycleWeek(structure, plan.week);
+    const positionText = structure.repeat
+        ? t.plan_cycle_position(at.cycle, at.week, structure.weeks)
+        : t.plan_position(plan.week, structure.weeks);
 
     const actions = [
         {label: t.common_edit, onClick: () => setShowEdit(true)},
@@ -62,7 +66,7 @@ export function PlanPanel(p: PlanPanelProps) {
                     <div className="flex-1 min-w-0 flex flex-col gap-1">
                         <h2 className="word-break-word">{plan.name}</h2>
                         <small className="word-break-word">
-                            {done ? t.plan_finished : t.plan_position(plan.week, structure.weeks)}
+                            {done ? t.plan_finished : positionText}
                             {next ? ` - ${t.plan_next(workoutName(next.workout_id))}` : ''}
                             {plan.note ? ` - ${plan.note}` : ''}
                         </small>

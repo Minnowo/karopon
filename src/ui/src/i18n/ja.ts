@@ -752,6 +752,11 @@ export const messages = {
     plan_help_tm:
         'トレーニングマックスは、プラン内のほかの重量を%で指定するための基準の重量です。トレーニングマックスが140 kgなら、65%は90 kg、75%は105 kgです。150 kgに上げると、すべての週がそれに合わせて変わります。重量は2.5 kgまたは5 lb単位で丸めます。目安は、1回だけ挙げられる最大重量の約90%です。',
     plan_tm_hint: '%で指定した重量だけがこの値を使います。',
+    plan_repeat: '最後の週のあと最初から繰り返す',
+    plan_help_repeat: '繰り返すプランは最後の週のあと最初に戻り、トレーニングマックスはサイクルごとに設定した分だけ上がります。',
+    plan_tm_step: 'サイクルごとに追加',
+    plan_tm_step_label: (exercise: string) => `${exercise}のトレーニングマックスにサイクルごとに追加する重量`,
+    plan_cycle_position: (cycle: number, week: number, weeks: number) => `サイクル${cycle}・${weeks}週中${week}週目`,
     plan_training_maxes: 'トレーニングマックス',
     plan_tm_label: (exercise: string) => `${exercise}のトレーニングマックス`,
     plan_weight_as: (exercise: string) => `${exercise}の重量の指定方法`,

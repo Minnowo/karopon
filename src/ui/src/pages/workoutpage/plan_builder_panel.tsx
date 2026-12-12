@@ -251,22 +251,32 @@ function TrainingMaxes({plan, workoutMap, exerciseMap, onChange}: TrainingMaxesP
                 const tm = PlanTMOf(plan.tms, r.exercise_id);
                 const unit = tm?.unit ?? (r.unit === 'lb' ? 'lb' : 'kg');
                 return (
-                    <NumberInput
-                        key={r.exercise_id}
-                        className="self-start"
-                        label={`${name} (${UnitLabel(unit)})`}
-                        ariaLabel={t.plan_tm_label(name)}
-                        min={0}
-                        precision={2}
-                        value={tm?.weight ?? 0}
-                        onValueChange={(v) =>
-                            onChange(
-                                v > 0
-                                    ? SetPlanTM(plan.tms, {exercise_id: r.exercise_id, weight: v, unit})
-                                    : plan.tms.filter((x) => x.exercise_id !== r.exercise_id)
-                            )
-                        }
-                    />
+                    <div key={r.exercise_id} className="flex flex-wrap items-end gap-2">
+                        <NumberInput
+                            label={`${name} (${UnitLabel(unit)})`}
+                            ariaLabel={t.plan_tm_label(name)}
+                            min={0}
+                            precision={2}
+                            value={tm?.weight ?? 0}
+                            onValueChange={(v) =>
+                                onChange(
+                                    v > 0
+                                        ? SetPlanTM(plan.tms, {...tm, exercise_id: r.exercise_id, weight: v, unit})
+                                        : plan.tms.filter((x) => x.exercise_id !== r.exercise_id)
+                                )
+                            }
+                        />
+                        {plan.repeat && tm && (
+                            <NumberInput
+                                label={`${t.plan_tm_step} (${UnitLabel(unit)})`}
+                                ariaLabel={t.plan_tm_step_label(name)}
+                                min={0}
+                                precision={2}
+                                value={tm.step ?? 0}
+                                onValueChange={(v) => onChange(SetPlanTM(plan.tms, {...tm, step: v}))}
+                            />
+                        )}
+                    </div>
                 );
             })}
         </div>
@@ -388,6 +398,7 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                 <p>{t.plan_help_weeks}</p>
                 <p>{t.plan_help_runs}</p>
                 <p>{t.plan_help_tm}</p>
+                <p>{t.plan_help_repeat}</p>
             </HelpDetails>
 
             <div className="flex flex-col gap-4">
@@ -428,6 +439,18 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                             value={plan.weeks}
                             onValueChange={(v) => setPlan((s) => ({...s, weeks: v}))}
                         />
+                    </label>
+
+                    <label className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={plan.repeat}
+                            onChange={(e) => {
+                                const repeat = e.currentTarget.checked;
+                                setPlan((s) => ({...s, repeat}));
+                            }}
+                        />
+                        {t.plan_repeat}
                     </label>
                 </div>
 

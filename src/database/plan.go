@@ -13,13 +13,21 @@ type PlanStructure struct {
 	// TMs are the training maxes that weights given as a percent are taken from, at most one per
 	// exercise.
 	TMs []PlanTM `json:"tms,omitempty"`
+	// Repeat starts the weeks over after the last one instead of finishing the plan. The plan's
+	// week keeps counting, so week Weeks+1 is the first week of the second cycle.
+	Repeat bool `json:"repeat,omitempty"`
 }
 
-// PlanTM is the training max of one exercise in a plan, in kg or lb.
+// MaxPlanWeek is the furthest week a repeating plan moves to, so its week cannot overflow.
+const MaxPlanWeek = 10000
+
+// PlanTM is the training max of one exercise in a plan, in kg or lb. Step is added to it once for
+// each cycle a repeating plan has done.
 type PlanTM struct {
 	ExerciseID int         `json:"exercise_id"`
 	Weight     float64     `json:"weight"`
 	Unit       WorkoutUnit `json:"unit"`
+	Step       float64     `json:"step,omitempty"`
 }
 
 // PlanSlot is one workout of a plan week, with what each week changes in it.
@@ -55,17 +63,20 @@ func ParsePlanStructure(s string) (PlanStructure, error) {
 	return out, err
 }
 
-// NextPlanPosition returns the position after week and slot in a plan of the given weeks and
-// slots: the next slot, or the first slot of the next week after the last. A week past weeks
-// means the plan is done.
-func NextPlanPosition(weeks, slots, week, slot int) (int, int) {
-	return ClampPlanPosition(weeks, slots, week, slot+1)
+// NextPlanPosition returns the position after week and slot in plan s: the next slot, or the
+// first slot of the next week after the last. A week past the plan's weeks means a plan that does
+// not repeat is done.
+func NextPlanPosition(s PlanStructure, week, slot int) (int, int) {
+	return ClampPlanPosition(s, week, slot+1)
 }
 
-// ClampPlanPosition returns week and slot moved into a plan of the given weeks and slots, for
-// example after the plan was edited: a slot past the last moves to the first slot of the next
-// week, and a week past the end becomes the done position (weeks + 1, slot 1).
-func ClampPlanPosition(weeks, slots, week, slot int) (int, int) {
+// ClampPlanPosition returns week and slot moved into plan s, for example after the plan was
+// edited: a slot past the last moves to the first slot of the next week. In a plan that does not
+// repeat a week past the end becomes the done position (weeks + 1, slot 1); a repeating plan goes
+// on up to MaxPlanWeek.
+func ClampPlanPosition(s PlanStructure, week, slot int) (int, int) {
+
+	weeks, slots := s.Weeks, len(s.Slots)
 
 	if slots < 1 {
 		return weeks + 1, 1
@@ -73,6 +84,10 @@ func ClampPlanPosition(weeks, slots, week, slot int) (int, int) {
 
 	week = max(week, 1)
 	slot = max(slot, 1)
+
+	if s.Repeat {
+		return clampRepeatingPosition(slots, week, slot)
+	}
 
 	// Checked before moving on a week, so a huge week cannot overflow.
 	if week > weeks {
@@ -91,6 +106,26 @@ func ClampPlanPosition(weeks, slots, week, slot int) (int, int) {
 	return week, slot
 }
 
+// clampRepeatingPosition is ClampPlanPosition for a repeating plan with slots workouts. Week and
+// slot are at least 1.
+func clampRepeatingPosition(slots, week, slot int) (int, int) {
+
+	// Checked before moving on a week, so a huge week cannot overflow.
+	if week > MaxPlanWeek {
+		return MaxPlanWeek, min(slot, slots)
+	}
+
+	if slot <= slots {
+		return week, slot
+	}
+
+	if week == MaxPlanWeek {
+		return MaxPlanWeek, slots
+	}
+
+	return week + 1, 1
+}
+
 // PlanPositionAfterLog returns where a plan at week and slot moves to after a log run as its
 // logWeek and logSlot: on to the next workout when the log was the plan's next workout, else
 // unchanged, so an old or repeated run does not move the plan.
@@ -100,5 +135,5 @@ func PlanPositionAfterLog(s PlanStructure, week, slot, logWeek, logSlot int) (in
 		return week, slot
 	}
 
-	return NextPlanPosition(s.Weeks, len(s.Slots), week, slot)
+	return NextPlanPosition(s, week, slot)
 }

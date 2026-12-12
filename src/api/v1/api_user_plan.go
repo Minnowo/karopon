@@ -54,7 +54,7 @@ func validatePlanChange(c database.PlanChange, weeks int) bool {
 }
 
 // validatePlanTMs reports whether every training max names an exercise, at most once, with a
-// weight of at least 0 in a weight unit.
+// weight and a step per cycle of at least 0, in a weight unit.
 func validatePlanTMs(tms []database.PlanTM) bool {
 
 	seen := make(map[int]bool, len(tms))
@@ -67,7 +67,7 @@ func validatePlanTMs(tms []database.PlanTM) bool {
 
 		seen[tm.ExerciseID] = true
 
-		if !validPlanValue(&tm.Weight) || !tm.Unit.ValidFor(database.StepKindWeighted) {
+		if !validPlanValue(&tm.Weight) || !validPlanValue(&tm.Step) || !tm.Unit.ValidFor(database.StepKindWeighted) {
 			return false
 		}
 	}

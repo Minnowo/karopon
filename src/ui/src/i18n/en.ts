@@ -761,6 +761,11 @@ export const messages = {
     plan_help_tm:
         'A training max is one weight that other weights in the plan can be a percent of. With a training max of 140 kg, 65% is 90 kg and 75% is 105 kg; raise it to 150 kg and every week follows. Weights are rounded to 2.5 kg or 5 lb. A good start is about 90% of your best single lift.',
     plan_tm_hint: 'Only weights given as a percent use these.',
+    plan_repeat: 'Repeat after the last week',
+    plan_help_repeat: 'A repeating plan starts over after its last week, and each training max goes up by its step every cycle.',
+    plan_tm_step: 'Add each cycle',
+    plan_tm_step_label: (exercise: string) => `${exercise} training max added each cycle`,
+    plan_cycle_position: (cycle: number, week: number, weeks: number) => `Cycle ${cycle}, week ${week} of ${weeks}`,
     plan_training_maxes: 'Training maxes',
     plan_tm_label: (exercise: string) => `${exercise} training max`,
     plan_weight_as: (exercise: string) => `${exercise} weight as`,

@@ -16,8 +16,9 @@ export type PlanChange = {week: number; exercise_id: number; nth: number; weight
     Record<PlanField, number>
 >;
 
-// PlanTM is the training max of one exercise in a plan.
-export type PlanTM = {exercise_id: number; weight: number; unit: 'kg' | 'lb'};
+// PlanTM is the training max of one exercise in a plan. step is added to it once for each cycle a
+// repeating plan has done.
+export type PlanTM = {exercise_id: number; weight: number; unit: 'kg' | 'lb'; step?: number};
 
 export type PlanSlot = {
     workout_id: number;
@@ -31,11 +32,17 @@ export type PlanStructure = {
     slots: PlanSlot[];
     // Training maxes that weights given as a percent are taken from, at most one per exercise.
     tms: PlanTM[];
+    // Starts the weeks over after the last one instead of finishing. The plan's week keeps
+    // counting, so week weeks + 1 is the first week of the second cycle.
+    repeat: boolean;
 };
+
+// PLAN_MAX_WEEK is the furthest week a repeating plan moves to. Matches the server.
+const PLAN_MAX_WEEK = 10000;
 
 export const PLAN_MAX_WEEKS = 52;
 
-export const EmptyPlanStructure = (): PlanStructure => ({weeks: 4, slots: [], tms: []});
+export const EmptyPlanStructure = (): PlanStructure => ({weeks: 4, slots: [], tms: [], repeat: false});
 
 // PLAN_MAX_WEIGHT_PCT caps a weight given as a percent of a training max. Matches the server.
 export const PLAN_MAX_WEIGHT_PCT = 1000;
@@ -64,6 +71,7 @@ export const ParsePlanStructure = (s: string): PlanStructure => {
                     changes: Array.isArray(x.changes) ? x.changes : [],
                 })),
                 tms: Array.isArray(parsed.tms) ? parsed.tms : [],
+                repeat: parsed.repeat === true,
             };
         }
     } catch {
@@ -79,6 +87,7 @@ export const StringifyPlanStructure = (s: PlanStructure, keepTM: (exerciseID: nu
         weeks: s.weeks,
         slots: s.slots.map((x) => ({workout_id: x.workout_id, changes: x.changes.filter((c) => c.week <= s.weeks)})),
         tms: s.tms.filter((x) => keepTM(x.exercise_id)),
+        repeat: s.repeat,
     });
 
 // PlanTMOf returns the plan's training max of an exercise.
@@ -87,25 +96,45 @@ export const PlanTMOf = (tms: PlanTM[], exerciseID: number): PlanTM | undefined 
 // SetPlanTM returns tms with the training max of tm's exercise replaced by tm.
 export const SetPlanTM = (tms: PlanTM[], tm: PlanTM): PlanTM[] => [...tms.filter((x) => x.exercise_id !== tm.exercise_id), tm];
 
-// PlanDone reports whether every workout of the plan has been done.
-export const PlanDone = (p: Pick<TblUserPlan, 'week'>, s: PlanStructure): boolean => p.week > s.weeks || s.slots.length === 0;
+// PlanDone reports whether every workout of the plan has been done. A repeating plan is never done.
+export const PlanDone = (p: Pick<TblUserPlan, 'week'>, s: PlanStructure): boolean =>
+    s.slots.length === 0 || (!s.repeat && p.week > s.weeks);
+
+// PlanCycleWeek splits a plan's week into its cycle and its week in that cycle, both from 1. A plan
+// that does not repeat has one cycle.
+export const PlanCycleWeek = (s: PlanStructure, week: number): {cycle: number; week: number} =>
+    s.repeat ? {cycle: Math.floor((week - 1) / s.weeks) + 1, week: ((week - 1) % s.weeks) + 1} : {cycle: 1, week};
+
+// PlanTMsAt returns the training maxes of a cycle: each one's weight plus its step for every
+// cycle before.
+export const PlanTMsAt = (tms: PlanTM[], cycle: number): PlanTM[] =>
+    tms.map((x) => ({...x, weight: x.weight + (cycle - 1) * (x.step ?? 0)}));
 
 // NextPlanPosition returns the position after week and slot: the next slot, or the first slot of the
-// next week after the last. A week past the plan's last means it is done. Matches the server.
+// next week after the last. A week past the plan's last means a plan that does not repeat is done.
+// Matches the server.
 export const NextPlanPosition = (s: PlanStructure, week: number, slot: number): {week: number; slot: number} => {
-    if (week > s.weeks || s.slots.length === 0) {
+    const n = s.slots.length;
+    if (n === 0) {
         return {week: s.weeks + 1, slot: 1};
     }
-    if (slot + 1 <= s.slots.length) {
-        return {week, slot: slot + 1};
+    if (!s.repeat) {
+        if (week > s.weeks) {
+            return {week: s.weeks + 1, slot: 1};
+        }
+        return slot + 1 <= n ? {week, slot: slot + 1} : {week: Math.min(week + 1, s.weeks + 1), slot: 1};
     }
-    return {week: Math.min(week + 1, s.weeks + 1), slot: 1};
+    const w = Math.min(week, PLAN_MAX_WEEK);
+    if (slot + 1 <= n) {
+        return {week: w, slot: slot + 1};
+    }
+    return w >= PLAN_MAX_WEEK ? {week: w, slot: n} : {week: w + 1, slot: 1};
 };
 
 // PrevPlanPosition returns the position before week and slot, or the same one at the plan's start.
 export const PrevPlanPosition = (s: PlanStructure, week: number, slot: number): {week: number; slot: number} => {
-    const w = Math.min(week, s.weeks + 1);
-    if (w > s.weeks) {
+    const w = s.repeat ? week : Math.min(week, s.weeks + 1);
+    if (!s.repeat && w > s.weeks) {
         return {week: s.weeks, slot: Math.max(1, s.slots.length)};
     }
     if (slot > 1) {

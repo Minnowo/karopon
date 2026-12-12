@@ -43,7 +43,7 @@ import {WorkoutLogPanel} from './history_panel';
 import {ExercisePage} from './exercise_page';
 import {PlanBuilderPanel} from './plan_builder_panel';
 import {PlanPanel} from './plan_list';
-import {ParsePlanStructure, PlanWorkoutAt} from './plan';
+import {ParsePlanStructure, PlanCycleWeek, PlanTMsAt, PlanWorkoutAt} from './plan';
 import {LocalClearWorkoutRun, LocalGetWorkoutRun, LocalStoreWorkoutRun} from '../../utils/localstate';
 import {Tabs} from '../../components/tabs';
 import {LIST_PAGE_SIZE, LoadMore, useListPaging} from '../../components/load_more';
@@ -308,7 +308,8 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
             setErrorMsg(t.plan_missing_workout_error);
             return;
         }
-        const s = StartRun(PlanWorkoutAt(w, slot, pl.week, plan.tms), exercises, Date.now());
+        const at = PlanCycleWeek(plan, pl.week);
+        const s = StartRun(PlanWorkoutAt(w, slot, at.week, PlanTMsAt(plan.tms, at.cycle)), exercises, Date.now());
         if (!s) {
             setErrorMsg(t.workout_no_steps_error);
             return;
