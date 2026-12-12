@@ -76,6 +76,7 @@ func (a *APIV1) Register(r *mux.Router) {
 	get.HandleFunc("/exercises", a.getUserExercises)
 	get.HandleFunc("/exercises/{id}/history", a.getUserExerciseHistory)
 	get.HandleFunc("/workouts", a.getUserWorkouts)
+	get.HandleFunc("/plans", a.getUserPlans)
 	get.HandleFunc("/workoutlogs", a.getUserWorkoutLogs)
 
 	post := api.Methods("POST", "OPTIONS").Subrouter()
@@ -111,6 +112,10 @@ func (a *APIV1) Register(r *mux.Router) {
 	post.HandleFunc("/workout/new", a.addUserWorkout)
 	post.HandleFunc("/workout/update", a.updateUserWorkout)
 	post.HandleFunc("/workout/delete", a.deleteUserWorkout)
+	post.HandleFunc("/plan/new", a.addUserPlan)
+	post.HandleFunc("/plan/update", a.updateUserPlan)
+	post.HandleFunc("/plan/delete", a.deleteUserPlan)
+	post.HandleFunc("/plan/position", a.setUserPlanPosition)
 	post.HandleFunc("/workoutlog/new", a.addUserWorkoutLog)
 	post.HandleFunc("/workoutlog/update", a.updateUserWorkoutLog)
 	post.HandleFunc("/workoutlog/delete", a.deleteUserWorkoutLog)

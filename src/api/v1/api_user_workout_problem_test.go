@@ -36,6 +36,12 @@ func TestWriteWorkoutProblem(t *testing.T) {
 		{ErrWorkoutLogStepInvalidPosition, http.StatusBadRequest, ""},
 		{ErrWorkoutLogStepInvalidUnit, http.StatusBadRequest, ""},
 		{ErrWorkoutLogSegmentStopsBeforeStart, http.StatusBadRequest, ""},
+		{ErrWorkoutLogInvalidPlanPlace, http.StatusBadRequest, ""},
+		{ErrPlanEmptyName, http.StatusUnprocessableEntity, "#/name"},
+		{ErrPlanNoSlots, http.StatusUnprocessableEntity, ""},
+		{ErrPlanStructureTooLarge, http.StatusUnprocessableEntity, ""},
+		{ErrPlanStructureInvalid, http.StatusBadRequest, ""},
+		{ErrPlanInvalidPosition, http.StatusBadRequest, ""},
 	}
 
 	for _, c := range cases {
@@ -95,6 +101,11 @@ func TestWriteWorkoutProblemCodes(t *testing.T) {
 		{ErrWorkoutLogStepInvalidPosition, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogStepInvalidUnit, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogSegmentStopsBeforeStart, api.CodeWorkoutLogUnreadable},
+		{ErrWorkoutLogInvalidPlanPlace, api.CodeWorkoutLogUnreadable},
+		{ErrPlanNoSlots, api.CodePlanEmpty},
+		{ErrPlanStructureTooLarge, api.CodePlanTooLarge},
+		{ErrPlanStructureInvalid, api.CodePlanUnreadable},
+		{ErrPlanInvalidPosition, api.CodePlanUnreadable},
 		{errUnknownWorkoutProblem, api.CodeInternal},
 	}
 
@@ -118,4 +129,8 @@ func TestWorkoutNameProblemsCarryCodes(t *testing.T) {
 	rr = httptest.NewRecorder()
 	writeWorkoutProblem(rr, ErrWorkoutEmptyName)
 	assert.Equal(t, []api.ErrorCode{api.CodeWorkoutNameRequired}, problemCodes(t, rr))
+
+	rr = httptest.NewRecorder()
+	writeWorkoutProblem(rr, ErrPlanEmptyName)
+	assert.Equal(t, []api.ErrorCode{api.CodePlanNameRequired}, problemCodes(t, rr))
 }

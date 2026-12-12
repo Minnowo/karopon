@@ -93,6 +93,15 @@ Every problem and field problem the API sends has one of these as `code` (see
 | `api_err_login_unreadable`                            | The login could not be read. Reload the page and try again.                                    |
 | `api_err_login_username_too_long`                     | User names are at most {max} characters. Check your user name.                                 |
 | `api_err_not_logged_in`                               | Log in again to continue.                                                                      |
+| `api_err_plan_delete_failed`                          | The plan could not be deleted. Try again.                                                      |
+| `api_err_plan_empty`                                  | This plan is empty. Add at least one workout.                                                  |
+| `api_err_plan_name_required`                          | Enter a name for the plan.                                                                     |
+| `api_err_plan_no_longer_exists`                       | This plan no longer exists. Reload the page and try again.                                     |
+| `api_err_plan_not_found`                              | This plan could not be found. Reload the page and try again.                                   |
+| `api_err_plan_save_failed`                            | The plan could not be saved. Try again.                                                        |
+| `api_err_plan_too_large`                              | This plan is too large to save. Remove some workouts or weeks and try again.                   |
+| `api_err_plan_unreadable`                             | The plan could not be read. Reload the page and try again.                                     |
+| `api_err_plans_load_failed`                           | Your plans could not be loaded. Reload the page to try again.                                  |
 | `api_err_rate_limited`                                | Too many requests. Wait a moment and try again.                                                |
 | `api_err_reminder_activities_save_failed`             | The reminder's activities could not be saved. Try again.                                       |
 | `api_err_reminder_activity_mode_invalid`              | Choose how activities are picked.                                                              |

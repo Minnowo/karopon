@@ -27,8 +27,17 @@ export type StepProgress = {
 
 export type Actuals = Pick<StepProgress, 'actual_reps' | 'actual_weight' | 'actual_distance'>;
 
+// The plan workout a run is: the plan, and its week and slot counting from 1.
+export type RunPlan = {
+    id: number;
+    week: number;
+    slot: number;
+};
+
 export type RunState = {
     workout_id: number;
+    // Null for a run outside a plan. Missing on a run a browser stored before plans existed.
+    plan?: RunPlan | null;
     name: string;
     steps: RunStep[];
     index: number;
@@ -118,6 +127,7 @@ export const StartRun = (w: TblUserWorkout, exercises: TblUserExercise[], now: n
 
     return {
         workout_id: w.id,
+        plan: null,
         name: w.name,
         steps,
         index: 0,
@@ -279,6 +289,9 @@ export const BuildWorkoutLog = (s: RunState, note: string): NewWorkoutLog => ({
         paused_ms: s.paused_ms,
         completed: s.completed,
         note,
+        plan_id: s.plan?.id ?? null,
+        plan_week: s.plan?.week ?? 0,
+        plan_slot: s.plan?.slot ?? 0,
     },
     steps: s.steps.slice(0, s.furthest + 1).flatMap((st, i) => {
         if (st.between) {

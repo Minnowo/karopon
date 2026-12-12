@@ -172,6 +172,9 @@ func runDbTests(t *testing.T, newTestDB NewTestDB, unitMigration database.Migrat
 		func(t *testing.T) { testWorkoutLogLimitAndMissingRefs(t, newTestDB, &lock) },
 	)
 	t.Run("workout_user_scoping", func(t *testing.T) { testWorkoutUserScoping(t, newTestDB, &lock) })
+	t.Run("plan_crud", func(t *testing.T) { testPlanCRUD(t, newTestDB, &lock) })
+	t.Run("plan_advances_on_log", func(t *testing.T) { testPlanAdvancesOnLog(t, newTestDB, &lock) })
+	t.Run("plan_user_scoping", func(t *testing.T) { testPlanUserScoping(t, newTestDB, &lock) })
 	t.Run("exercise_history", func(t *testing.T) { testExerciseHistory(t, newTestDB, &lock) })
 	t.Run("workout_unit_migration", func(t *testing.T) { testWorkoutUnitMigration(t, newTestDB, &lock, unitMigration) })
 	t.Run("reminder_crud_plain", func(t *testing.T) { testReminderCRUDPlain(t, newTestDB, &lock) })

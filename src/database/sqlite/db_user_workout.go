@@ -176,11 +176,17 @@ func (db *SqliteDatabase) AddUserWorkoutLog(ctx context.Context, log *database.N
 			}
 		}
 
+		if err := db.advancePlanTx(tx, &wl); err != nil {
+			return err
+		}
+
 		query := `
 			INSERT INTO PON_USER_WORKOUTLOG (
-				USER_ID, WORKOUT_ID, NAME, START_TIME, STOP_TIME, PAUSED_MS, COMPLETED, NOTE
+				USER_ID, WORKOUT_ID, NAME, START_TIME, STOP_TIME, PAUSED_MS, COMPLETED, NOTE,
+				PLAN_ID, PLAN_WEEK, PLAN_SLOT
 			) VALUES (
-				:USER_ID, :WORKOUT_ID, :NAME, :START_TIME, :STOP_TIME, :PAUSED_MS, :COMPLETED, :NOTE
+				:USER_ID, :WORKOUT_ID, :NAME, :START_TIME, :STOP_TIME, :PAUSED_MS, :COMPLETED, :NOTE,
+				:PLAN_ID, :PLAN_WEEK, :PLAN_SLOT
 			)
 		`
 
@@ -261,7 +267,8 @@ func (db *SqliteDatabase) LoadUserWorkoutLogsN(
 		var logs []database.TblUserWorkoutLog
 
 		query := `
-			SELECT ID, USER_ID, WORKOUT_ID, CREATED, NAME, START_TIME, STOP_TIME, PAUSED_MS, COMPLETED, NOTE
+			SELECT ID, USER_ID, WORKOUT_ID, CREATED, NAME, START_TIME, STOP_TIME, PAUSED_MS, COMPLETED, NOTE,
+				PLAN_ID, PLAN_WEEK, PLAN_SLOT
 			FROM PON_USER_WORKOUTLOG
 			WHERE USER_ID = $1
 			ORDER BY START_TIME DESC, ID DESC
@@ -309,7 +316,8 @@ func (db *SqliteDatabase) LoadUserWorkoutLog(
 		var logs []database.TblUserWorkoutLog
 
 		query := `
-			SELECT ID, USER_ID, WORKOUT_ID, CREATED, NAME, START_TIME, STOP_TIME, PAUSED_MS, COMPLETED, NOTE
+			SELECT ID, USER_ID, WORKOUT_ID, CREATED, NAME, START_TIME, STOP_TIME, PAUSED_MS, COMPLETED, NOTE,
+				PLAN_ID, PLAN_WEEK, PLAN_SLOT
 			FROM PON_USER_WORKOUTLOG
 			WHERE USER_ID = $1 AND ID = $2
 		`
@@ -408,7 +416,7 @@ func (db *SqliteDatabase) LoadUserExerciseHistory(
 		// The user's newest n logs with a done step of the exercise.
 		query := `
 			SELECT l.ID, l.USER_ID, l.WORKOUT_ID, l.CREATED, l.NAME, l.START_TIME, l.STOP_TIME, l.PAUSED_MS,
-				l.COMPLETED, l.NOTE
+				l.COMPLETED, l.NOTE, l.PLAN_ID, l.PLAN_WEEK, l.PLAN_SLOT
 			FROM PON_USER_WORKOUTLOG l
 			WHERE l.USER_ID = $1 AND EXISTS (
 				SELECT 1 FROM PON_USER_WORKOUTLOG_STEP s

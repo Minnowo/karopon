@@ -416,6 +416,22 @@ type TblUserWorkout struct {
 	Structure string `db:"structure" json:"structure"`
 }
 
+// TblUserPlan is a training plan: workouts done in turn for a number of weeks.
+// This struct represents the PON.USER_PLAN table in the database.
+type TblUserPlan struct {
+	ID     int    `db:"id"      json:"id"`
+	UserID int    `db:"user_id" json:"user_id"`
+	Name   string `db:"name"    json:"name"`
+	Note   string `db:"note"    json:"note"`
+
+	// Structure is a JSON blob holding the plan's weeks, workouts and week changes, see PlanStructure.
+	Structure string `db:"structure" json:"structure"`
+
+	// The next workout to do, counting from 1. A Week past the plan's last week means it is done.
+	Week int `db:"week" json:"week"`
+	Slot int `db:"slot" json:"slot"`
+}
+
 // TblUserWorkoutLog is one run of a workout.
 // This struct represents the PON.USER_WORKOUTLOG table in the database.
 type TblUserWorkoutLog struct {
@@ -429,6 +445,12 @@ type TblUserWorkoutLog struct {
 	PausedMs  int64      `db:"paused_ms"  json:"paused_ms"`
 	Completed bool       `db:"completed"  json:"completed"`
 	Note      string     `db:"note"       json:"note"`
+
+	// The plan workout the log was run as. PlanWeek and PlanSlot count from 1 and are 0 for a log
+	// run outside a plan. Deleting the plan sets PlanID to nil and keeps them.
+	PlanID   *int `db:"plan_id"   json:"plan_id"`
+	PlanWeek int  `db:"plan_week" json:"plan_week"`
+	PlanSlot int  `db:"plan_slot" json:"plan_slot"`
 }
 
 // TblUserWorkoutStepLog is one step of a workout run, with a snapshot of the exercise and its targets.

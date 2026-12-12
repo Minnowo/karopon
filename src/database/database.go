@@ -385,10 +385,35 @@ type DB interface {
 	LoadUserWorkouts(ctx context.Context, userID int, out *[]TblUserWorkout) error
 
 	///
+	/// User Plan
+	///
+
+	// AddUserPlan adds a new plan at its first workout and returns its ID. Does not edit the given struct.
+	AddUserPlan(ctx context.Context, p *TblUserPlan) (int, error)
+
+	// UpdateUserPlan updates the plan's name, note and structure, and moves its position into the new
+	// structure (see ClampPlanPosition). Does not edit the given struct.
+	// Returns ErrUserDoesNotHaveThisID if the plan is not the user's.
+	UpdateUserPlan(ctx context.Context, p *TblUserPlan) error
+
+	// SetUserPlanPosition sets the plan's next workout, moved into the plan (see ClampPlanPosition).
+	// Returns ErrUserDoesNotHaveThisID if the plan is not the user's.
+	SetUserPlanPosition(ctx context.Context, userID int, planID int, week int, slot int) error
+
+	// DeleteUserPlan deletes a plan by its ID, scoped to the owning user.
+	// Workout logs run from it are kept with a null plan ID.
+	DeleteUserPlan(ctx context.Context, userID int, planID int) error
+
+	// LoadUserPlans loads all of the user's plans, ordered by name.
+	LoadUserPlans(ctx context.Context, userID int, out *[]TblUserPlan) error
+
+	///
 	/// User Workout Log
 	///
 
 	// AddUserWorkoutLog adds a workout log and its steps in one transaction, and returns the log ID.
+	// A log run as its plan's next workout moves the plan on (see PlanPositionAfterLog); a plan that
+	// is not the user's is saved as null.
 	// All rows are saved with the log's UserID. Does not edit the given struct.
 	AddUserWorkoutLog(ctx context.Context, log *NewWorkoutLog) (int, error)
 

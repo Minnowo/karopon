@@ -418,6 +418,28 @@ const (
 	CodeWorkoutSetEmpty ErrorCode = "api_err_workout_set_empty"
 )
 
+// Plans.
+const (
+	// CodePlanNameRequired is a plan without a name.
+	CodePlanNameRequired ErrorCode = "api_err_plan_name_required"
+	// CodePlanNotFound is a plan request without a valid id.
+	CodePlanNotFound ErrorCode = "api_err_plan_not_found"
+	// CodePlanDeleteFailed is a failure to delete a plan.
+	CodePlanDeleteFailed ErrorCode = "api_err_plan_delete_failed"
+	// CodePlanSaveFailed is a failure to save a plan or move it to another workout.
+	CodePlanSaveFailed ErrorCode = "api_err_plan_save_failed"
+	// CodePlanNoLongerExists is a plan update for a plan that has been removed.
+	CodePlanNoLongerExists ErrorCode = "api_err_plan_no_longer_exists"
+	// CodePlansLoadFailed is a failure to load the user's plans.
+	CodePlansLoadFailed ErrorCode = "api_err_plans_load_failed"
+	// CodePlanUnreadable is a plan structure or position the plan builder made that cannot be read.
+	CodePlanUnreadable ErrorCode = "api_err_plan_unreadable"
+	// CodePlanTooLarge is a plan structure over the size limit.
+	CodePlanTooLarge ErrorCode = "api_err_plan_too_large"
+	// CodePlanEmpty is a plan with no workouts.
+	CodePlanEmpty ErrorCode = "api_err_plan_empty"
+)
+
 // Workout logs.
 const (
 	// CodeWorkoutLogNoSteps is a workout log with no steps.

@@ -1,0 +1,402 @@
+import {useId, useMemo, useState} from 'preact/hooks';
+import {EditorDialog} from '../../components/editor_dialog';
+import {HelpDetails} from '../../components/help_details';
+import {TblUserExercise, TblUserPlan, TblUserWorkout} from '../../api/types';
+import {NumberInput} from '../../components/number_input';
+import {ErrorDiv, ErrorDivMsg} from '../../components/error_div';
+import {FieldError} from '../../components/field_error';
+import {ApiError} from '../../api/api';
+import {Icon} from '../../components/icons';
+import {UnitLabel} from '../../utils/workout_units';
+import {ParseStructure, TargetText, WorkoutStructure} from './structure';
+import {
+    EmptyPlanStructure,
+    ParsePlanStructure,
+    PLAN_MAX_WEEKS,
+    PlanChanged,
+    PlanField,
+    PlanRow,
+    PlanRows,
+    PlanSlot,
+    PlanStructure,
+    PlanStructureAt,
+    PlanValue,
+    SetPlanValue,
+    StringifyPlanStructure,
+} from './plan';
+import {messages as t} from '@i18n';
+
+type PlanBuilderPanelProps = {
+    workouts: TblUserWorkout[];
+    exercises: TblUserExercise[];
+    title: string;
+    submitLabel: string;
+    initial?: TblUserPlan;
+    // Saves; rejects with an ApiError when the server refuses it.
+    onSubmit: (p: TblUserPlan) => Promise<void>;
+    onCancel: () => void;
+};
+
+const move = <T,>(arr: T[], i: number, dir: -1 | 1): T[] => {
+    const j = i + dir;
+    if (j < 0 || j >= arr.length) {
+        return arr;
+    }
+    const out = [...arr];
+    [out[i], out[j]] = [out[j], out[i]];
+    return out;
+};
+
+// The fields a plan week can change for a step of each kind.
+const fieldsOf = (r: PlanRow): PlanField[] => {
+    switch (r.kind) {
+        case 'timed':
+            return ['rounds', 'seconds'];
+        case 'reps':
+            return ['rounds', 'reps'];
+        case 'weighted':
+            return ['rounds', 'reps', 'weight'];
+        case 'distance':
+            return ['rounds', 'distance'];
+    }
+};
+
+const FIELD_LABELS: Record<PlanField, string> = {
+    rounds: t.workout_rounds,
+    seconds: t.workout_seconds,
+    reps: t.workout_reps,
+    weight: t.workout_weight,
+    distance: t.workout_distance,
+};
+
+// One step's targets in a week, e.g. "3 x 5 x 100 kg": rounds first when there are more than one.
+const cellText = (s: WorkoutStructure, r: PlanRow): string => {
+    const set = s.sets[r.setIdx];
+    const target = TargetText(r.kind, set.steps[r.stepIdx]);
+    return set.rounds > 1 ? `${set.rounds} x ${target}` : target;
+};
+
+type SlotWeekProps = {
+    slot: PlanSlot;
+    slotIdx: number;
+    week: number;
+    workout: TblUserWorkout | undefined;
+    exerciseMap: Map<number, TblUserExercise>;
+    onChange: (slot: PlanSlot) => void;
+};
+
+// The targets of one plan workout in one week, editable.
+function SlotWeek({slot, slotIdx, week, workout, exerciseMap, onChange}: SlotWeekProps) {
+    const structure = useMemo(() => (workout ? ParseStructure(workout.structure) : null), [workout]);
+    const title = `${slotIdx + 1}. ${workout ? workout.name : t.plan_deleted_workout}`;
+
+    if (structure === null) {
+        return (
+            <div className="surface-2 flex flex-col gap-2">
+                <h3 className="word-break-word">{title}</h3>
+            </div>
+        );
+    }
+
+    const rows = PlanRows(structure);
+    const at = PlanStructureAt(structure, slot, week);
+
+    return (
+        <div className="surface-2 flex flex-col gap-2">
+            <h3 className="word-break-word">{title}</h3>
+            {rows.length === 0 && <small>{t.plan_no_steps}</small>}
+            {rows.map((r) => {
+                const ex = exerciseMap.get(r.exercise_id);
+                const name = ex ? ex.name : t.workout_deleted_exercise;
+                const step = at.sets[r.setIdx].steps[r.stepIdx];
+                const changed = fieldsOf(r).some((f) => PlanChanged(structure, slot, week, r, f));
+                return (
+                    <div
+                        key={`${r.exercise_id}-${r.nth}`}
+                        role="group"
+                        aria-label={name}
+                        className="surface-3 flex flex-col gap-2"
+                    >
+                        <h4 className="word-break-word">{name}</h4>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {fieldsOf(r).map((f) => (
+                                <NumberInput
+                                    key={f}
+                                    label={
+                                        f === 'weight' || f === 'distance'
+                                            ? `${FIELD_LABELS[f]} (${UnitLabel(step.unit)})`
+                                            : FIELD_LABELS[f]
+                                    }
+                                    ariaLabel={`${name} ${FIELD_LABELS[f]}`}
+                                    min={f === 'rounds' || f === 'reps' || f === 'seconds' ? 1 : 0}
+                                    precision={f === 'weight' || f === 'distance' ? 2 : 0}
+                                    value={PlanValue(at, r, f)}
+                                    onValueChange={(v) => onChange(SetPlanValue(structure, slot, week, r, f, v))}
+                                />
+                            ))}
+                        </div>
+                        {changed && <small>{t.plan_changed_this_week}</small>}
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
+type WeeksTableProps = {
+    plan: PlanStructure;
+    workoutMap: Map<number, TblUserWorkout>;
+    exerciseMap: Map<number, TblUserExercise>;
+};
+
+// Every target of every week, one row per exercise and one column per week.
+function WeeksTable({plan, workoutMap, exerciseMap}: WeeksTableProps) {
+    const weeks = Array.from({length: plan.weeks}, (_, i) => i + 1);
+    return (
+        <div className="overflow-x-auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{t.plan_exercise}</th>
+                        {weeks.map((w) => (
+                            <th key={w} scope="col">
+                                {t.plan_week(w)}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {plan.slots.flatMap((slot, slotIdx) => {
+                        const workout = workoutMap.get(slot.workout_id);
+                        if (!workout) {
+                            return [];
+                        }
+                        const structure = ParseStructure(workout.structure);
+                        const byWeek = weeks.map((w) => PlanStructureAt(structure, slot, w));
+                        return PlanRows(structure).map((r) => (
+                            <tr key={`${slotIdx}-${r.exercise_id}-${r.nth}`}>
+                                <th scope="row">
+                                    {`${slotIdx + 1}. ${exerciseMap.get(r.exercise_id)?.name ?? t.workout_deleted_exercise}`}
+                                </th>
+                                {byWeek.map((s, i) => (
+                                    <td key={i}>{cellText(s, r)}</td>
+                                ))}
+                            </tr>
+                        ));
+                    })}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
+    const [name, setName] = useState<string>(p.initial?.name ?? '');
+    const [note, setNote] = useState<string>(p.initial?.note ?? '');
+    const [plan, setPlan] = useState<PlanStructure>(() =>
+        p.initial ? ParsePlanStructure(p.initial.structure) : EmptyPlanStructure()
+    );
+    const [week, setWeek] = useState<number>(1);
+    const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
+    const [nameError, setNameError] = useState<string | undefined>(undefined);
+    const [saving, setSaving] = useState<boolean>(false);
+    const nameId = `${useId()}-name`;
+    const workoutsId = useId();
+
+    const workoutMap = useMemo(() => new Map(p.workouts.map((w) => [w.id, w])), [p.workouts]);
+    const exerciseMap = useMemo(() => new Map(p.exercises.map((e) => [e.id, e])), [p.exercises]);
+
+    // The week being edited stays inside the plan when weeks shrink.
+    const shownWeek = Math.min(week, plan.weeks);
+
+    const updateSlots = (fn: (slots: PlanSlot[]) => PlanSlot[]) => setPlan((s) => ({...s, slots: fn(s.slots)}));
+
+    const onSaveClick = () => {
+        if (saving) {
+            return;
+        }
+        setErrorMsg(null);
+        setNameError(undefined);
+        setSaving(true);
+
+        p.onSubmit({
+            id: p.initial?.id ?? 0,
+            user_id: 0,
+            name: name.trim(),
+            note,
+            structure: StringifyPlanStructure(plan),
+            week: p.initial?.week ?? 1,
+            slot: p.initial?.slot ?? 1,
+        })
+            .catch((e: unknown) => {
+                if (!(e instanceof ApiError)) {
+                    setErrorMsg(e instanceof Error ? e : String(e));
+                    return;
+                }
+                const fieldError = e.fieldErrors().get('#/name');
+                setNameError(fieldError);
+                setErrorMsg(e);
+                if (fieldError !== undefined) {
+                    document.getElementById(nameId)?.focus();
+                }
+            })
+            .finally(() => setSaving(false));
+    };
+
+    const workoutOptions = p.workouts.map((w) => (
+        <option key={w.id} value={w.id}>
+            {w.name}
+        </option>
+    ));
+
+    return (
+        <EditorDialog title={p.title} saveLabel={p.submitLabel} saving={saving} onSave={onSaveClick} onClose={p.onCancel}>
+            <HelpDetails summary={t.plan_how_to}>
+                <p>{t.plan_help_intro}</p>
+                <p>{t.plan_help_weeks}</p>
+                <p>{t.plan_help_runs}</p>
+            </HelpDetails>
+
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                    <input
+                        className="w-full"
+                        type="text"
+                        id={nameId}
+                        value={name}
+                        onInput={(e) => {
+                            setName(e.currentTarget.value);
+                            setNameError(undefined);
+                        }}
+                        placeholder={t.plan_name_placeholder}
+                        aria-label={t.plan_name}
+                        aria-invalid={nameError !== undefined || undefined}
+                        aria-describedby={nameError !== undefined ? `${nameId}-error` : undefined}
+                    />
+                    <FieldError id={`${nameId}-error`} message={nameError} />
+
+                    <label className="flex flex-col gap-1">
+                        {t.workout_note}
+                        <textarea
+                            rows={2}
+                            value={note}
+                            placeholder={t.plan_note_placeholder}
+                            onInput={(e) => setNote(e.currentTarget.value)}
+                        />
+                    </label>
+
+                    <label className="flex flex-col gap-1">
+                        {t.plan_weeks}
+                        <NumberInput
+                            className="self-start"
+                            min={1}
+                            max={PLAN_MAX_WEEKS}
+                            precision={0}
+                            value={plan.weeks}
+                            onValueChange={(v) => setPlan((s) => ({...s, weeks: v}))}
+                        />
+                    </label>
+                </div>
+
+                <div role="group" aria-labelledby={workoutsId} className="flex flex-col gap-2">
+                    {/* Captions the list of fields below, so it labels the group rather than one field. */}
+                    <label id={workoutsId}>{t.plan_workouts}</label>
+                    {plan.slots.map((slot, i) => (
+                        <div key={i} className="flex items-center gap-2">
+                            <select
+                                className="flex-1 min-w-0"
+                                aria-label={t.plan_slot_label(i + 1)}
+                                value={slot.workout_id}
+                                onChange={(e) => {
+                                    const id = Number(e.currentTarget.value);
+                                    // Changes name the old workout's exercises, so they go with it.
+                                    updateSlots((ss) => ss.map((x, j) => (j === i ? {workout_id: id, changes: []} : x)));
+                                }}
+                            >
+                                {!workoutMap.has(slot.workout_id) && (
+                                    <option value={slot.workout_id}>{t.plan_deleted_workout}</option>
+                                )}
+                                {workoutOptions}
+                            </select>
+                            <button
+                                disabled={i === 0}
+                                aria-label={t.plan_move_slot_up(i + 1)}
+                                onClick={() => updateSlots((ss) => move(ss, i, -1))}
+                            >
+                                <Icon name="keyboardArrowUp" size="1lh" />
+                            </button>
+                            <button
+                                disabled={i === plan.slots.length - 1}
+                                aria-label={t.plan_move_slot_down(i + 1)}
+                                onClick={() => updateSlots((ss) => move(ss, i, 1))}
+                            >
+                                <Icon name="keyboardArrowDown" size="1lh" />
+                            </button>
+                            <button
+                                className="btn-outlined-error"
+                                aria-label={t.plan_remove_slot(i + 1)}
+                                onClick={() => updateSlots((ss) => ss.filter((_, j) => j !== i))}
+                            >
+                                <Icon name="close" size="1lh" />
+                            </button>
+                        </div>
+                    ))}
+                    {/* Always-empty last row: picking a workout here appends it. */}
+                    <select
+                        aria-label={t.plan_add_workout}
+                        value=""
+                        onChange={(e) => {
+                            const id = Number(e.currentTarget.value);
+                            e.currentTarget.value = '';
+                            if (id > 0) {
+                                updateSlots((ss) => [...ss, {workout_id: id, changes: []}]);
+                            }
+                        }}
+                    >
+                        <option value="">{t.plan_add_workout}</option>
+                        {workoutOptions}
+                    </select>
+                </div>
+
+                {plan.slots.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                        <label className="flex flex-col gap-1">
+                            {t.plan_targets_for}
+                            <select
+                                className="self-start"
+                                value={shownWeek}
+                                onChange={(e) => setWeek(Number(e.currentTarget.value))}
+                            >
+                                {Array.from({length: plan.weeks}, (_, i) => (
+                                    <option key={i} value={i + 1}>
+                                        {t.plan_week(i + 1)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        {plan.slots.map((slot, i) => (
+                            <SlotWeek
+                                key={i}
+                                slot={slot}
+                                slotIdx={i}
+                                week={shownWeek}
+                                workout={workoutMap.get(slot.workout_id)}
+                                exerciseMap={exerciseMap}
+                                onChange={(next) => updateSlots((ss) => ss.map((x, j) => (j === i ? next : x)))}
+                            />
+                        ))}
+                    </div>
+                )}
+
+                {plan.slots.length > 0 && plan.weeks > 1 && (
+                    <details className="flex flex-col gap-2">
+                        <summary>{t.plan_all_weeks}</summary>
+                        <WeeksTable plan={plan} workoutMap={workoutMap} exerciseMap={exerciseMap} />
+                    </details>
+                )}
+            </div>
+
+            <ErrorDiv errorMsg={errorMsg} />
+        </EditorDialog>
+    );
+}

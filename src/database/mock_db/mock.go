@@ -463,6 +463,26 @@ func (p *BaseMockDB) LoadUserWorkouts(ctx context.Context, userID int, out *[]da
 	panic("not implemented")
 }
 
+func (p *BaseMockDB) AddUserPlan(ctx context.Context, plan *database.TblUserPlan) (int, error) {
+	panic("not implemented")
+}
+
+func (p *BaseMockDB) UpdateUserPlan(ctx context.Context, plan *database.TblUserPlan) error {
+	panic("not implemented")
+}
+
+func (p *BaseMockDB) SetUserPlanPosition(ctx context.Context, userID int, planID int, week int, slot int) error {
+	panic("not implemented")
+}
+
+func (p *BaseMockDB) DeleteUserPlan(ctx context.Context, userID int, planID int) error {
+	panic("not implemented")
+}
+
+func (p *BaseMockDB) LoadUserPlans(ctx context.Context, userID int, out *[]database.TblUserPlan) error {
+	panic("not implemented")
+}
+
 func (p *BaseMockDB) AddUserWorkoutLog(ctx context.Context, log *database.NewWorkoutLog) (int, error) {
 	panic("not implemented")
 }

@@ -363,6 +363,19 @@ export type TblUserWorkout = {
     structure: string;
 };
 
+// A training plan: workouts done in turn for a number of weeks.
+export type TblUserPlan = {
+    id: number;
+    user_id: number;
+    name: string;
+    note: string;
+    // JSON blob holding the plan's weeks, workouts and week changes, see PlanStructure.
+    structure: string;
+    // The next workout to do, counting from 1. A week past the plan's last week means it is done.
+    week: number;
+    slot: number;
+};
+
 export type TblUserWorkoutLog = {
     id: number;
     user_id: number;
@@ -375,6 +388,11 @@ export type TblUserWorkoutLog = {
     paused_ms: number;
     completed: boolean;
     note: string;
+    // The plan workout the log was run as. plan_week and plan_slot count from 1 and are 0 for a
+    // log run outside a plan. Deleting the plan sets plan_id to null and keeps them.
+    plan_id: number | null;
+    plan_week: number;
+    plan_slot: number;
 };
 
 export type TblUserWorkoutStepLog = {

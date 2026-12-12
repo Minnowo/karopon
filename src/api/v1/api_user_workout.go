@@ -130,6 +130,10 @@ func validateNewWorkoutLog(l *database.NewWorkoutLog) error {
 		return ErrWorkoutLogNegativePause
 	}
 
+	if l.WorkoutLog.PlanID != nil && (l.WorkoutLog.PlanWeek < 1 || l.WorkoutLog.PlanSlot < 1) {
+		return ErrWorkoutLogInvalidPlanPlace
+	}
+
 	if len(l.Steps) == 0 {
 		return ErrWorkoutLogNoSteps
 	}

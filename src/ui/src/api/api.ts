@@ -31,6 +31,7 @@ import {
     SetUserReminderActivitiesRequest,
     TblUserExercise,
     TblUserWorkout,
+    TblUserPlan,
     WorkoutLogWithSteps,
     NewWorkoutLog,
     TblUserWorkoutLog,
@@ -721,6 +722,54 @@ export const ApiDeleteUserWorkout = (w: TblUserWorkout): Promise<void> => {
         },
         method: 'POST',
         body: JSON.stringify(w),
+    });
+};
+
+export const ApiGetUserPlans = (): Promise<TblUserPlan[]> => {
+    return fetchJson(`${ApiBase}/api/plans`);
+};
+
+export const ApiNewUserPlan = (p: TblUserPlan): Promise<TblUserPlan> => {
+    return fetchJson(`${ApiBase}/api/plan/new`, {
+        headers: {
+            'content-type': 'application/json',
+        },
+        method: 'POST',
+        body: JSON.stringify(p),
+    });
+};
+
+// ApiUpdateUserPlan saves the plan's name, note and structure. The server moves the plan's next
+// workout into the new structure, so reload the plans to see where it ended up.
+export const ApiUpdateUserPlan = (p: TblUserPlan): Promise<void> => {
+    return fetchNone(`${ApiBase}/api/plan/update`, {
+        headers: {
+            'content-type': 'application/json',
+        },
+        method: 'POST',
+        body: JSON.stringify(p),
+    });
+};
+
+export const ApiDeleteUserPlan = (p: TblUserPlan): Promise<void> => {
+    return fetchNone(`${ApiBase}/api/plan/delete`, {
+        headers: {
+            'content-type': 'application/json',
+        },
+        method: 'POST',
+        body: JSON.stringify(p),
+    });
+};
+
+// ApiSetUserPlanPosition sets the plan's next workout. The server moves a position past a week's
+// last workout or the plan's last week into the plan, so reload the plans to see where it ended up.
+export const ApiSetUserPlanPosition = (id: number, week: number, slot: number): Promise<void> => {
+    return fetchNone(`${ApiBase}/api/plan/position`, {
+        headers: {
+            'content-type': 'application/json',
+        },
+        method: 'POST',
+        body: JSON.stringify({id, week, slot}),
     });
 };
 

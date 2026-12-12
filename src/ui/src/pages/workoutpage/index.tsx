@@ -2,23 +2,29 @@ import {Dispatch, StateUpdater, useCallback, useEffect, useRef, useState} from '
 import {BaseState} from '../../state/basestate';
 import {
     ApiDeleteUserExercise,
+    ApiDeleteUserPlan,
     ApiError,
     ApiDeleteUserWorkout,
     ApiDeleteUserWorkoutLog,
     ApiGetExerciseHistory,
     ApiGetUserExercises,
+    ApiGetUserPlans,
     ApiGetUserWorkoutLogs,
     ApiGetUserWorkouts,
     ApiNewUserExercise,
+    ApiNewUserPlan,
     ApiNewUserWorkout,
     ApiNewUserWorkoutLog,
+    ApiSetUserPlanPosition,
     ApiUpdateUserExercise,
+    ApiUpdateUserPlan,
     ApiUpdateUserWorkout,
     ApiUpdateUserWorkoutLog,
 } from '../../api/api';
 import {
     NewWorkoutLog,
     TblUserExercise,
+    TblUserPlan,
     TblUserWorkout,
     TblUserWorkoutStepLog,
     UserTimeFormat,
@@ -35,6 +41,9 @@ import {FixRunUnits, RunState, StartRun} from './run_state';
 import {Runner} from './runner';
 import {WorkoutLogPanel} from './history_panel';
 import {ExercisePage} from './exercise_page';
+import {PlanBuilderPanel} from './plan_builder_panel';
+import {PlanPanel} from './plan_list';
+import {ParsePlanStructure, PlanWorkoutAt} from './plan';
 import {LocalClearWorkoutRun, LocalGetWorkoutRun, LocalStoreWorkoutRun} from '../../utils/localstate';
 import {Tabs} from '../../components/tabs';
 import {LIST_PAGE_SIZE, LoadMore, useListPaging} from '../../components/load_more';
@@ -46,6 +55,7 @@ export const WORKOUT_HISTORY_FETCH_SIZE = LIST_PAGE_SIZE;
 export const WORKOUT_ROUTE = '#workout';
 export const WORKOUT_EXERCISES_ROUTE = '#workout/exercises';
 export const WORKOUT_HISTORY_ROUTE = '#workout/history';
+export const WORKOUT_PLANS_ROUTE = '#workout/plans';
 
 // ExerciseRoute is the route of one exercise's page.
 export const ExerciseRoute = (id: number) => `${WORKOUT_EXERCISES_ROUTE}/${id}`;
@@ -62,6 +72,7 @@ export const ExerciseIDFromRoute = (route: string): number | null => {
 
 const WORKOUT_TABS = [
     {href: WORKOUT_ROUTE, label: t.workout_tab_workouts},
+    {href: WORKOUT_PLANS_ROUTE, label: t.workout_tab_plans},
     {href: WORKOUT_EXERCISES_ROUTE, label: t.workout_tab_exercises},
     {href: WORKOUT_HISTORY_ROUTE, label: t.workout_tab_history},
 ];
@@ -77,12 +88,14 @@ type WorkoutPageProps = BaseState & {
 
 const sortExercises = (e: TblUserExercise[]) => [...e].sort((a, b) => a.name.localeCompare(b.name));
 const sortWorkouts = (w: TblUserWorkout[]) => [...w].sort((a, b) => a.name.localeCompare(b.name));
+const sortPlans = (p: TblUserPlan[]) => [...p].sort((a, b) => a.name.localeCompare(b.name));
 
 export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, ...state}: WorkoutPageProps) {
     const tab = WORKOUT_TABS.some((x) => x.href === route) ? route : WORKOUT_ROUTE;
     const [exercises, setExercises] = useState<TblUserExercise[]>([]);
     const [exercisesLoaded, setExercisesLoaded] = useState<boolean>(false);
     const [workouts, setWorkouts] = useState<TblUserWorkout[]>([]);
+    const [plans, setPlans] = useState<TblUserPlan[]>([]);
     const [run, setRunState] = useState<RunState | null>(() => FixRunUnits(LocalGetWorkoutRun()));
     const [showAddPanel, setShowAddPanel] = useState<boolean>(false);
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
@@ -145,14 +158,21 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
     });
 
     useEffect(() => {
-        Promise.all([ApiGetUserExercises(), ApiGetUserWorkouts()])
-            .then(([e, w]) => {
+        Promise.all([ApiGetUserExercises(), ApiGetUserWorkouts(), ApiGetUserPlans()])
+            .then(([e, w, pl]) => {
                 setExercises(sortExercises(e));
                 setExercisesLoaded(true);
                 setWorkouts(sortWorkouts(w));
+                setPlans(sortPlans(pl));
             })
             .catch(handleErr);
     }, [handleErr]);
+
+    // The server moves a plan's next workout on saves and runs, so plans are read back after them.
+    const reloadPlans = () =>
+        ApiGetUserPlans()
+            .then((pl) => setPlans(sortPlans(pl)))
+            .catch(handleErr);
 
     // The add and update saves reject with the API error so the form can show it.
     const addExercise = (e: TblUserExercise): Promise<void> => {
@@ -206,6 +226,37 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
             .catch(handleErr);
     };
 
+    const addPlan = (pl: TblUserPlan): Promise<void> => {
+        return ApiNewUserPlan(pl)
+            .then((created) => {
+                setPlans((ps) => sortPlans([...ps, created]));
+                setShowAddPanel(false);
+            })
+            .catch(RefreshOnUnauthorized(state.doRefresh));
+    };
+
+    const updatePlan = (pl: TblUserPlan): Promise<void> => {
+        return ApiUpdateUserPlan(pl)
+            .then(() => {
+                setPlans((ps) => sortPlans(ps.map((x) => (x.id === pl.id ? pl : x))));
+                void reloadPlans();
+            })
+            .catch(RefreshOnUnauthorized(state.doRefresh));
+    };
+
+    const deletePlan = (pl: TblUserPlan) => {
+        if (!confirm(t.plan_delete_confirm(pl.name))) {
+            return;
+        }
+        ApiDeleteUserPlan(pl)
+            .then(() => setPlans((ps) => ps.filter((x) => x.id !== pl.id)))
+            .catch(handleErr);
+    };
+
+    const setPlanPosition = (pl: TblUserPlan, week: number, slot: number) => {
+        ApiSetUserPlanPosition(pl.id, week, slot).then(reloadPlans).catch(handleErr);
+    };
+
     const mergeExercises = (added: TblUserExercise[]) =>
         setExercises((xs) => {
             const ids = new Set(xs.map((x) => x.id));
@@ -248,11 +299,31 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
         setRun(s);
     };
 
+    // startPlan runs the plan's next workout with that week's targets.
+    const startPlan = (pl: TblUserPlan) => {
+        const slot = ParsePlanStructure(pl.structure).slots[pl.slot - 1];
+        const w = slot === undefined ? undefined : workouts.find((x) => x.id === slot.workout_id);
+        if (slot === undefined || w === undefined) {
+            setErrorMsg(t.plan_missing_workout_error);
+            return;
+        }
+        const s = StartRun(PlanWorkoutAt(w, slot, pl.week), exercises, Date.now());
+        if (!s) {
+            setErrorMsg(t.workout_no_steps_error);
+            return;
+        }
+        setErrorMsg(null);
+        setRun({...s, plan: {id: pl.id, week: pl.week, slot: pl.slot}});
+    };
+
     // saveRun rejects with the API error so the run summary can show it next to Save.
     const saveRun = (log: NewWorkoutLog): Promise<void> => {
         return ApiNewUserWorkoutLog(log)
             .then((created) => {
                 setLogs((ls) => [created, ...ls]);
+                if (log.workoutlog.plan_id !== null) {
+                    void reloadPlans();
+                }
                 endRun();
                 window.location.hash = WORKOUT_HISTORY_ROUTE;
             })
@@ -342,6 +413,46 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                                         updateWorkout={updateWorkout}
                                         deleteWorkout={deleteWorkout}
                                         startWorkout={startWorkout}
+                                    />
+                                ))
+                            )}
+                        </div>
+                    </>
+                )}
+
+                {tab === WORKOUT_PLANS_ROUTE && (
+                    <>
+                        {workouts.length > 0 && (
+                            <div className="flex justify-evenly mb-4">
+                                <button onClick={() => setShowAddPanel(true)}>{t.plan_new}</button>
+                            </div>
+                        )}
+
+                        {showAddPanel && (
+                            <PlanBuilderPanel
+                                workouts={workouts}
+                                exercises={exercises}
+                                title={t.plan_new}
+                                submitLabel={t.common_create}
+                                onSubmit={addPlan}
+                                onCancel={() => setShowAddPanel(false)}
+                            />
+                        )}
+
+                        <div className="flex flex-col gap-4">
+                            {plans.length === 0 ? (
+                                <p>{workouts.length === 0 ? t.plan_needs_workouts : t.plan_no_plans_yet}</p>
+                            ) : (
+                                plans.map((pl) => (
+                                    <PlanPanel
+                                        key={pl.id}
+                                        plan={pl}
+                                        workouts={workouts}
+                                        exercises={exercises}
+                                        updatePlan={updatePlan}
+                                        deletePlan={deletePlan}
+                                        setPosition={setPlanPosition}
+                                        startPlan={startPlan}
                                     />
                                 ))
                             )}
