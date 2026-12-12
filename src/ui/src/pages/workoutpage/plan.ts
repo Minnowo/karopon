@@ -4,10 +4,12 @@ import {ConvertUnit} from '../../utils/workout_units';
 import {ParseStructure, StringifyStructure, WorkoutStep, WorkoutStructure} from './structure';
 import {RowTargets} from './plan_templates';
 import {
+    LastRuleChange,
     PlanRule,
     ProjectRule,
     ReplayRule,
     RoundWeight,
+    PlanRuleNote,
     RuleSession,
     RuleState,
     RuleWeight,
@@ -401,6 +403,13 @@ export const PlanRuleStates = (
             {rule, state: ReplayRule(rule, PlanRuleSessions(histories.get(rule.exercise_id) ?? [], planID, rule))},
         ])
     );
+
+// PlanRuleNotes returns a note for each rule whose exercise has a past session in the plan.
+export const PlanRuleNotes = (rules: PlanRule[], planID: number, histories: Map<number, WorkoutLogWithSteps[]>): PlanRuleNote[] =>
+    rules.flatMap((rule) => {
+        const change = LastRuleChange(rule, PlanRuleSessions(histories.get(rule.exercise_id) ?? [], planID, rule));
+        return change === null ? [] : [{exercise_id: rule.exercise_id, rule, change}];
+    });
 
 // ApplyPlanRules returns the structure with each ruled exercise's weighted steps moved on by its
 // rule's state: the weight offset added (see RuleWeight) and, for double progression, its reps set.

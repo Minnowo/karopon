@@ -15,6 +15,8 @@ type PlanPanelProps = {
     setPosition: (p: TblUserPlan, week: number, slot: number) => void;
     // Runs the plan's next workout.
     startPlan: (p: TblUserPlan) => void;
+    // The slots, counting from 1, with a loaded log in the plan's current week.
+    loggedSlots: Set<number>;
 };
 
 export function PlanPanel(p: PlanPanelProps) {
@@ -86,7 +88,9 @@ export function PlanPanel(p: PlanPanelProps) {
                                 const name = workoutName(slot.workout_id);
                                 const text =
                                     i + 1 < plan.slot
-                                        ? t.plan_slot_done(name)
+                                        ? p.loggedSlots.has(i + 1)
+                                            ? t.plan_slot_done(name)
+                                            : t.plan_slot_skipped(name)
                                         : i + 1 === plan.slot
                                           ? t.plan_slot_next(name)
                                           : name;

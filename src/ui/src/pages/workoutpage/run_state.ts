@@ -1,6 +1,7 @@
 import {StepKind, NewWorkoutLog, TblUserExercise, TblUserWorkout, TimeSegment} from '../../api/types';
 import {CueSettings, NewWorkoutStep, ParseStructure, WorkoutSet, WorkoutStep} from './structure';
 import {GuessUnit} from '../../utils/workout_units';
+import {PlanRuleNote} from './plan_rules';
 import {messages as t} from '@i18n';
 
 export type RunStep = {
@@ -32,6 +33,8 @@ export type RunPlan = {
     id: number;
     week: number;
     slot: number;
+    // Why the plan's rules moved weights for this run. Missing on a run stored before rules.
+    notes?: PlanRuleNote[];
 };
 
 export type RunState = {

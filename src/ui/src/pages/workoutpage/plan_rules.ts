@@ -108,3 +108,40 @@ export const ProjectRule = (rule: PlanRule, hits: number): RuleState =>
         rule,
         Array.from({length: hits}, () => ({hit: true, top_weight: 0}))
     );
+
+// RuleChangeKind is what a rule did after the last session: added weight, added a rep, added
+// weight and started reps over, kept everything, or dropped the weight after misses in a row.
+export type RuleChangeKind = 'weight' | 'reps' | 'reset' | 'same' | 'deload';
+
+// RuleChange is what a rule did after the last session; misses counts the misses in a row that
+// the rule has seen since its last hit or drop.
+export type RuleChange = {kind: RuleChangeKind; misses: number};
+
+// LastRuleChange works out what a rule did after the last of sessions, oldest first, so a run
+// can say why its weight moved. Null before the first session.
+export const LastRuleChange = (rule: PlanRule, sessions: RuleSession[]): RuleChange | null => {
+    const last = sessions[sessions.length - 1] as RuleSession | undefined;
+    if (last === undefined) {
+        return null;
+    }
+    if (last.hit) {
+        if (rule.kind === 'linear') {
+            return {kind: 'weight', misses: 0};
+        }
+        const before = ReplayRule(rule, sessions.slice(0, -1));
+        const after = ReplayRule(rule, sessions);
+        return {kind: after.weight_offset > before.weight_offset ? 'reset' : 'reps', misses: 0};
+    }
+    let inRow = 0;
+    for (let i = sessions.length - 1; i >= 0 && !sessions[i].hit; i--) {
+        inRow++;
+    }
+    if (rule.kind === 'double') {
+        return {kind: 'same', misses: inRow};
+    }
+    const misses = inRow % LINEAR_MISSES_BEFORE_DELOAD;
+    return misses === 0 ? {kind: 'deload', misses: LINEAR_MISSES_BEFORE_DELOAD} : {kind: 'same', misses};
+};
+
+// PlanRuleNote is what an exercise's rule did after the plan's last session of it, shown in a run.
+export type PlanRuleNote = {exercise_id: number; rule: PlanRule; change: RuleChange};

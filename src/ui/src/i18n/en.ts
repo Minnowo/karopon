@@ -662,6 +662,16 @@ export const messages = {
     workout_step_of: (step: number, total: number) => `Step ${step} of ${total}`,
     workout_next_step: (title: string) => `Next: ${title}`,
     workout_last_time: (done: string) => `Last time: ${done}`,
+    plan_note_weight: (amount: string) => `Auto progression: +${amount}, you hit every set last time`,
+    plan_note_reps: 'Auto progression: +1 rep, you hit every set last time',
+    plan_note_reset: (amount: string, reps: number) =>
+        `Auto progression: +${amount} and back to ${reps} reps, you hit the most reps last time`,
+    plan_note_same: (left: number) =>
+        left === 1
+            ? 'Auto progression: same weight after a missed set. 1 more miss in a row drops it 10%.'
+            : `Auto progression: same weight after a missed set. ${left} more misses in a row drop it 10%.`,
+    plan_note_same_double: 'Auto progression: same reps and weight after a missed set',
+    plan_note_deload: (misses: number) => `Auto progression: 10% lighter after ${misses} missed runs in a row`,
     workout_last_step: 'Last step',
     workout_paused: 'Paused',
     workout_confirm: 'Confirm',
@@ -748,6 +758,9 @@ export const messages = {
     plan_next: (name: string) => `Next: ${name}`,
     plan_this_week: 'This week',
     plan_slot_done: (name: string) => `${name} (done)`,
+    plan_slot_skipped: (name: string) => `${name} (skipped)`,
+    plan_log_label: (plan: string, week: number) => `${plan}, week ${week}`,
+    plan_log_label_cycle: (plan: string, cycle: number, week: number) => `${plan}, cycle ${cycle}, week ${week}`,
     plan_slot_next: (name: string) => `${name} (next)`,
     plan_skip: 'Skip workout',
     plan_back: 'Back one workout',

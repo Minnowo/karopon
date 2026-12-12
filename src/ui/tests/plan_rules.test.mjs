@@ -1,7 +1,14 @@
 // Tests for replaying a plan's progression rules over its past sessions. Run with: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ProjectRule, ReplayRule, RuleWeight, RunsBefore, SessionHit} from '../src/pages/workoutpage/plan_rules.ts';
+import {
+    LastRuleChange,
+    ProjectRule,
+    ReplayRule,
+    RuleWeight,
+    RunsBefore,
+    SessionHit,
+} from '../src/pages/workoutpage/plan_rules.ts';
 
 const linear = {exercise_id: 5, kind: 'linear', step: 2.5, unit: 'kg'};
 const double = {exercise_id: 5, kind: 'double', step: 5, unit: 'kg', min_reps: 8, max_reps: 10};
@@ -77,4 +84,28 @@ test('a projected rule is the rule after that many hits', () => {
     assert.deepEqual(ProjectRule(linear, 0), {weight_offset: 0});
     assert.deepEqual(ProjectRule(linear, 4), {weight_offset: 10});
     assert.deepEqual(ProjectRule(double, 3), {weight_offset: 5, reps: 8});
+});
+
+test('no last change before the first session', () => {
+    assert.equal(LastRuleChange(linear, []), null);
+});
+
+test('linear after a hit adds weight', () => {
+    assert.deepEqual(LastRuleChange(linear, [miss(), hit()]), {kind: 'weight', misses: 0});
+});
+
+test('linear after misses keeps the weight and counts the misses in a row', () => {
+    assert.deepEqual(LastRuleChange(linear, [hit(), miss()]), {kind: 'same', misses: 1});
+    assert.deepEqual(LastRuleChange(linear, [miss(), miss()]), {kind: 'same', misses: 2});
+});
+
+test('linear after the third miss in a row deloads, then counts again', () => {
+    assert.deepEqual(LastRuleChange(linear, [miss(), miss(), miss()]), {kind: 'deload', misses: 3});
+    assert.deepEqual(LastRuleChange(linear, [miss(), miss(), miss(), miss()]), {kind: 'same', misses: 1});
+});
+
+test('double progression after a hit adds a rep, or weight past the most reps', () => {
+    assert.deepEqual(LastRuleChange(double, [hit()]), {kind: 'reps', misses: 0});
+    assert.deepEqual(LastRuleChange(double, [hit(), hit(), hit()]), {kind: 'reset', misses: 0});
+    assert.deepEqual(LastRuleChange(double, [hit(), miss()]), {kind: 'same', misses: 1});
 });

@@ -43,7 +43,7 @@ import {WorkoutLogPanel} from './history_panel';
 import {ExercisePage} from './exercise_page';
 import {PlanBuilderPanel} from './plan_builder_panel';
 import {PlanPanel} from './plan_list';
-import {ParsePlanStructure, PlanCycleWeek, PlanRuleStates, PlanTMsAt, PlanWorkoutAt} from './plan';
+import {ParsePlanStructure, PlanCycleWeek, PlanRuleNotes, PlanRuleStates, PlanTMsAt, PlanWorkoutAt} from './plan';
 import {LocalClearWorkoutRun, LocalGetWorkoutRun, LocalStoreWorkoutRun} from '../../utils/localstate';
 import {Tabs} from '../../components/tabs';
 import {LIST_PAGE_SIZE, LoadMore, useListPaging} from '../../components/load_more';
@@ -299,6 +299,18 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
         setRun(s);
     };
 
+    // planLabel names the plan and week a log was run as; undefined outside a plan or once the plan
+    // is deleted.
+    const planLabel = (l: WorkoutLogWithSteps): string | undefined => {
+        const pl = plans.find((x) => x.id === l.workoutlog.plan_id);
+        if (pl === undefined) {
+            return undefined;
+        }
+        const s = ParsePlanStructure(pl.structure);
+        const at = PlanCycleWeek(s, l.workoutlog.plan_week);
+        return s.repeat ? t.plan_log_label_cycle(pl.name, at.cycle, at.week) : t.plan_log_label(pl.name, l.workoutlog.plan_week);
+    };
+
     // startPlan runs the plan's next workout with that week's targets, moved on by the plan's rules
     // from the history of each ruled exercise in the workout.
     const startPlan = (pl: TblUserPlan) => {
@@ -314,14 +326,16 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
         Promise.all(rules.map((r) => ApiGetExerciseHistory(r.exercise_id).then((h) => [r.exercise_id, h] as const)))
             .then((histories) => {
                 const at = PlanCycleWeek(plan, pl.week);
-                const states = PlanRuleStates(rules, pl.id, new Map(histories));
+                const byExercise = new Map(histories);
+                const states = PlanRuleStates(rules, pl.id, byExercise);
                 const s = StartRun(PlanWorkoutAt(w, slot, at.week, PlanTMsAt(plan.tms, at.cycle), states), exercises, Date.now());
                 if (!s) {
                     setErrorMsg(t.workout_no_steps_error);
                     return;
                 }
                 setErrorMsg(null);
-                setRun({...s, plan: {id: pl.id, week: pl.week, slot: pl.slot}});
+                const notes = PlanRuleNotes(rules, pl.id, byExercise);
+                setRun({...s, plan: {id: pl.id, week: pl.week, slot: pl.slot, notes}});
             })
             .catch(handleErr);
     };
@@ -463,6 +477,16 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                                         deletePlan={deletePlan}
                                         setPosition={setPlanPosition}
                                         startPlan={startPlan}
+                                        loggedSlots={
+                                            new Set(
+                                                logs
+                                                    .filter(
+                                                        (l) =>
+                                                            l.workoutlog.plan_id === pl.id && l.workoutlog.plan_week === pl.week
+                                                    )
+                                                    .map((l) => l.workoutlog.plan_slot)
+                                            )
+                                        }
                                     />
                                 ))
                             )}
@@ -514,6 +538,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
                                     <WorkoutLogPanel
                                         key={l.workoutlog.id}
                                         log={l}
+                                        planLabel={planLabel(l)}
                                         hour12={state.user.time_format === UserTimeFormat.Hour12}
                                         updateLog={updateLog}
                                         deleteLog={deleteLog}

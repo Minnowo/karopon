@@ -27,11 +27,32 @@ import {
     StepRemaining,
     Tick,
 } from './run_state';
+import {LINEAR_MISSES_BEFORE_DELOAD, PlanRuleNote} from './plan_rules';
+import {UnitLabel} from '../../utils/workout_units';
 import {messages as t} from '@i18n';
 
 const clock = (ms: number, roundUp: boolean): string => {
     const total = Math.max(0, roundUp ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+};
+
+// ruleNoteText says why a plan's rule moved an exercise's targets for this run.
+const ruleNoteText = ({rule, change}: PlanRuleNote): string => {
+    const amount = `${rule.step} ${UnitLabel(rule.unit)}`;
+    switch (change.kind) {
+        case 'weight':
+            return t.plan_note_weight(amount);
+        case 'reps':
+            return t.plan_note_reps;
+        case 'reset':
+            return t.plan_note_reset(amount, Math.min(rule.min_reps ?? 1, rule.max_reps ?? 1));
+        case 'same':
+            return rule.kind === 'double'
+                ? t.plan_note_same_double
+                : t.plan_note_same(LINEAR_MISSES_BEFORE_DELOAD - change.misses);
+        case 'deload':
+            return t.plan_note_deload(change.misses);
+    }
 };
 
 const stepTitle = (st: RunStep) => `${st.name} - ${TargetText(st.kind, st.target)}`;
@@ -257,6 +278,7 @@ export function Runner(p: RunnerProps) {
     const st = run.steps[run.index];
     const next = run.steps[run.index + 1];
     const lastText = lastTimeOf(run, run.index, p.lastTime);
+    const ruleNote = st.kind === 'weighted' ? run.plan?.notes?.find((x) => x.exercise_id === st.exercise_id) : undefined;
     const remaining = StepRemaining(run, now);
     const paused = run.paused_at !== null;
     // Each set is listed once, at the round it is on: done sets at their last, upcoming sets at their first.
@@ -293,6 +315,7 @@ export function Runner(p: RunnerProps) {
                 <>
                     <div className="text-3xl">{TargetText(st.kind, st.target)}</div>
                     {lastText !== null && <small>{t.workout_last_time(lastText)}</small>}
+                    {ruleNote && <small>{ruleNoteText(ruleNote)}</small>}
                     <div className="text-xl tabular-nums">{clock(StepElapsed(run, now), false)}</div>
                 </>
             )}

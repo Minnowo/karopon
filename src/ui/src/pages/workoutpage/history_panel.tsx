@@ -11,12 +11,14 @@ import {messages as t} from '@i18n';
 
 type WorkoutLogPanelProps = {
     log: WorkoutLogWithSteps;
+    // The plan and week the log was run as, if any.
+    planLabel?: string;
     hour12: boolean;
     updateLog: (log: WorkoutLogWithSteps) => void;
     deleteLog: (log: WorkoutLogWithSteps) => void;
 };
 
-export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogPanelProps) {
+export function WorkoutLogPanel({log, planLabel, hour12, updateLog, deleteLog}: WorkoutLogPanelProps) {
     const [draft, setDraft] = useState<WorkoutLogWithSteps | null>(null);
     const {workoutlog} = log;
     const shown = draft ?? log;
@@ -34,6 +36,7 @@ export function WorkoutLogPanel({log, hour12, updateLog, deleteLog}: WorkoutLogP
                         {new Date(workoutlog.start_time).toLocaleString(LOCALE, {hour12})} - {FormatDuration(activeMs)} -{' '}
                         {workoutlog.completed ? t.workout_log_completed : t.workout_log_ended_early}
                     </small>
+                    {planLabel && <small className="block word-break-word">{planLabel}</small>}
                 </summary>
 
                 <div className="flex flex-col gap-2 pt-2">
