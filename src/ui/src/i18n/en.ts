@@ -472,7 +472,7 @@ export const messages = {
     timer_help_tags_example_book_tags: ['reading:book', 'book:cool book name'],
     timer_help_tags_example_language:
         'Or you could go further. Maybe you are studying another language and want to track reading in that language:',
-    timer_help_tags_example_language_tags: ['japanese:reading', 'reading:book', 'book:かっこいい本'],
+    timer_help_tags_example_language_tags: ['japanese:reading', 'reading:book', 'book:cool-book-name'],
     timer_help_note_title: 'Adding a note',
     timer_help_note_text:
         'A note is free text for anything tags do not cover, such as a summary of a call or details of the work done.',
