@@ -24,6 +24,10 @@ func TestValidatePlan(t *testing.T) {
 		return `{"weeks":4,"slots":[{"workout_id":3,"changes":[` + c + `]}]}`
 	}
 
+	tms := func(tm, c string) string {
+		return `{"weeks":4,"tms":[` + tm + `],"slots":[{"workout_id":3,"changes":[` + c + `]}]}`
+	}
+
 	cases := []struct {
 		name      string
 		plan      string
@@ -45,6 +49,41 @@ func TestValidatePlan(t *testing.T) {
 		{"change of the 0th step", "PPL", change(`{"week":1,"exercise_id":5,"nth":0}`), ErrPlanStructureInvalid},
 		{"negative weight", "PPL", change(`{"week":1,"exercise_id":5,"nth":1,"weight":-1}`), ErrPlanStructureInvalid},
 		{"zero rounds", "PPL", change(`{"week":1,"exercise_id":5,"nth":1,"rounds":0}`), ErrPlanStructureInvalid},
+		{
+			"percent of tm",
+			"PPL",
+			tms(`{"exercise_id":5,"weight":100,"unit":"kg"}`, `{"week":1,"exercise_id":5,"nth":1,"weight_pct":65}`),
+			nil,
+		},
+		{"percent without tm", "PPL", change(`{"week":1,"exercise_id":5,"nth":1,"weight_pct":65}`), nil},
+		{
+			"weight and percent",
+			"PPL",
+			change(`{"week":1,"exercise_id":5,"nth":1,"weight":60,"weight_pct":65}`),
+			ErrPlanStructureInvalid,
+		},
+		{
+			"negative percent",
+			"PPL",
+			change(`{"week":1,"exercise_id":5,"nth":1,"weight_pct":-5}`),
+			ErrPlanStructureInvalid,
+		},
+		{
+			"huge percent",
+			"PPL",
+			change(`{"week":1,"exercise_id":5,"nth":1,"weight_pct":1001}`),
+			ErrPlanStructureInvalid,
+		},
+		{"tm without exercise", "PPL", tms(`{"exercise_id":0,"weight":100,"unit":"kg"}`, ``), ErrPlanStructureInvalid},
+		{
+			"tm twice",
+			"PPL",
+			tms(`{"exercise_id":5,"weight":100,"unit":"kg"},{"exercise_id":5,"weight":90,"unit":"kg"}`, ``),
+			ErrPlanStructureInvalid,
+		},
+		{"negative tm", "PPL", tms(`{"exercise_id":5,"weight":-1,"unit":"kg"}`, ``), ErrPlanStructureInvalid},
+		{"tm in km", "PPL", tms(`{"exercise_id":5,"weight":100,"unit":"km"}`, ``), ErrPlanStructureInvalid},
+		{"tm without unit", "PPL", tms(`{"exercise_id":5,"weight":100}`, ``), ErrPlanStructureInvalid},
 		{
 			"too large", "PPL",
 			`{"weeks":1,"slots":[{"workout_id":3}],"x":"` + strings.Repeat("a", maxPlanStructureLen) + `"}`,

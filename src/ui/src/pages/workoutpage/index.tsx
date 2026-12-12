@@ -301,13 +301,14 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
 
     // startPlan runs the plan's next workout with that week's targets.
     const startPlan = (pl: TblUserPlan) => {
-        const slot = ParsePlanStructure(pl.structure).slots[pl.slot - 1];
+        const plan = ParsePlanStructure(pl.structure);
+        const slot = plan.slots[pl.slot - 1];
         const w = slot === undefined ? undefined : workouts.find((x) => x.id === slot.workout_id);
         if (slot === undefined || w === undefined) {
             setErrorMsg(t.plan_missing_workout_error);
             return;
         }
-        const s = StartRun(PlanWorkoutAt(w, slot, pl.week), exercises, Date.now());
+        const s = StartRun(PlanWorkoutAt(w, slot, pl.week, plan.tms), exercises, Date.now());
         if (!s) {
             setErrorMsg(t.workout_no_steps_error);
             return;

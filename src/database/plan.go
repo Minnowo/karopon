@@ -10,6 +10,16 @@ type PlanStructure struct {
 	Weeks int `json:"weeks"`
 	// Slots are the plan's workouts in the order they are done each week.
 	Slots []PlanSlot `json:"slots"`
+	// TMs are the training maxes that weights given as a percent are taken from, at most one per
+	// exercise.
+	TMs []PlanTM `json:"tms,omitempty"`
+}
+
+// PlanTM is the training max of one exercise in a plan, in kg or lb.
+type PlanTM struct {
+	ExerciseID int         `json:"exercise_id"`
+	Weight     float64     `json:"weight"`
+	Unit       WorkoutUnit `json:"unit"`
 }
 
 // PlanSlot is one workout of a plan week, with what each week changes in it.
@@ -21,7 +31,8 @@ type PlanSlot struct {
 // PlanChange sets values of one step of a slot's workout for one week and the weeks after it,
 // until a later change. The step is the Nth step (counting from 1) of ExerciseID in the workout,
 // so it stays on the same exercise when other steps are added or moved. Nil values are not changed.
-// Rounds is the number of rounds of the set holding the step.
+// Rounds is the number of rounds of the set holding the step. WeightPct gives the weight as a
+// percent of the exercise's training max instead of Weight; a change has at most one of the two.
 type PlanChange struct {
 	Week       int      `json:"week"`
 	ExerciseID int      `json:"exercise_id"`
@@ -30,6 +41,7 @@ type PlanChange struct {
 	Seconds    *float64 `json:"seconds,omitempty"`
 	Reps       *float64 `json:"reps,omitempty"`
 	Weight     *float64 `json:"weight,omitempty"`
+	WeightPct  *float64 `json:"weight_pct,omitempty"`
 	Distance   *float64 `json:"distance,omitempty"`
 }
 

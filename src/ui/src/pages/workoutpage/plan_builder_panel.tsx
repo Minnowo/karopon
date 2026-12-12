@@ -13,6 +13,8 @@ import {
     EmptyPlanStructure,
     ParsePlanStructure,
     PLAN_MAX_WEEKS,
+    PercentWeight,
+    PLAN_MAX_WEIGHT_PCT,
     PlanChanged,
     PlanField,
     PlanRow,
@@ -20,8 +22,14 @@ import {
     PlanSlot,
     PlanStructure,
     PlanStructureAt,
+    PlanTM,
+    PlanTMOf,
     PlanValue,
+    PlanWeightedExercises,
+    PlanWeightPct,
+    SetPlanTM,
     SetPlanValue,
+    SetPlanWeightPct,
     StringifyPlanStructure,
 } from './plan';
 import {messages as t} from '@i18n';
@@ -69,24 +77,90 @@ const FIELD_LABELS: Record<PlanField, string> = {
     distance: t.workout_distance,
 };
 
-// One step's targets in a week, e.g. "3 x 5 x 100 kg": rounds first when there are more than one.
-const cellText = (s: WorkoutStructure, r: PlanRow): string => {
+// One step's targets in a week, e.g. "3 x 5 x 100 kg": rounds first when there are more than one,
+// and the percent of the training max when the weight is given as one.
+const cellText = (s: WorkoutStructure, r: PlanRow, pct: number | undefined): string => {
     const set = s.sets[r.setIdx];
     const target = TargetText(r.kind, set.steps[r.stepIdx]);
-    return set.rounds > 1 ? `${set.rounds} x ${target}` : target;
+    const text = set.rounds > 1 ? `${set.rounds} x ${target}` : target;
+    return pct === undefined ? text : t.plan_pct_cell(text, pct);
 };
+
+type WeightFieldProps = {
+    structure: WorkoutStructure;
+    slot: PlanSlot;
+    week: number;
+    row: PlanRow;
+    name: string;
+    tms: PlanTM[];
+    onChange: (slot: PlanSlot) => void;
+};
+
+// The weight of one step in a week, typed as a number or as a percent of the training max.
+function WeightField({structure, slot, week, row, name, tms, onChange}: WeightFieldProps) {
+    const at = PlanStructureAt(structure, slot, week, tms);
+    const step = at.sets[row.setIdx].steps[row.stepIdx];
+    const pct = PlanWeightPct(slot, week, row);
+    const tm = PlanTMOf(tms, row.exercise_id);
+    const unit = UnitLabel(step.unit);
+
+    const onModeChange = (toPct: boolean) => {
+        if (toPct) {
+            const tmWeight = PercentWeight(tm, 100, step.unit);
+            const start = tmWeight ? Math.round((step.weight / tmWeight) * 100) : 100;
+            onChange(SetPlanWeightPct(slot, week, row, Math.min(start, PLAN_MAX_WEIGHT_PCT)));
+        } else {
+            onChange(SetPlanValue(structure, slot, week, row, 'weight', step.weight, tms));
+        }
+    };
+
+    return (
+        <div className="flex flex-wrap items-end gap-2">
+            {pct === undefined ? (
+                <NumberInput
+                    label={`${FIELD_LABELS.weight} (${unit})`}
+                    ariaLabel={`${name} ${FIELD_LABELS.weight}`}
+                    min={0}
+                    precision={2}
+                    value={step.weight}
+                    onValueChange={(v) => onChange(SetPlanValue(structure, slot, week, row, 'weight', v, tms))}
+                />
+            ) : (
+                <NumberInput
+                    label={t.plan_weight_pct}
+                    ariaLabel={`${name} ${t.plan_weight_pct}`}
+                    min={0}
+                    max={PLAN_MAX_WEIGHT_PCT}
+                    precision={1}
+                    value={pct}
+                    onValueChange={(v) => onChange(SetPlanWeightPct(slot, week, row, v))}
+                />
+            )}
+            <select
+                aria-label={t.plan_weight_as(name)}
+                value={pct === undefined ? 'abs' : 'pct'}
+                onChange={(e) => onModeChange(e.currentTarget.value === 'pct')}
+            >
+                <option value="abs">{unit}</option>
+                <option value="pct">{t.plan_pct_of_tm}</option>
+            </select>
+            {pct !== undefined && <small>{tm ? t.plan_pct_result(`${step.weight} ${unit}`) : t.plan_no_tm}</small>}
+        </div>
+    );
+}
 
 type SlotWeekProps = {
     slot: PlanSlot;
     slotIdx: number;
     week: number;
+    tms: PlanTM[];
     workout: TblUserWorkout | undefined;
     exerciseMap: Map<number, TblUserExercise>;
     onChange: (slot: PlanSlot) => void;
 };
 
 // The targets of one plan workout in one week, editable.
-function SlotWeek({slot, slotIdx, week, workout, exerciseMap, onChange}: SlotWeekProps) {
+function SlotWeek({slot, slotIdx, week, tms, workout, exerciseMap, onChange}: SlotWeekProps) {
     const structure = useMemo(() => (workout ? ParseStructure(workout.structure) : null), [workout]);
     const title = `${slotIdx + 1}. ${workout ? workout.name : t.plan_deleted_workout}`;
 
@@ -99,7 +173,7 @@ function SlotWeek({slot, slotIdx, week, workout, exerciseMap, onChange}: SlotWee
     }
 
     const rows = PlanRows(structure);
-    const at = PlanStructureAt(structure, slot, week);
+    const at = PlanStructureAt(structure, slot, week, tms);
 
     return (
         <div className="surface-2 flex flex-col gap-2">
@@ -119,24 +193,80 @@ function SlotWeek({slot, slotIdx, week, workout, exerciseMap, onChange}: SlotWee
                     >
                         <h4 className="word-break-word">{name}</h4>
                         <div className="flex flex-wrap items-center gap-2">
-                            {fieldsOf(r).map((f) => (
-                                <NumberInput
-                                    key={f}
-                                    label={
-                                        f === 'weight' || f === 'distance'
-                                            ? `${FIELD_LABELS[f]} (${UnitLabel(step.unit)})`
-                                            : FIELD_LABELS[f]
-                                    }
-                                    ariaLabel={`${name} ${FIELD_LABELS[f]}`}
-                                    min={f === 'rounds' || f === 'reps' || f === 'seconds' ? 1 : 0}
-                                    precision={f === 'weight' || f === 'distance' ? 2 : 0}
-                                    value={PlanValue(at, r, f)}
-                                    onValueChange={(v) => onChange(SetPlanValue(structure, slot, week, r, f, v))}
-                                />
-                            ))}
+                            {fieldsOf(r).map((f) =>
+                                f === 'weight' ? (
+                                    <WeightField
+                                        key={f}
+                                        structure={structure}
+                                        slot={slot}
+                                        week={week}
+                                        row={r}
+                                        name={name}
+                                        tms={tms}
+                                        onChange={onChange}
+                                    />
+                                ) : (
+                                    <NumberInput
+                                        key={f}
+                                        label={
+                                            f === 'distance' ? `${FIELD_LABELS[f]} (${UnitLabel(step.unit)})` : FIELD_LABELS[f]
+                                        }
+                                        ariaLabel={`${name} ${FIELD_LABELS[f]}`}
+                                        min={f === 'rounds' || f === 'reps' || f === 'seconds' ? 1 : 0}
+                                        precision={f === 'distance' ? 2 : 0}
+                                        value={PlanValue(at, r, f)}
+                                        onValueChange={(v) => onChange(SetPlanValue(structure, slot, week, r, f, v, tms))}
+                                    />
+                                )
+                            )}
                         </div>
                         {changed && <small>{t.plan_changed_this_week}</small>}
                     </div>
+                );
+            })}
+        </div>
+    );
+}
+
+type TrainingMaxesProps = {
+    plan: PlanStructure;
+    workoutMap: Map<number, TblUserWorkout>;
+    exerciseMap: Map<number, TblUserExercise>;
+    onChange: (tms: PlanTM[]) => void;
+};
+
+// The training max of each exercise with a weighted step in the plan. 0 means none.
+function TrainingMaxes({plan, workoutMap, exerciseMap, onChange}: TrainingMaxesProps) {
+    const id = useId();
+    const rows = PlanWeightedExercises(plan, workoutMap);
+    if (rows.length === 0) {
+        return null;
+    }
+    return (
+        <div role="group" aria-labelledby={id} className="flex flex-col gap-2">
+            <h3 id={id}>{t.plan_training_maxes}</h3>
+            <small>{t.plan_tm_hint}</small>
+            {rows.map((r) => {
+                const name = exerciseMap.get(r.exercise_id)?.name ?? t.workout_deleted_exercise;
+                const tm = PlanTMOf(plan.tms, r.exercise_id);
+                const unit = tm?.unit ?? (r.unit === 'lb' ? 'lb' : 'kg');
+                return (
+                    <NumberInput
+                        key={r.exercise_id}
+                        className="self-start"
+                        label={`${name} (${UnitLabel(unit)})`}
+                        ariaLabel={t.plan_tm_label(name)}
+                        min={0}
+                        precision={2}
+                        value={tm?.weight ?? 0}
+                        onValueChange={(v) =>
+                            onChange(
+                                v > 0
+                                    ? SetPlanTM(plan.tms, {exercise_id: r.exercise_id, weight: v, unit})
+                                    : plan.tms.filter((x) => x.exercise_id !== r.exercise_id)
+                            )
+                        }
+                    />
                 );
             })}
         </div>
@@ -172,14 +302,14 @@ function WeeksTable({plan, workoutMap, exerciseMap}: WeeksTableProps) {
                             return [];
                         }
                         const structure = ParseStructure(workout.structure);
-                        const byWeek = weeks.map((w) => PlanStructureAt(structure, slot, w));
+                        const byWeek = weeks.map((w) => PlanStructureAt(structure, slot, w, plan.tms));
                         return PlanRows(structure).map((r) => (
                             <tr key={`${slotIdx}-${r.exercise_id}-${r.nth}`}>
                                 <th scope="row">
                                     {`${slotIdx + 1}. ${exerciseMap.get(r.exercise_id)?.name ?? t.workout_deleted_exercise}`}
                                 </th>
                                 {byWeek.map((s, i) => (
-                                    <td key={i}>{cellText(s, r)}</td>
+                                    <td key={i}>{cellText(s, r, PlanWeightPct(slot, i + 1, r))}</td>
                                 ))}
                             </tr>
                         ));
@@ -224,7 +354,9 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
             user_id: 0,
             name: name.trim(),
             note,
-            structure: StringifyPlanStructure(plan),
+            structure: StringifyPlanStructure(plan, (id) =>
+                PlanWeightedExercises(plan, workoutMap).some((x) => x.exercise_id === id)
+            ),
             week: p.initial?.week ?? 1,
             slot: p.initial?.slot ?? 1,
         })
@@ -255,6 +387,7 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                 <p>{t.plan_help_intro}</p>
                 <p>{t.plan_help_weeks}</p>
                 <p>{t.plan_help_runs}</p>
+                <p>{t.plan_help_tm}</p>
             </HelpDetails>
 
             <div className="flex flex-col gap-4">
@@ -358,6 +491,13 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                     </select>
                 </div>
 
+                <TrainingMaxes
+                    plan={plan}
+                    workoutMap={workoutMap}
+                    exerciseMap={exerciseMap}
+                    onChange={(tms) => setPlan((s) => ({...s, tms}))}
+                />
+
                 {plan.slots.length > 0 && (
                     <div className="flex flex-col gap-2">
                         <label className="flex flex-col gap-1">
@@ -380,6 +520,7 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
                                 slot={slot}
                                 slotIdx={i}
                                 week={shownWeek}
+                                tms={plan.tms}
                                 workout={workoutMap.get(slot.workout_id)}
                                 exerciseMap={exerciseMap}
                                 onChange={(next) => updateSlots((ss) => ss.map((x, j) => (j === i ? next : x)))}

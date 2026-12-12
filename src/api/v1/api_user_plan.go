@@ -22,6 +22,9 @@ const maxPlanStructureLen = 256 * 1024
 // maxPlanWeeks caps how many weeks a plan has, a year.
 const maxPlanWeeks = 52
 
+// maxPlanWeightPct caps a weight given as a percent of a training max.
+const maxPlanWeightPct = 1000
+
 // validPlanValue reports whether v is a target a plan change may set: nil (not changed) or a
 // finite number of at least 0.
 func validPlanValue(v *float64) bool {
@@ -38,8 +41,38 @@ func validatePlanChange(c database.PlanChange, weeks int) bool {
 		return false
 	}
 
+	if c.Weight != nil && c.WeightPct != nil {
+		return false
+	}
+
+	if c.WeightPct != nil && *c.WeightPct > maxPlanWeightPct {
+		return false
+	}
+
 	return validPlanValue(c.Seconds) && validPlanValue(c.Reps) &&
-		validPlanValue(c.Weight) && validPlanValue(c.Distance)
+		validPlanValue(c.Weight) && validPlanValue(c.WeightPct) && validPlanValue(c.Distance)
+}
+
+// validatePlanTMs reports whether every training max names an exercise, at most once, with a
+// weight of at least 0 in a weight unit.
+func validatePlanTMs(tms []database.PlanTM) bool {
+
+	seen := make(map[int]bool, len(tms))
+
+	for _, tm := range tms {
+
+		if tm.ExerciseID < 1 || seen[tm.ExerciseID] {
+			return false
+		}
+
+		seen[tm.ExerciseID] = true
+
+		if !validPlanValue(&tm.Weight) || !tm.Unit.ValidFor(database.StepKindWeighted) {
+			return false
+		}
+	}
+
+	return true
 }
 
 func validatePlan(p *database.TblUserPlan) error {
@@ -70,6 +103,10 @@ func validatePlan(p *database.TblUserPlan) error {
 
 	// Weeks are a number input in the plan builder with these bounds, so a bad one means a stale page.
 	if s.Weeks < 1 || s.Weeks > maxPlanWeeks {
+		return ErrPlanStructureInvalid
+	}
+
+	if !validatePlanTMs(s.TMs) {
 		return ErrPlanStructureInvalid
 	}
 

@@ -749,6 +749,17 @@ export const messages = {
     plan_help_weeks: '変更しない週は前の週と同じ値を使うので、変わる数値だけを入力してください。',
     plan_help_runs:
         'プランから開始したワークアウトを保存すると、次のワークアウトに進みます。記録には実際の内容が残り、プランの数値は変わりません。',
+    plan_help_tm:
+        'トレーニングマックスは、プラン内のほかの重量を%で指定するための基準の重量です。トレーニングマックスが140 kgなら、65%は90 kg、75%は105 kgです。150 kgに上げると、すべての週がそれに合わせて変わります。重量は2.5 kgまたは5 lb単位で丸めます。目安は、1回だけ挙げられる最大重量の約90%です。',
+    plan_tm_hint: '%で指定した重量だけがこの値を使います。',
+    plan_training_maxes: 'トレーニングマックス',
+    plan_tm_label: (exercise: string) => `${exercise}のトレーニングマックス`,
+    plan_weight_as: (exercise: string) => `${exercise}の重量の指定方法`,
+    plan_pct_of_tm: 'TMの%',
+    plan_weight_pct: '重量（TMの%）',
+    plan_pct_result: (weight: string) => `= ${weight}`,
+    plan_no_tm: 'この種目のトレーニングマックスが未設定です。',
+    plan_pct_cell: (target: string, pct: number) => `${target}（${pct}%）`,
     exercise_value_from_set: (value: string, set: string) => `${value}（${set}）`,
     exercise_edit_title: '種目を編集',
     exercise_name: '種目名',

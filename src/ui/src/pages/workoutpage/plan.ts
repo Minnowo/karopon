@@ -1,6 +1,7 @@
 // The structure of a training plan, and the targets each week of it gives a workout.
-import {StepKind, TblUserPlan, TblUserWorkout} from '../../api/types';
-import {ParseStructure, StringifyStructure, WorkoutStructure} from './structure';
+import {StepKind, TblUserPlan, TblUserWorkout, WorkoutUnit} from '../../api/types';
+import {ConvertUnit} from '../../utils/workout_units';
+import {ParseStructure, StringifyStructure, WorkoutStep, WorkoutStructure} from './structure';
 
 // The values a plan week can change in one step. rounds is the rounds of the set holding the step.
 export const PlanFields = ['rounds', 'seconds', 'reps', 'weight', 'distance'] as const;
@@ -9,7 +10,14 @@ export type PlanField = (typeof PlanFields)[number];
 // PlanChange sets values of one step of a slot's workout for one week and the weeks after it, until
 // a later change. The step is the nth step (counting from 1) of exercise_id in the workout, so it
 // stays on the same exercise when other steps are added or moved. Missing values are not changed.
-export type PlanChange = {week: number; exercise_id: number; nth: number} & Partial<Record<PlanField, number>>;
+// weight_pct gives the weight as a percent of the exercise's training max instead of weight; a
+// change has at most one of the two.
+export type PlanChange = {week: number; exercise_id: number; nth: number; weight_pct?: number} & Partial<
+    Record<PlanField, number>
+>;
+
+// PlanTM is the training max of one exercise in a plan.
+export type PlanTM = {exercise_id: number; weight: number; unit: 'kg' | 'lb'};
 
 export type PlanSlot = {
     workout_id: number;
@@ -21,11 +29,29 @@ export type PlanStructure = {
     weeks: number;
     // The plan's workouts in the order they are done each week.
     slots: PlanSlot[];
+    // Training maxes that weights given as a percent are taken from, at most one per exercise.
+    tms: PlanTM[];
 };
 
 export const PLAN_MAX_WEEKS = 52;
 
-export const EmptyPlanStructure = (): PlanStructure => ({weeks: 4, slots: []});
+export const EmptyPlanStructure = (): PlanStructure => ({weeks: 4, slots: [], tms: []});
+
+// PLAN_MAX_WEIGHT_PCT caps a weight given as a percent of a training max. Matches the server.
+export const PLAN_MAX_WEIGHT_PCT = 1000;
+
+// Weights worked out from a percent are rounded to what plates can make.
+const WEIGHT_ROUNDING: Record<'kg' | 'lb', number> = {kg: 2.5, lb: 5};
+
+// RoundWeight rounds a weight in unit to the nearest 2.5 kg or 5 lb.
+export const RoundWeight = (v: number, unit: WorkoutUnit | ''): number => {
+    const step = unit === 'kg' || unit === 'lb' ? WEIGHT_ROUNDING[unit] : 0;
+    return step > 0 ? Math.round(v / step) * step : v;
+};
+
+// PercentWeight returns pct percent of tm in unit, rounded; undefined without a training max.
+export const PercentWeight = (tm: PlanTM | undefined, pct: number, unit: WorkoutUnit | ''): number | undefined =>
+    tm === undefined ? undefined : RoundWeight(ConvertUnit((tm.weight * pct) / 100, tm.unit, unit), unit);
 
 export const ParsePlanStructure = (s: string): PlanStructure => {
     try {
@@ -37,6 +63,7 @@ export const ParsePlanStructure = (s: string): PlanStructure => {
                     workout_id: x.workout_id,
                     changes: Array.isArray(x.changes) ? x.changes : [],
                 })),
+                tms: Array.isArray(parsed.tms) ? parsed.tms : [],
             };
         }
     } catch {
@@ -45,12 +72,20 @@ export const ParsePlanStructure = (s: string): PlanStructure => {
     return EmptyPlanStructure();
 };
 
-// StringifyPlanStructure drops changes for weeks the plan no longer has, which the server refuses.
-export const StringifyPlanStructure = (s: PlanStructure): string =>
+// StringifyPlanStructure drops changes for weeks the plan no longer has, which the server refuses,
+// and training maxes of exercises none of its workouts has any more.
+export const StringifyPlanStructure = (s: PlanStructure, keepTM: (exerciseID: number) => boolean = () => true): string =>
     JSON.stringify({
         weeks: s.weeks,
         slots: s.slots.map((x) => ({workout_id: x.workout_id, changes: x.changes.filter((c) => c.week <= s.weeks)})),
+        tms: s.tms.filter((x) => keepTM(x.exercise_id)),
     });
+
+// PlanTMOf returns the plan's training max of an exercise.
+export const PlanTMOf = (tms: PlanTM[], exerciseID: number): PlanTM | undefined => tms.find((x) => x.exercise_id === exerciseID);
+
+// SetPlanTM returns tms with the training max of tm's exercise replaced by tm.
+export const SetPlanTM = (tms: PlanTM[], tm: PlanTM): PlanTM[] => [...tms.filter((x) => x.exercise_id !== tm.exercise_id), tm];
 
 // PlanDone reports whether every workout of the plan has been done.
 export const PlanDone = (p: Pick<TblUserPlan, 'week'>, s: PlanStructure): boolean => p.week > s.weeks || s.slots.length === 0;
@@ -114,8 +149,9 @@ const keyRow = (w: WorkoutStructure, r: PlanRow, field: PlanField): PlanRow =>
     field === 'rounds' ? (PlanRows(w).find((x) => x.setIdx === r.setIdx) ?? r) : r;
 
 // PlanStructureAt returns the workout's structure with the slot's changes up to week applied, later
-// weeks winning. Week 0 (or less) is the workout as saved.
-export const PlanStructureAt = (w: WorkoutStructure, slot: PlanSlot, week: number): WorkoutStructure => {
+// weeks winning. Week 0 (or less) is the workout as saved. A weight given as a percent is taken from
+// tms; without a training max for the exercise the step keeps the weight it had before.
+export const PlanStructureAt = (w: WorkoutStructure, slot: PlanSlot, week: number, tms: PlanTM[]): WorkoutStructure => {
     const out = structuredClone(w);
     const changes = slot.changes.filter((c) => c.week <= week).sort((a, b) => a.week - b.week);
     for (const r of PlanRows(w)) {
@@ -137,6 +173,9 @@ export const PlanStructureAt = (w: WorkoutStructure, slot: PlanSlot, week: numbe
             if (c.weight !== undefined) {
                 st.weight = c.weight;
             }
+            if (c.weight_pct !== undefined) {
+                st.weight = PercentWeight(PlanTMOf(tms, r.exercise_id), c.weight_pct, st.unit) ?? st.weight;
+            }
             if (c.distance !== undefined) {
                 st.distance = c.distance;
             }
@@ -151,38 +190,105 @@ export const PlanValue = (s: WorkoutStructure, r: PlanRow, field: PlanField): nu
     return field === 'rounds' ? set.rounds : set.steps[r.stepIdx][field];
 };
 
+// PlanWeightPct returns the percent of the training max a row's weight is in week, following earlier
+// weeks; undefined when the weight is given as a number.
+export const PlanWeightPct = (slot: PlanSlot, week: number, r: PlanRow): number | undefined => {
+    let pct: number | undefined;
+    for (const c of slot.changes.filter((x) => x.week <= week && sameRow(x, r)).sort((a, b) => a.week - b.week)) {
+        if (c.weight !== undefined) {
+            pct = undefined;
+        }
+        if (c.weight_pct !== undefined) {
+            pct = c.weight_pct;
+        }
+    }
+    return pct;
+};
+
+// withChange returns the slot with week's change of row replaced by what edit makes of it, dropped
+// when it no longer sets anything.
+const withChange = (slot: PlanSlot, week: number, key: PlanRow, edit: (c: PlanChange) => void): PlanSlot => {
+    const others = slot.changes.filter((c) => !(c.week === week && sameRow(c, key)));
+    const current = slot.changes.find((c) => c.week === week && sameRow(c, key));
+    const next: PlanChange = {...(current ?? {week, exercise_id: key.exercise_id, nth: key.nth})};
+    edit(next);
+    const kept = next.weight_pct !== undefined || PlanFields.some((f) => next[f] !== undefined);
+    return {...slot, changes: kept ? [...others, next] : others};
+};
+
 // SetPlanValue returns the slot with field of row set to value from week on. A value equal to the
-// week before is not stored, so the week goes on following earlier weeks.
+// week before is not stored, so the week goes on following earlier weeks. A weight replaces a
+// percent of the training max.
 export const SetPlanValue = (
     w: WorkoutStructure,
     slot: PlanSlot,
     week: number,
     r: PlanRow,
     field: PlanField,
-    value: number
+    value: number,
+    tms: PlanTM[]
 ): PlanSlot => {
     const key = keyRow(w, r, field);
-    const inherited = PlanValue(PlanStructureAt(w, slot, week - 1), key, field);
-    const others = slot.changes.filter((c) => !(c.week === week && sameRow(c, key)));
-    const current = slot.changes.find((c) => c.week === week && sameRow(c, key));
-    const next: PlanChange = {...(current ?? {week, exercise_id: key.exercise_id, nth: key.nth})};
-    if (value === inherited) {
-        delete next[field];
-    } else {
-        next[field] = value;
-    }
-    const kept = PlanFields.some((f) => next[f] !== undefined);
-    return {...slot, changes: kept ? [...others, next] : others};
+    const inherited = PlanValue(PlanStructureAt(w, slot, week - 1, tms), key, field);
+    const inheritedPct = field === 'weight' ? PlanWeightPct(slot, week - 1, key) : undefined;
+    return withChange(slot, week, key, (next) => {
+        if (field === 'weight') {
+            delete next.weight_pct;
+        }
+        if (value === inherited && inheritedPct === undefined) {
+            delete next[field];
+        } else {
+            next[field] = value;
+        }
+    });
 };
+
+// SetPlanWeightPct returns the slot with the weight of row given as pct percent of the training max
+// from week on. A percent equal to the week before is not stored.
+export const SetPlanWeightPct = (slot: PlanSlot, week: number, r: PlanRow, pct: number): PlanSlot =>
+    withChange(slot, week, r, (next) => {
+        delete next.weight;
+        if (pct === PlanWeightPct(slot, week - 1, r)) {
+            delete next.weight_pct;
+        } else {
+            next.weight_pct = pct;
+        }
+    });
 
 // PlanChanged reports whether week sets field of row itself, rather than following the week before.
 export const PlanChanged = (w: WorkoutStructure, slot: PlanSlot, week: number, r: PlanRow, field: PlanField): boolean => {
     const key = keyRow(w, r, field);
-    return slot.changes.some((c) => c.week === week && sameRow(c, key) && c[field] !== undefined);
+    return slot.changes.some(
+        (c) =>
+            c.week === week && sameRow(c, key) && (c[field] !== undefined || (field === 'weight' && c.weight_pct !== undefined))
+    );
 };
 
 // PlanWorkoutAt returns the workout with the targets of the plan's week, to run.
-export const PlanWorkoutAt = (w: TblUserWorkout, slot: PlanSlot, week: number): TblUserWorkout => ({
+export const PlanWorkoutAt = (w: TblUserWorkout, slot: PlanSlot, week: number, tms: PlanTM[]): TblUserWorkout => ({
     ...w,
-    structure: StringifyStructure(PlanStructureAt(ParseStructure(w.structure), slot, week)),
+    structure: StringifyStructure(PlanStructureAt(ParseStructure(w.structure), slot, week, tms)),
 });
+
+// PlanWeightedExercises lists, in order of first appearance, the exercises with a weighted step in
+// the plan's workouts, each with the unit of its first weighted step.
+export const PlanWeightedExercises = (
+    plan: PlanStructure,
+    workouts: Map<number, TblUserWorkout>
+): Array<{exercise_id: number; unit: WorkoutStep['unit']}> => {
+    const out = new Map<number, WorkoutStep['unit']>();
+    for (const slot of plan.slots) {
+        const w = workouts.get(slot.workout_id);
+        if (!w) {
+            continue;
+        }
+        for (const set of ParseStructure(w.structure).sets) {
+            for (const st of set.steps) {
+                if (st.kind === 'weighted' && !out.has(st.exercise_id)) {
+                    out.set(st.exercise_id, st.unit);
+                }
+            }
+        }
+    }
+    return [...out].map(([exercise_id, unit]) => ({exercise_id, unit}));
+};

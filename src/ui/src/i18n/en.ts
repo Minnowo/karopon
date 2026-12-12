@@ -758,6 +758,17 @@ export const messages = {
     plan_help_weeks: 'A week you leave alone uses the week before, so only type the numbers that change.',
     plan_help_runs:
         'Starting a plan moves it on to its next workout when you save. Your run is logged as you did it; the plan keeps its numbers.',
+    plan_help_tm:
+        'A training max is one weight that other weights in the plan can be a percent of. With a training max of 140 kg, 65% is 90 kg and 75% is 105 kg; raise it to 150 kg and every week follows. Weights are rounded to 2.5 kg or 5 lb. A good start is about 90% of your best single lift.',
+    plan_tm_hint: 'Only weights given as a percent use these.',
+    plan_training_maxes: 'Training maxes',
+    plan_tm_label: (exercise: string) => `${exercise} training max`,
+    plan_weight_as: (exercise: string) => `${exercise} weight as`,
+    plan_pct_of_tm: '% of TM',
+    plan_weight_pct: 'Weight (% of TM)',
+    plan_pct_result: (weight: string) => `= ${weight}`,
+    plan_no_tm: 'No training max for this exercise.',
+    plan_pct_cell: (target: string, pct: number) => `${target} (${pct}%)`,
     exercise_value_from_set: (value: string, set: string) => `${value} (${set})`,
     exercise_edit_title: 'Edit Exercise',
     exercise_name: 'Exercise Name',
