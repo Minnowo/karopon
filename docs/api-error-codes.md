@@ -12,9 +12,11 @@ Every problem and field problem the API sends has one of these as `code` (see
 | `api_err_access_token_expires_past`                   | The expiry date has already passed. Pick a later one.                                          |
 | `api_err_access_token_name_required`                  | Enter a name for the token.                                                                    |
 | `api_err_access_token_name_too_long`                  | Token names are at most {max} characters.                                                      |
+| `api_err_access_token_not_found`                      | This token could not be found. Reload the page and try again.                                  |
 | `api_err_access_token_save_failed`                    | The token could not be made. Try again.                                                        |
-| `api_err_access_token_scopes_empty`                   | Give the token access to at least one area.                                                    |
+| `api_err_access_token_scopes_empty`                   | Give the token at least one thing it may do.                                                   |
 | `api_err_access_token_scopes_invalid`                 | The access could not be read. Reload the page and try again.                                   |
+| `api_err_access_token_update_failed`                  | The token could not be saved. Try again.                                                       |
 | `api_err_access_tokens_load_failed`                   | Your access tokens could not be loaded. Reload the page to try again.                          |
 | `api_err_activities_load_failed`                      | Your activities could not be loaded. Reload the page to try again.                             |
 | `api_err_activity_delete_failed`                      | The activity could not be deleted. Try again.                                                  |

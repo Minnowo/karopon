@@ -78,12 +78,13 @@ func TestAccessTokenRoundTrip(t *testing.T) {
 	mock := newAccessTokenMock(&database.TblUser{ID: 3, Name: "bob"})
 	reg := NewRegistry(mock, testHMACKey)
 
-	scopes := database.AccessScopes{database.AreaWorkout: database.AccessWrite}
+	scopes, err := database.ParseAccessScopes("workout:write,create_goal")
+	require.NoError(t, err)
 	secret, row, err := reg.NewAccessToken(t.Context(), 3, "claude", scopes, time.Time{})
 	require.NoError(t, err)
 	assert.True(t, strings.HasPrefix(secret, AccessTokenPrefix))
 	assert.Equal(t, "claude", row.Name)
-	assert.Equal(t, "workout:write", row.Scopes)
+	assert.Equal(t, "workout:write,create_goal", row.Scopes)
 	assert.Positive(t, row.ID)
 
 	user, got, ok := reg.CheckAccessToken(t.Context(), secret)

@@ -1,5 +1,5 @@
 // What each API route needs from a personal access token. Routes declare it where they are
-// registered (see router.go) by wrapping their handler with read, write, anyToken or account.
+// registered (see router.go) by wrapping their handler with need, anyToken or account.
 // requireScope reads it back from the matched route, so the route and its scope cannot drift
 // apart. A route registered without a wrapper refuses access tokens, and
 // TestEveryRouteDeclaresItsScope fails until it gets one.
@@ -18,8 +18,7 @@ import (
 // scopedHandler is a route's handler together with what an access token needs to use it.
 type scopedHandler struct {
 	handler http.HandlerFunc
-	area    database.AccessArea
-	write   bool
+	perm    database.Permission
 	// anyToken lets every access token use the route, whatever its scopes.
 	anyToken bool
 	// account keeps the route to login sessions: no access token may use it.
@@ -39,18 +38,14 @@ func (s *scopedHandler) allows(scopes database.AccessScopes) bool {
 	case s.anyToken:
 		return true
 	default:
-		return scopes.Allows(s.area, s.write)
+		return scopes.Allows(s.perm)
 	}
 }
 
-// read wraps a route that only reads the area.
-func read(area database.AccessArea, h http.HandlerFunc) *scopedHandler {
-	return &scopedHandler{handler: h, area: area}
-}
-
-// write wraps a route that changes the area.
-func write(area database.AccessArea, h http.HandlerFunc) *scopedHandler {
-	return &scopedHandler{handler: h, area: area, write: true}
+// need wraps a route that a token may use when its scopes allow perm. Each permission belongs to
+// exactly one route.
+func need(perm database.Permission, h http.HandlerFunc) *scopedHandler {
+	return &scopedHandler{handler: h, perm: perm}
 }
 
 // anyToken wraps a route every access token may use, such as the user's own settings (units,

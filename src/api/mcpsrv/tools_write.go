@@ -88,7 +88,7 @@ func (s *Server) deleteTool(path, what string) server.ToolHandlerFunc {
 
 func (s *Server) addWriteTools(m *server.MCPServer) {
 
-	s.add(m, writeTool(database.AreaFood), mcp.NewTool("log_meal",
+	s.add(m, needs(database.PermListFoods, database.PermCreateEventLog), mcp.NewTool("log_meal",
 		mcp.WithDescription("Log a meal from the user's saved foods (see list_foods). Each food's macros are "+
 			"worked out from the saved food and the amount."),
 		mcp.WithString("event", mcp.Required(), mcp.Description("The meal's name, such as lunch.")),
@@ -105,12 +105,12 @@ func (s *Server) addWriteTools(m *server.MCPServer) {
 		mcp.WithNumber("insulin_taken", mcp.Description("Insulin units taken for the meal, if any.")),
 	), s.logMeal)
 
-	s.add(m, writeTool(database.AreaFood), mcp.NewTool("delete_meal",
+	s.add(m, needs(database.PermDeleteEventLog), mcp.NewTool("delete_meal",
 		mcp.WithDescription("Delete a logged meal."),
 		idArg("meal"), mcp.WithDestructiveHintAnnotation(true),
 	), s.deleteTool("/api/eventlog/delete", "meal"))
 
-	s.add(m, writeTool(database.AreaBody), mcp.NewTool("log_body_measurements",
+	s.add(m, needs(database.PermListBodyMetrics, database.PermCreateBodyLog), mcp.NewTool("log_body_measurements",
 		mcp.WithDescription("Log body measurements, such as weight, by the names list_body_logs shows."),
 		mcp.WithObject("values", mcp.Required(),
 			mcp.Description(`Each measurement's name and value in its unit, e.g. {"weight": 80.5}.`),
@@ -118,12 +118,12 @@ func (s *Server) addWriteTools(m *server.MCPServer) {
 		whenArg,
 	), s.logBody)
 
-	s.add(m, writeTool(database.AreaBody), mcp.NewTool("delete_body_log",
+	s.add(m, needs(database.PermDeleteBodyLog), mcp.NewTool("delete_body_log",
 		mcp.WithDescription("Delete a body log."),
 		idArg("body log"), mcp.WithDestructiveHintAnnotation(true),
 	), s.deleteTool("/api/bodylog/delete", "body log"))
 
-	s.add(m, writeTool(database.AreaTime), mcp.NewTool("log_time",
+	s.add(m, needs(database.PermCreateTimespan), mcp.NewTool("log_time",
 		mcp.WithDescription("Track time with tags. Without minutes it starts a timer that runs until stop_timer."),
 		mcp.WithArray("tags", mcp.Required(), mcp.Description("Tags as namespace:name, e.g. jp:reading."),
 			mcp.Items(map[string]any{"type": "string"})),
@@ -132,17 +132,17 @@ func (s *Server) addWriteTools(m *server.MCPServer) {
 		mcp.WithString("note", mcp.Description("A note.")),
 	), s.logTime)
 
-	s.add(m, writeTool(database.AreaTime), mcp.NewTool("stop_timer",
+	s.add(m, needs(database.PermListTaggedTimespans, database.PermUpdateTimespan), mcp.NewTool("stop_timer",
 		mcp.WithDescription("Stop a running timer now."),
 		mcp.WithNumber("id", mcp.Description("The timer's id. Leave out to stop every running timer.")),
 	), s.stopTimer)
 
-	s.add(m, writeTool(database.AreaTime), mcp.NewTool("delete_timespan",
+	s.add(m, needs(database.PermDeleteTimespan), mcp.NewTool("delete_timespan",
 		mcp.WithDescription("Delete tracked time."),
 		idArg("timespan"), mcp.WithDestructiveHintAnnotation(true),
 	), s.deleteTool("/api/timespan/delete", "timespan"))
 
-	s.add(m, writeTool(database.AreaWorkout), mcp.NewTool(
+	s.add(m, needs(database.PermListExercises, database.PermCreateWorkoutRun), mcp.NewTool(
 		"log_workout_run",
 		mcp.WithDescription("Log a workout the user did, set by set. Each set has reps and weight, reps alone, "+
 			"seconds, or a distance. Weights and distances are in the user's units unless a unit is given."),
@@ -174,14 +174,14 @@ func (s *Server) addWriteTools(m *server.MCPServer) {
 		mcp.WithString("note", mcp.Description("A note.")),
 	), s.logWorkoutRun)
 
-	s.add(m, writeTool(database.AreaWorkout), mcp.NewTool("set_workout_run_note",
+	s.add(m, needs(database.PermUpdateWorkoutRun), mcp.NewTool("set_workout_run_note",
 		mcp.WithDescription("Replace the note of a workout run."),
 		idArg("run"),
 		mcp.WithString("note", mcp.Required(), mcp.Description("The new note; empty clears it.")),
 		mcp.WithIdempotentHintAnnotation(true),
 	), s.setRunNote)
 
-	s.add(m, writeTool(database.AreaWorkout), mcp.NewTool("delete_workout_run",
+	s.add(m, needs(database.PermDeleteWorkoutRun), mcp.NewTool("delete_workout_run",
 		mcp.WithDescription("Delete a workout run."),
 		idArg("run"), mcp.WithDestructiveHintAnnotation(true),
 	), s.deleteTool("/api/workoutlog/delete", "workout run"))

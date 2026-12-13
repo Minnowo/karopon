@@ -56,6 +56,24 @@ func testUserAccessTokenLifecycle(t *testing.T, newTestDB NewTestDB, lock *sync.
 	require.NoError(t, db.LoadUserAccessTokens(ctx, otherID, &list))
 	assert.Empty(t, list)
 
+	// The owner can change its name, scopes and expiry; the hash and last use stay.
+	expires := time.Now().Add(time.Hour).Truncate(time.Second)
+	edit := database.TblUserAccessToken{
+		ID: id, UserID: userID, Name: "agent", Scopes: "create_plan", Expires: database.TimeMillis(expires),
+	}
+	require.NoError(t, db.UpdateUserAccessToken(ctx, &edit))
+	require.NoError(t, db.LoadUserAccessTokenByHash(ctx, hash, &loaded))
+	assert.Equal(t, "agent", loaded.Name)
+	assert.Equal(t, "create_plan", loaded.Scopes)
+	assert.Equal(t, expires.UnixMilli(), loaded.Expires.Time().UnixMilli())
+	assert.Equal(t, used.UnixMilli(), loaded.LastUsed.Time().UnixMilli())
+
+	// Another user cannot change it.
+	steal := database.TblUserAccessToken{ID: id, UserID: otherID, Name: "mine", Scopes: "food:write"}
+	require.ErrorIs(t, db.UpdateUserAccessToken(ctx, &steal), database.ErrUserDoesNotHaveThisID)
+	require.NoError(t, db.LoadUserAccessTokenByHash(ctx, hash, &loaded))
+	assert.Equal(t, "agent", loaded.Name)
+
 	// Another user cannot delete it.
 	require.NoError(t, db.DeleteUserAccessToken(ctx, otherID, id))
 	require.NoError(t, db.LoadUserAccessTokenByHash(ctx, hash, &loaded))

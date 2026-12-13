@@ -474,7 +474,7 @@ const (
 	CodeAccessTokenNameTooLong ErrorCode = "api_err_access_token_name_too_long"
 	// CodeAccessTokenScopesInvalid is a scopes string that does not parse.
 	CodeAccessTokenScopesInvalid ErrorCode = "api_err_access_token_scopes_invalid"
-	// CodeAccessTokenScopesEmpty is an access token given no area.
+	// CodeAccessTokenScopesEmpty is an access token given nothing it may do.
 	CodeAccessTokenScopesEmpty ErrorCode = "api_err_access_token_scopes_empty"
 	// CodeAccessTokenExpiresPast is an expiry that has already passed.
 	CodeAccessTokenExpiresPast ErrorCode = "api_err_access_token_expires_past"
@@ -484,4 +484,8 @@ const (
 	CodeAccessTokensLoadFailed ErrorCode = "api_err_access_tokens_load_failed"
 	// CodeAccessTokenDeleteFailed is a failure to delete an access token.
 	CodeAccessTokenDeleteFailed ErrorCode = "api_err_access_token_delete_failed"
+	// CodeAccessTokenNotFound is a token id that is not one of the user's tokens.
+	CodeAccessTokenNotFound ErrorCode = "api_err_access_token_not_found"
+	// CodeAccessTokenUpdateFailed is a failure to save changes to an access token.
+	CodeAccessTokenUpdateFailed ErrorCode = "api_err_access_token_update_failed"
 )

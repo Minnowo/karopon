@@ -76,6 +76,27 @@ func (db *SqliteDatabase) SetUserAccessTokenLastUsed(ctx context.Context, id int
 	return err
 }
 
+func (db *SqliteDatabase) UpdateUserAccessToken(ctx context.Context, t *database.TblUserAccessToken) error {
+
+	query := `UPDATE PON_USER_ACCESS_TOKEN SET NAME = $1, SCOPES = $2, EXPIRES = $3 WHERE USER_ID = $4 AND ID = $5`
+
+	res, err := db.ExecContext(ctx, query, t.Name, t.Scopes, t.Expires, t.UserID, t.ID)
+	if err != nil {
+		return err
+	}
+
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if n == 0 {
+		return database.ErrUserDoesNotHaveThisID
+	}
+
+	return nil
+}
+
 func (db *SqliteDatabase) DeleteUserAccessToken(ctx context.Context, userID int, id int) error {
 
 	query := `DELETE FROM PON_USER_ACCESS_TOKEN WHERE USER_ID = $1 AND ID = $2`

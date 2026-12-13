@@ -36,7 +36,7 @@ func (p langTokens) CheckAccessToken(
 	ctx context.Context,
 	token string,
 ) (*database.TblUser, database.AccessScopes, bool) {
-	return nil, nil, false
+	return nil, database.AccessScopes{}, false
 }
 
 func TestIndexLanguage(t *testing.T) {

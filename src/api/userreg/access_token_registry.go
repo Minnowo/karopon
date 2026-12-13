@@ -61,32 +61,32 @@ func (u *UserRegistry) CheckAccessToken(
 
 	raw, ok := strings.CutPrefix(tokenStr, AccessTokenPrefix)
 	if !ok {
-		return nil, nil, false
+		return nil, database.AccessScopes{}, false
 	}
 
 	var token AccessToken
 
 	if err := token.FromString(raw); err != nil || !token.Verify(u.hmacKey) {
-		return nil, nil, false
+		return nil, database.AccessScopes{}, false
 	}
 
 	var row database.TblUserAccessToken
 
 	if err := u.db.LoadUserAccessTokenByHash(ctx, token.HashBytes(), &row); err != nil {
-		return nil, nil, false
+		return nil, database.AccessScopes{}, false
 	}
 
 	now := time.Now()
 
 	if !row.Expires.Time().IsZero() && row.Expires.Time().Before(now) {
-		return nil, nil, false
+		return nil, database.AccessScopes{}, false
 	}
 
 	scopes, err := database.ParseAccessScopes(row.Scopes)
 	if err != nil {
 		log.Error().Err(err).Int("tokenID", row.ID).Msg("stored access token scopes do not parse")
 
-		return nil, nil, false
+		return nil, database.AccessScopes{}, false
 	}
 
 	if now.Sub(row.LastUsed.Time()) >= accessTokenUseInterval {
@@ -97,7 +97,7 @@ func (u *UserRegistry) CheckAccessToken(
 
 	user, ok := u.GetUserBySession(ctx, Session{userID: row.UserID})
 	if !ok {
-		return nil, nil, false
+		return nil, database.AccessScopes{}, false
 	}
 
 	return user, scopes, true

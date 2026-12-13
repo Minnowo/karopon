@@ -249,6 +249,32 @@ func TestMCPHidesToolsATokenCannotUse(t *testing.T) {
 	assert.ElementsMatch(t, []string{"get_settings", "list_food_logs", "list_foods"}, names)
 }
 
+// TestMCPListsToolsBySinglePermission checks that a tool is listed only when the token has every
+// permission it uses: list_workouts reads exercises too, so list_workouts alone is not enough.
+func TestMCPListsToolsBySinglePermission(t *testing.T) {
+
+	s := newTestServer(t)
+
+	names := func(scopes string) []string {
+		code, out := s.rpc(t, s.token(t, scopes), "tools/list", map[string]any{})
+		require.Equal(t, http.StatusOK, code)
+		tools, _ := out["result"].(map[string]any)["tools"].([]any)
+		got := make([]string, 0, len(tools))
+		for _, tool := range tools {
+			got = append(got, tool.(map[string]any)["name"].(string))
+		}
+
+		return got
+	}
+
+	assert.ElementsMatch(t, []string{"get_settings", "delete_workout_run"}, names("delete_workout_run"))
+	assert.ElementsMatch(t, []string{"get_settings"}, names("list_workouts"))
+	assert.ElementsMatch(t,
+		[]string{"get_settings", "list_workouts", "log_workout_run"},
+		names("list_workouts,list_exercises,create_workout_run"),
+	)
+}
+
 func TestMCPWriteTools(t *testing.T) {
 
 	s := newTestServer(t)

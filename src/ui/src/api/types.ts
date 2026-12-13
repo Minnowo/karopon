@@ -317,7 +317,7 @@ export type SetUserReminderActivitiesRequest = {
     activity_ids: number[];
 };
 
-// A personal access token, without its secret. scopes reads like "food:read,workout:write";
+// A personal access token, without its secret. scopes reads like "food:read,workout:write,create_goal";
 // expires and last_used are 0 for never.
 export type TblUserAccessToken = {
     id: number;

@@ -25,7 +25,7 @@ func (r *fakeUserReg) CheckAccessToken(
 
 	scopes, ok := r.accessTokens[tokenStr]
 	if !ok {
-		return nil, nil, false
+		return nil, database.AccessScopes{}, false
 	}
 
 	return &database.TblUser{ID: 9, Name: "token-user"}, scopes, true
@@ -257,7 +257,9 @@ func TestGetToken(t *testing.T) {
 
 func TestParseAuthAccessToken(t *testing.T) {
 
-	scopes := database.AccessScopes{database.AreaFood: database.AccessRead}
+	scopes := database.AccessScopes{
+		Areas: map[database.AccessArea]database.AccessLevel{database.AreaFood: database.AccessRead},
+	}
 	reg := &fakeUserReg{
 		tokenToUsers: map[string]*database.TblUser{"session-token": {ID: 1, Name: "session-user"}},
 		accessTokens: map[string]database.AccessScopes{"kp_good": scopes},

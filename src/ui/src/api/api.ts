@@ -573,6 +573,15 @@ export const ApiNewAccessToken = (
     });
 };
 
+// ApiUpdateAccessToken changes a token's name, scopes and expiry; the token itself stays the same.
+export const ApiUpdateAccessToken = (id: number, name: string, scopes: string, expires: number): Promise<void> => {
+    return fetchNone(`${ApiBase}/api/accesstoken/update`, {
+        headers: {'content-type': 'application/json'},
+        method: 'POST',
+        body: JSON.stringify({id, name, scopes, expires}),
+    });
+};
+
 export const ApiDeleteAccessToken = (id: number): Promise<void> => {
     return fetchNone(`${ApiBase}/api/accesstoken/delete`, {
         headers: {'content-type': 'application/json'},

@@ -102,6 +102,10 @@ type DB interface {
 	// SetUserAccessTokenLastUsed records when the token was last used.
 	SetUserAccessTokenLastUsed(ctx context.Context, id int, at TimeMillis) error
 
+	// UpdateUserAccessToken sets the name, scopes and expiry of one of the user's access tokens, found
+	// by t.ID and t.UserID. Returns ErrUserDoesNotHaveThisID when the user has no such token.
+	UpdateUserAccessToken(ctx context.Context, t *TblUserAccessToken) error
+
 	// DeleteUserAccessToken deletes a personal access token by its ID, scoped to the owning user.
 	DeleteUserAccessToken(ctx context.Context, userID int, id int) error
 

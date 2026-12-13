@@ -125,6 +125,10 @@ func (p *BaseMockDB) SetUserAccessTokenLastUsed(ctx context.Context, id int, at 
 	panic("not implemented")
 }
 
+func (p *BaseMockDB) UpdateUserAccessToken(ctx context.Context, t *database.TblUserAccessToken) error {
+	panic("not implemented")
+}
+
 func (p *BaseMockDB) DeleteUserAccessToken(ctx context.Context, userID int, id int) error {
 	panic("not implemented")
 }
