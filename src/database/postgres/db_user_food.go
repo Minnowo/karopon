@@ -11,8 +11,8 @@ import (
 func (db *PGDatabase) AddUserFood(ctx context.Context, food *database.TblUserFood) (int, error) {
 
 	query := `
-        INSERT INTO PON.USER_FOOD (USER_ID, NAME, UNIT, PORTION, PROTEIN, CARB, FIBRE, FAT)
-		VALUES (:user_id, :name, :unit, :portion, :protein, :carb, :fibre, :fat)
+        INSERT INTO PON.USER_FOOD (USER_ID, NAME, UNIT, NOTE, PORTION, PROTEIN, CARB, FIBRE, FAT)
+		VALUES (:user_id, :name, :unit, :note, :portion, :protein, :carb, :fibre, :fat)
         RETURNING ID;
     `
 
@@ -26,8 +26,8 @@ func (db *PGDatabase) AddUserFoods(ctx context.Context, foods []database.TblUser
 	return db.WithTx(ctx, func(tx *sqlx.Tx) error {
 
 		query := `
-			INSERT INTO PON.USER_FOOD (USER_ID, NAME, UNIT, PORTION, PROTEIN, CARB, FIBRE, FAT)
-			VALUES (:user_id, :name, :unit, :portion, :protein, :carb, :fibre, :fat)
+			INSERT INTO PON.USER_FOOD (USER_ID, NAME, UNIT, NOTE, PORTION, PROTEIN, CARB, FIBRE, FAT)
+			VALUES (:user_id, :name, :unit, :note, :portion, :protein, :carb, :fibre, :fat)
     	`
 		for _, food := range foods {
 
@@ -49,6 +49,7 @@ func (db *PGDatabase) UpdateUserFood(ctx context.Context, food *database.TblUser
 		SET
 			NAME    = :name,
 			UNIT    = :unit,
+			NOTE    = :note,
 			PORTION = :portion,
 			PROTEIN = :protein,
 			CARB    = :carb,

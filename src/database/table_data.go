@@ -162,6 +162,7 @@ type TblUserFood struct {
 	UserID  int     `db:"user_id" json:"-"`
 	Name    string  `db:"name"    json:"name"`
 	Unit    string  `db:"unit"    json:"unit"`
+	Note    string  `db:"note"    json:"note"`
 	Portion float64 `db:"portion" json:"portion"`
 	Protein float64 `db:"protein" json:"protein"`
 	Carb    float64 `db:"carb"    json:"carb"`

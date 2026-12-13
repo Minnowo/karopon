@@ -276,6 +276,18 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                 />
             </div>
 
+            <label className="flex flex-col gap-1">
+                {t.food_note}
+                <textarea
+                    rows={2}
+                    value={tmpFood.note}
+                    placeholder={t.food_note_placeholder}
+                    onInput={(e) => {
+                        tmpFood.note = e.currentTarget.value;
+                    }}
+                />
+            </label>
+
             <ErrorDiv errorMsg={errorMsg} />
 
             <details className="w-full">

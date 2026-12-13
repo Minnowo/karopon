@@ -26,7 +26,7 @@ var errFoodMockDBDown = errors.New("database is down")
 func TestAddUserFoodCreates(t *testing.T) {
 
 	db := &foodMockDB{newID: 7}
-	rr := postNewFood(t, db, `{"name":" Rice ","unit":"g","portion":100,"carb":28}`)
+	rr := postNewFood(t, db, `{"name":" Rice ","unit":"g","portion":100,"carb":28,"note":" Basmati "}`)
 
 	require.Equal(t, http.StatusOK, rr.Code)
 
@@ -35,6 +35,8 @@ func TestAddUserFoodCreates(t *testing.T) {
 	assert.Equal(t, 7, food.ID)
 	assert.Equal(t, "Rice", food.Name)
 	assert.Equal(t, "Rice", db.added.Name)
+	assert.Equal(t, "Basmati", food.Note, "the note is answered, trimmed")
+	assert.Equal(t, "Basmati", db.added.Note)
 }
 
 func TestAddUserFoodReportsEveryFieldError(t *testing.T) {

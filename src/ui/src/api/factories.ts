@@ -44,6 +44,7 @@ export const TblUserFoodFactory = {
             user_id: 0,
             name: '',
             unit: '',
+            note: '',
             portion: 0,
             protein: 0,
             carb: 0,

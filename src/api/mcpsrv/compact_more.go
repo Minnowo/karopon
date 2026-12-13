@@ -224,6 +224,7 @@ func isEmpty(v any) bool {
 type foodView struct {
 	ID      int     `json:"id"`
 	Name    string  `json:"name"`
+	Note    string  `json:"note,omitempty"`
 	Per     string  `json:"per"`
 	Protein float64 `json:"protein_g"`
 	Carb    float64 `json:"carb_g"`
@@ -246,6 +247,7 @@ func compactFood(f database.TblUserFood) foodView {
 	return foodView{
 		ID:      f.ID,
 		Name:    f.Name,
+		Note:    f.Note,
 		Per:     strings.TrimSpace(num(scale*f.Portion) + " " + f.Unit),
 		Protein: round1(f.Protein * scale),
 		Carb:    round1(f.Carb * scale),

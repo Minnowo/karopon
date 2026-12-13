@@ -7,8 +7,9 @@ import {HelpDetails} from '../../components/help_details';
 import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
 import {DoRender} from '../../hooks/doRender';
-import {TblUserFoodLogFactory} from '../../api/factories';
+import {TblUserFoodFactory, TblUserFoodLogFactory} from '../../api/factories';
 import {AddFoodlogPanelRow} from '../../components/add_foodlog_row';
+import {IngredientList} from './ingredient_list';
 import {messages as t} from '@i18n';
 
 type FoodBuilderPanelProps = {
@@ -50,17 +51,7 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
             return next;
         });
     };
-    const food = useRef<TblUserFood>({
-        id: 0,
-        user_id: 0,
-        name: '',
-        unit: '',
-        portion: 0,
-        protein: 0,
-        carb: 0,
-        fibre: 0,
-        fat: 0,
-    });
+    const food = useRef<TblUserFood>(TblUserFoodFactory.empty());
     // Like the event editor: there are always empty rows at the end (the user's trailing rows
     // setting), so typing in the last one makes room for the next ingredient.
     const trailingRows = Math.max(1, p.user.event_log_trailing_rows);
@@ -70,6 +61,14 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
     }
     const foods = foodsRef.current;
     const render = DoRender();
+    // The note lists the ingredients until the user types in it.
+    const noteEdited = useRef<boolean>(false);
+    const ingredients = IngredientList(foods);
+    const note = noteEdited.current
+        ? food.current.note
+        : ingredients.length > 0
+          ? t.food_builder_note_from_ingredients(ingredients)
+          : '';
 
     const renderWithTrailing = () => {
         let trailingEmpty = 0;
@@ -113,6 +112,7 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
             ...food.current,
             name: food.current.name.trim(),
             unit: food.current.unit.trim(),
+            note: note.trim(),
             protein: totals.protein,
             carb: totals.carb,
             fibre: totals.fibre,
@@ -276,6 +276,18 @@ export const FoodBuilderPanel = (p: FoodBuilderPanelProps) => {
                     }}
                 />
                 <FieldError id={`${baseId}-portion-error`} message={fieldErrors.get('#/portion')} />
+                <label className="flex flex-col gap-1">
+                    {t.food_note}
+                    <textarea
+                        rows={4}
+                        value={note}
+                        placeholder={t.food_note_placeholder}
+                        onInput={(e) => {
+                            food.current.note = e.currentTarget.value;
+                            noteEdited.current = true;
+                        }}
+                    />
+                </label>
             </div>
 
             <ErrorDiv errorMsg={errorMsg} />

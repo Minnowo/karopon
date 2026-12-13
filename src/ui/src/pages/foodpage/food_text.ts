@@ -25,5 +25,6 @@ export const FoodText = (user: TblUser, food: TblUserFood, portion: number): str
             netCarb: num(carb - fibre),
             kcal: kcal.toFixed(1),
         }),
+        ...(food.note ? [t.food_text_note(food.note)] : []),
     ].join('\n');
 };

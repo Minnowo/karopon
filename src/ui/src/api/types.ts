@@ -71,6 +71,7 @@ export type TblUserFood = {
     user_id: number;
     name: string;
     unit: string;
+    note: string;
     portion: number;
     protein: number;
     carb: number;

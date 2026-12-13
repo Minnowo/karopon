@@ -116,9 +116,11 @@ func TestCompactFood(t *testing.T) {
 	)
 	assert.Equal(
 		t,
-		foodView{ID: 3, Name: "egg", Per: "1 egg", Protein: 5.5, Carb: 0.5, Fat: 4.5},
+		foodView{ID: 3, Name: "egg", Note: "large", Per: "1 egg", Protein: 5.5, Carb: 0.5, Fat: 4.5},
 		compactFood(
-			database.TblUserFood{ID: 3, Name: "egg", Unit: "egg", Portion: 1, Protein: 5.5, Carb: 0.5, Fat: 4.5},
+			database.TblUserFood{
+				ID: 3, Name: "egg", Note: "large", Unit: "egg", Portion: 1, Protein: 5.5, Carb: 0.5, Fat: 4.5,
+			},
 		),
 	)
 }

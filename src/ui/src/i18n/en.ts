@@ -45,6 +45,9 @@ export const messages = {
     food_unit_label: 'Portion Unit',
     food_calories: (kcal: string) => `Calories ${kcal}`,
     food_edit_title: 'Edit Food',
+    food_note: 'Note',
+    food_note_placeholder: 'Note (optional)',
+    food_text_note: (note: string) => `Note: ${note}`,
     food_nutrients_per_portion: 'Nutrients per portion',
     food_text_per_portion: (v: {
         portion: string;
@@ -138,6 +141,7 @@ export const messages = {
     food_builder_help_cookies_build: 'Press Build. The cookies are now a food you can log.',
     food_builder_ingredients: 'Ingredients',
     food_builder_new_food: 'The new food',
+    food_builder_note_from_ingredients: (items: string[]) => `Ingredients:\n${items.join('\n')}`,
 
     common_loading: 'Loading...',
     common_load_more: 'Load more',

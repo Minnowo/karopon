@@ -58,6 +58,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
             user_id: food.user_id,
             name: food.name,
             unit: food.unit,
+            note: food.note,
             fat: food.fat * portion,
             carb: food.carb * portion,
             fibre: food.fibre * portion,
@@ -85,6 +86,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
         const newFood = {...food, ...tmpFood.current};
         newFood.name = newFood.name.trim();
         newFood.unit = newFood.unit.trim();
+        newFood.note = newFood.note.trim();
 
         updateFood(newFood)
             .then(() => setShowUpdatePanel(false))
@@ -110,7 +112,10 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
         <div className="w-full surface-1 flex flex-col gap-2">
             <div className="w-full flex flex-col gap-2">
                 <div className="w-full flex flex-row">
-                    <h2 className="w-full">{food.name}</h2>
+                    <div className="w-full flex flex-col">
+                        <h2>{food.name}</h2>
+                        {food.note && <small className="word-break-word whitespace-pre-line">{food.note}</small>}
+                    </div>
                     <DropdownButton
                         ariaLabel={t.common_actions_for(food.name)}
                         actions={[
@@ -123,6 +128,7 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                                             user_id: food.user_id,
                                             name: food.name,
                                             unit: food.unit,
+                                            note: food.note,
                                             fat: food.fat * portion,
                                             carb: food.carb * portion,
                                             fibre: food.fibre * portion,
@@ -300,6 +306,17 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                             }}
                         />
                     </div>
+                    <label className="flex flex-col gap-1">
+                        {t.food_note}
+                        <textarea
+                            rows={4}
+                            value={tmpFood.current.note}
+                            placeholder={t.food_note_placeholder}
+                            onInput={(e) => {
+                                tmpFood.current.note = e.currentTarget.value;
+                            }}
+                        />
+                    </label>
                     <ErrorDiv errorMsg={errorMsg} />
                 </EditorDialog>
             )}

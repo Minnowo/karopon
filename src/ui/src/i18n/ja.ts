@@ -40,6 +40,9 @@ export const messages = {
     food_unit_label: '分量の単位',
     food_calories: (kcal: string) => `カロリー ${kcal}`,
     food_edit_title: '食品を編集',
+    food_note: 'メモ',
+    food_note_placeholder: 'メモ（任意）',
+    food_text_note: (note: string) => `メモ：${note}`,
     food_nutrients_per_portion: '分量あたりの栄養素',
     food_text_per_portion: (v: {
         portion: string;
@@ -132,6 +135,7 @@ export const messages = {
         '「ピーナッツバタークッキー」などのレシピ名と、焼き上がり全体の分量を入力します。例えば、全体の重さ（g）や12枚などです。',
     food_builder_help_cookies_build: '「作成」を押します。これでクッキーを食品として記録できます。',
     food_builder_ingredients: '材料',
+    food_builder_note_from_ingredients: (items: string[]) => `材料：\n${items.join('\n')}`,
     food_builder_new_food: '新しい食品',
 
     common_loading: '読み込み中...',

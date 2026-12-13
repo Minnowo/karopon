@@ -23,6 +23,7 @@ type FoodIn struct {
 	Carb    float64 `json:"carb,omitempty"    jsonschema:"Grams of carbohydrate in the portion."`
 	Fibre   float64 `json:"fibre,omitempty"   jsonschema:"Grams of fibre in the portion."`
 	Fat     float64 `json:"fat,omitempty"     jsonschema:"Grams of fat in the portion."`
+	Note    string  `json:"note,omitempty"    jsonschema:"Free text about the food, such as its brand. Empty clears it."`
 }
 
 // buildFood checks a food a client sent and makes the row to store, scaled to a portion of 1.
@@ -34,6 +35,7 @@ func buildFood(userID int, id int, in FoodIn) (database.TblUserFood, error) {
 		UserID:  userID,
 		Name:    strings.TrimSpace(in.Name),
 		Unit:    strings.TrimSpace(in.Unit),
+		Note:    strings.TrimSpace(in.Note),
 		Portion: in.Portion,
 		Protein: in.Protein,
 		Carb:    in.Carb,

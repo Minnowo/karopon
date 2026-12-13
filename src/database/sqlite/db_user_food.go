@@ -11,8 +11,8 @@ import (
 func (db *SqliteDatabase) AddUserFood(ctx context.Context, food *database.TblUserFood) (int, error) {
 
 	query := `
-        INSERT INTO PON_USER_FOOD (USER_ID, NAME, UNIT, PORTION, PROTEIN, CARB, FIBRE, FAT)
-		VALUES (:USER_ID, :NAME, :UNIT, :PORTION, :PROTEIN, :CARB, :FIBRE, :FAT)
+        INSERT INTO PON_USER_FOOD (USER_ID, NAME, UNIT, NOTE, PORTION, PROTEIN, CARB, FIBRE, FAT)
+		VALUES (:USER_ID, :NAME, :UNIT, :NOTE, :PORTION, :PROTEIN, :CARB, :FIBRE, :FAT)
     `
 
 	id, err := db.NamedInsertGetLastRowID(ctx, query, food)
@@ -25,8 +25,8 @@ func (db *SqliteDatabase) AddUserFoods(ctx context.Context, foods []database.Tbl
 	return db.WithTx(ctx, func(tx *sqlx.Tx) error {
 
 		query := `
-			INSERT INTO PON_USER_FOOD (USER_ID, NAME, UNIT, PORTION, PROTEIN, CARB, FIBRE, FAT)
-			VALUES (:USER_ID, :NAME, :UNIT, :PORTION, :PROTEIN, :CARB, :FIBRE, :FAT)
+			INSERT INTO PON_USER_FOOD (USER_ID, NAME, UNIT, NOTE, PORTION, PROTEIN, CARB, FIBRE, FAT)
+			VALUES (:USER_ID, :NAME, :UNIT, :NOTE, :PORTION, :PROTEIN, :CARB, :FIBRE, :FAT)
     	`
 		for _, food := range foods {
 
@@ -48,6 +48,7 @@ func (db *SqliteDatabase) UpdateUserFood(ctx context.Context, food *database.Tbl
 		SET
 			NAME    = :NAME,
 			UNIT    = :UNIT,
+			NOTE    = :NOTE,
 			PORTION = :PORTION,
 			PROTEIN = :PROTEIN,
 			CARB    = :CARB,

@@ -37,12 +37,13 @@ func TestUpdateUserFoodSaves(t *testing.T) {
 	rr := sendAsUser(
 		t,
 		newTestAPI(db).serve(food.UpdateFood).ServeHTTP,
-		`{"id":3,"name":" Rice ","unit":"g","portion":2,"carb":10}`,
+		`{"id":3,"name":" Rice ","unit":"g","portion":2,"carb":10,"note":"Cooked"}`,
 	)
 
 	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
 	require.NotNil(t, db.updated)
 	assert.Equal(t, "Rice", db.updated.Name)
+	assert.Equal(t, "Cooked", db.updated.Note)
 }
 
 func TestEventFoodLogsRejectsBadCount(t *testing.T) {

@@ -23,6 +23,7 @@ func testFoodCRUD1(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 		UserID:  userID,
 		Name:    "Egg",
 		Unit:    "g",
+		Note:    "Free range, from the market.",
 		Portion: 1,
 		Protein: 2,
 		Carb:    3,
@@ -76,6 +77,7 @@ func testFoodCRUD2(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 			UserID:  userID,
 			Name:    "Milk",
 			Unit:    "ml",
+			Note:    "2%",
 			Portion: 7,
 			Protein: 8,
 			Carb:    9,
@@ -125,6 +127,7 @@ func testUpdateUserFood(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 
 	food.Name = "Large Egg"
 	food.Protein = 10
+	food.Note = "Boiled"
 	require.NoError(t, db.UpdateUserFood(ctx, food))
 
 	var foods []database.TblUserFood
@@ -132,4 +135,5 @@ func testUpdateUserFood(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 	require.Len(t, foods, 1)
 	assert.Equal(t, "Large Egg", foods[0].Name)
 	assert.InDelta(t, 10.0, foods[0].Protein, 0.001)
+	assert.Equal(t, "Boiled", foods[0].Note)
 }

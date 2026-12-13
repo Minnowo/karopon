@@ -37,6 +37,7 @@ var sqliteUpMigrations = []database.Migration{
 	database.NewFileMigration(26, 27, "sqlite/0028_workoutlog_step_exercise_index"),
 	database.NewFileMigration(27, 28, "sqlite/0029_workout_plan"),
 	database.NewFileMigration(28, 29, "sqlite/0030_user_access_token"),
+	database.NewFileMigration(29, 30, "sqlite/0031_user_food_note"),
 }
 
 func (db *SqliteDatabase) GetMigrationMaxVersion() database.Version {
