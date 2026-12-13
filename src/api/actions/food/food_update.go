@@ -15,11 +15,12 @@ type UpdateFoodIn struct {
 	ID int `json:"id" jsonschema:"The food's id, from list_foods."`
 }
 
-// UpdateFood replaces a saved food's name, unit and macros. Meals already logged keep their own.
+// UpdateFood replaces a saved food's name, unit, note and macros. The meals logged with it in
+// its unit take its new name and macros.
 var UpdateFood = action.New(action.Spec{
 	Name: string(database.PermUpdateFood),
-	Description: "Replace a saved food's name, unit and macros of one portion. " +
-		"Meals already logged keep the values they were logged with.",
+	Description: "Replace a saved food's name, unit, note and macros of one portion. " +
+		"Meals already logged with it in the same unit take its new name and macros; a new unit leaves them as they were.",
 }, updateFood)
 
 func updateFood(ctx context.Context, c action.Call, in UpdateFoodIn) (action.None, error) {
@@ -33,7 +34,7 @@ func updateFood(ctx context.Context, c action.Call, in UpdateFoodIn) (action.Non
 		return action.None{}, err
 	}
 
-	if err := c.Db.UpdateUserFood(ctx, &food); err != nil {
+	if err := c.Db.UpdateUserFood(ctx, true, &food); err != nil {
 		return action.None{}, foodSaveError(c, food, err)
 	}
 

@@ -89,7 +89,7 @@ func (m *duplicateMockDB) AddUserFood(ctx context.Context, food *database.TblUse
 	return 0, errDuplicate
 }
 
-func (m *duplicateMockDB) UpdateUserFood(ctx context.Context, food *database.TblUserFood) error {
+func (m *duplicateMockDB) UpdateUserFood(ctx context.Context, rewrite bool, food *database.TblUserFood) error {
 	return errDuplicate
 }
 

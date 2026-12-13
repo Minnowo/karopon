@@ -169,7 +169,7 @@ func (p *BaseMockDB) LoadUserFoods(ctx context.Context, userID int, out *[]datab
 	panic("not implemented")
 }
 
-func (p *BaseMockDB) UpdateUserFood(ctx context.Context, food *database.TblUserFood) error {
+func (p *BaseMockDB) UpdateUserFood(ctx context.Context, rewrite bool, food *database.TblUserFood) error {
 	panic("not implemented")
 }
 

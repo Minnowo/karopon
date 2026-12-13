@@ -145,7 +145,7 @@ type DB interface {
 
 	// Update the given food.
 	// Does not edit the given structs.
-	UpdateUserFood(ctx context.Context, food *TblUserFood) error
+	UpdateUserFood(ctx context.Context, rewriteFoodlogHistory bool, food *TblUserFood) error
 
 	// Delete a food by it's ID.
 	DeleteUserFood(ctx context.Context, userID int, foodID int) error

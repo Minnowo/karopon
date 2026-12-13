@@ -128,7 +128,7 @@ func testUpdateUserFood(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 	food.Name = "Large Egg"
 	food.Protein = 10
 	food.Note = "Boiled"
-	require.NoError(t, db.UpdateUserFood(ctx, food))
+	require.NoError(t, db.UpdateUserFood(ctx, false, food))
 
 	var foods []database.TblUserFood
 	require.NoError(t, db.LoadUserFoods(ctx, userID, &foods))

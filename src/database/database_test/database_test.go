@@ -85,6 +85,11 @@ func runDbTests(t *testing.T, newTestDB NewTestDB, unitMigration database.Migrat
 	)
 	t.Run("UpdateUserSessionUserAgent", func(t *testing.T) { testUpdateUserSessionUserAgent(t, newTestDB, &lock) })
 	t.Run("UpdateUserFood", func(t *testing.T) { testUpdateUserFood(t, newTestDB, &lock) })
+	t.Run("UpdateUserFood_rewrites_history", func(t *testing.T) {
+		testUpdateUserFoodRewritesHistory(t, newTestDB, &lock)
+	})
+	t.Run("UpdateUserFood_keeps_history", func(t *testing.T) { testUpdateUserFoodKeepsHistory(t, newTestDB, &lock) })
+	t.Run("UpdateUserFood_new_unit", func(t *testing.T) { testUpdateUserFoodNewUnitKeepsHistory(t, newTestDB, &lock) })
 	t.Run("LoadUserEventByName", func(t *testing.T) { testLoadUserEventByName(t, newTestDB, &lock) })
 	t.Run("LoadUserEvents", func(t *testing.T) { testLoadUserEvents(t, newTestDB, &lock) })
 	t.Run(

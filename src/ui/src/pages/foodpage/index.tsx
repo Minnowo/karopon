@@ -10,6 +10,7 @@ import {AddFoodPanel} from './add_food_panel';
 import {TblUserFoodFactory} from '../../api/factories';
 import {LoadMore, useListPaging} from '../../components/load_more';
 import {FoodBuilderPanel} from './food_builder_panel';
+import {RewriteFoodHistory} from './rewrite_food_history';
 import {GetErrorHandler, RefreshOnUnauthorized} from '../../utils/error';
 import {messages as t} from '@i18n';
 
@@ -48,6 +49,8 @@ export const FoodPage = (state: BaseState) => {
     const updateFood = (food: TblUserFood): Promise<void> => {
         return ApiUpdateUserFood(food)
             .then(() => {
+                // The server updated the meals logged with the food; match the loaded ones.
+                state.setEventLogs((logs) => RewriteFoodHistory(logs, food));
                 const foods = [...state.foods];
                 for (let i = 0; i < foods.length; i++) {
                     if (foods[i].id === food.id) {

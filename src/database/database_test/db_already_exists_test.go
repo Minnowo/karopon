@@ -35,7 +35,7 @@ func testAlreadyExists(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 	require.NoError(t, err)
 
 	beans.Name = "Rice"
-	assert.ErrorIs(t, db.UpdateUserFood(ctx, beans), database.ErrAlreadyExists, "UpdateUserFood")
+	assert.ErrorIs(t, db.UpdateUserFood(ctx, false, beans), database.ErrAlreadyExists, "UpdateUserFood")
 
 	// tag: unique on (user, namespace, name)
 	_, err = db.AddUserTag(ctx, &database.TblUserTag{UserID: userID, Namespace: "work", Name: "desk"})

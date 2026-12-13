@@ -46,6 +46,8 @@ export const messages = {
     food_calories: (kcal: string) => `Calories ${kcal}`,
     food_edit_title: 'Edit Food',
     food_note: 'Note',
+    food_edit_updates_meals: 'Meals logged using this food will be updated to use the new name and macros.',
+    food_edit_unit_fixed: 'The unit cannot be changed. For another unit, make a new food.',
     food_note_placeholder: 'Note (optional)',
     food_text_note: (note: string) => `Note: ${note}`,
     food_nutrients_per_portion: 'Nutrients per portion',

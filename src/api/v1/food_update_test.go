@@ -44,6 +44,7 @@ func TestUpdateUserFoodSaves(t *testing.T) {
 	require.NotNil(t, db.updated)
 	assert.Equal(t, "Rice", db.updated.Name)
 	assert.Equal(t, "Cooked", db.updated.Note)
+	assert.True(t, db.rewrote, "meals logged with the food take its new macros")
 }
 
 func TestEventFoodLogsRejectsBadCount(t *testing.T) {

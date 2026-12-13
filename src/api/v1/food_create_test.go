@@ -110,6 +110,7 @@ type foodMockDB struct {
 	err     error
 	added   *database.TblUserFood
 	updated *database.TblUserFood
+	rewrote bool // whether the update asked to rewrite logged meals
 }
 
 func (m *foodMockDB) AddUserFood(ctx context.Context, food *database.TblUserFood) (int, error) {
@@ -124,7 +125,7 @@ func (m *foodMockDB) AddUserFood(ctx context.Context, food *database.TblUserFood
 	return m.newID, nil
 }
 
-func (m *foodMockDB) UpdateUserFood(ctx context.Context, food *database.TblUserFood) error {
+func (m *foodMockDB) UpdateUserFood(ctx context.Context, rewrite bool, food *database.TblUserFood) error {
 
 	if m.err != nil {
 		return m.err
@@ -132,6 +133,7 @@ func (m *foodMockDB) UpdateUserFood(ctx context.Context, food *database.TblUserF
 
 	copied := *food
 	m.updated = &copied
+	m.rewrote = rewrite
 
 	return nil
 }

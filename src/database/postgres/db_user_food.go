@@ -42,23 +42,72 @@ func (db *PGDatabase) AddUserFoods(ctx context.Context, foods []database.TblUser
 	})
 }
 
-func (db *PGDatabase) UpdateUserFood(ctx context.Context, food *database.TblUserFood) error {
+func (db *PGDatabase) UpdateUserFood(
+	ctx context.Context,
+	rewriteFoodlogHistory bool,
+	food *database.TblUserFood,
+) error {
 
-	query := `
-		UPDATE PON.USER_FOOD
-		SET
-			NAME    = :name,
-			UNIT    = :unit,
-			NOTE    = :note,
-			PORTION = :portion,
-			PROTEIN = :protein,
-			CARB    = :carb,
-			FIBRE   = :fibre,
-			FAT     = :fat
-		WHERE USER_ID = :user_id AND ID = :id 
-    `
+	err := db.WithTx(ctx, func(tx *sqlx.Tx) error {
 
-	_, err := db.NamedExecContext(ctx, query, food)
+		query := `UPDATE PON.USER_FOOD` +
+			` SET` +
+			` NAME    = :name,` +
+			` UNIT    = :unit,` +
+			` NOTE    = :note,` +
+			` PORTION = :portion,` +
+			` PROTEIN = :protein,` +
+			` CARB    = :carb,` +
+			` FIBRE   = :fibre,` +
+			` FAT     = :fat` +
+			` WHERE USER_ID = :user_id AND ID = :id`
+
+		if _, err := tx.NamedExecContext(ctx, query, food); err != nil {
+			return err
+		}
+
+		if !rewriteFoodlogHistory {
+			return nil
+		}
+
+		// The macros of one unit; a copy, so the given food is not edited.
+		perUnit := *food
+		perUnit.Scale()
+
+		// Only meals logged in the food's unit take its name and macros: those in an old unit
+		// were a different food, and their portion cannot be converted.
+		query = `UPDATE PON.USER_FOODLOG` +
+			` SET` +
+			` NAME    = $1,` +
+			` PROTEIN = PORTION * $2,` +
+			` CARB    = PORTION * $3,` +
+			` FIBRE   = PORTION * $4,` +
+			` FAT     = PORTION * $5` +
+			` WHERE USER_ID = $6 AND FOOD_ID = $7 AND UNIT = $8`
+
+		_, err := tx.ExecContext(
+			ctx, query,
+			food.Name, perUnit.Protein, perUnit.Carb, perUnit.Fibre, perUnit.Fat,
+			food.UserID, food.ID, food.Unit,
+		)
+		if err != nil {
+			return err
+		}
+
+		// An event log's net carbs is the sum of CARB - FIBRE over its food logs.
+		query = `UPDATE PON.USER_EVENTLOG` +
+			` SET NET_CARBS = (` +
+			`  SELECT COALESCE(SUM(f.CARB - f.FIBRE), 0) FROM PON.USER_FOODLOG f` +
+			`  WHERE f.EVENTLOG_ID = PON.USER_EVENTLOG.ID AND f.USER_ID = PON.USER_EVENTLOG.USER_ID` +
+			` )` +
+			` WHERE USER_ID = $1 AND ID IN (` +
+			`  SELECT EVENTLOG_ID FROM PON.USER_FOODLOG WHERE USER_ID = $1 AND FOOD_ID = $2 AND UNIT = $3` +
+			` )`
+
+		_, err = tx.ExecContext(ctx, query, food.UserID, food.ID, food.Unit)
+
+		return err
+	})
 
 	return alreadyExists(err)
 }

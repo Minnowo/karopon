@@ -41,6 +41,8 @@ export const messages = {
     food_calories: (kcal: string) => `カロリー ${kcal}`,
     food_edit_title: '食品を編集',
     food_note: 'メモ',
+    food_edit_updates_meals: 'この食品を使って記録した食事も、新しい名前と栄養素に更新されます。',
+    food_edit_unit_fixed: '単位は変更できません。別の単位には新しい食品を作成してください。',
     food_note_placeholder: 'メモ（任意）',
     food_text_note: (note: string) => `メモ：${note}`,
     food_nutrients_per_portion: '分量あたりの栄養素',

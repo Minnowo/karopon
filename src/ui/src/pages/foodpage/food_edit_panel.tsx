@@ -232,16 +232,17 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                         <div className="flex flex-col gap-1">
                             <label className="flex flex-col gap-1">
                                 {t.common_unit}
+                                {/* Read-only: past meals are in this unit, so another unit is another food. */}
                                 <input
                                     id={unitId}
                                     type="text"
-                                    onInput={(e) => {
-                                        tmpFood.current.unit = e.currentTarget.value;
-                                        clearFieldError('#/unit');
-                                    }}
+                                    readOnly
+                                    className="opacity-60"
                                     value={tmpFood.current.unit}
                                     aria-invalid={fieldErrors.has('#/unit') || undefined}
-                                    aria-describedby={fieldErrors.has('#/unit') ? `${unitId}-error` : undefined}
+                                    aria-describedby={
+                                        fieldErrors.has('#/unit') ? `${unitId}-hint ${unitId}-error` : `${unitId}-hint`
+                                    }
                                 />
                             </label>
                             <FieldError id={`${unitId}-error`} message={fieldErrors.get('#/unit')} />
@@ -263,7 +264,11 @@ export const FoodEditPanel = ({user, food, updateFood, copyFood, deleteFood}: Fo
                             <FieldError id={`${portionId}-error`} message={fieldErrors.get('#/portion')} />
                         </div>
                     </div>
+                    <small id={`${unitId}-hint`}>{t.food_edit_unit_fixed}</small>
                     <h3>{t.food_nutrients_per_portion}</h3>
+                    <p>
+                        <small>{t.food_edit_updates_meals}</small>
+                    </p>
                     <div className="grid grid-cols-2 gap-2">
                         <NumberInput
                             innerClassName="w-full"
