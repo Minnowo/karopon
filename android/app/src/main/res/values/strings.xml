@@ -12,7 +12,6 @@
 
     <!-- App shell: KaroponApp, MainActivity, web -->
     <string name="app_name">Karopon</string>
-    <string name="app_menu_native_preview">Native app (preview)</string>
     <string name="app_menu_settings">Settings</string>
     <string name="app_open_menu">Open app menu</string>
 
