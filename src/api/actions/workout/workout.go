@@ -4,7 +4,6 @@
 package workout
 
 import (
-	"encoding/json"
 	"fmt"
 	"karopon/src/api"
 	"karopon/src/api/action"
@@ -26,35 +25,10 @@ type Workout struct {
 }
 
 // StructureIn is a workout's sets as a client sends them. Cues may be left out: a new workout gets
-// the defaults and an edited one keeps its own. Apps made before the structure was an object send
-// it as a JSON string, which is read the same way.
+// the defaults and an edited one keeps its own.
 type StructureIn struct {
 	Sets []SetIn               `json:"sets"           jsonschema:"The workout's sets in order. At least one."`
 	Cues *database.CueSettings `json:"cues,omitempty" jsonschema:"What the runner says and plays. Leave out to keep them."`
-}
-
-// UnmarshalJSON reads the structure as an object, or as a JSON string holding one, as the Android
-// app and older pages send it. An empty string is a workout with no sets.
-func (s *StructureIn) UnmarshalJSON(b []byte) error {
-
-	// A plain type, so decoding into it does not call this method again.
-	type object StructureIn
-
-	if len(b) == 0 || b[0] != '"' {
-		return json.Unmarshal(b, (*object)(s))
-	}
-
-	var text string
-	if err := json.Unmarshal(b, &text); err != nil {
-		return err
-	}
-
-	if text == "" {
-		*s = StructureIn{}
-		return nil
-	}
-
-	return json.Unmarshal([]byte(text), (*object)(s))
 }
 
 // SetIn is one set of a workout.

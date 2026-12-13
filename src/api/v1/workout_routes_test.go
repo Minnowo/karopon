@@ -40,10 +40,10 @@ func TestCreateWorkoutChecksSetsAndSteps(t *testing.T) {
 			api.CodeWorkoutSetEmpty,
 		},
 		{"not an object", `,"structure":[]`, http.StatusBadRequest, api.CodeUnreadable},
-		{"a string with no sets", `,"structure":"{}"`, http.StatusUnprocessableEntity, api.CodeWorkoutEmpty},
-		{"a string that is not JSON", `,"structure":"{"`, http.StatusBadRequest, api.CodeUnreadable},
-		{"a string, as the Android app sends", `,"structure":"{\"sets\":[{\"steps\":[{\"exercise_id\":1,` +
-			`\"kind\":\"timed\",\"seconds\":20}]}]}"`, http.StatusOK, ""},
+		{"a JSON string, as before", `,"structure":"{\"sets\":[{\"steps\":[{\"exercise_id\":1,` +
+			`\"kind\":\"timed\",\"seconds\":20}]}]}"`, http.StatusBadRequest, api.CodeUnreadable},
+		{"a wrongly typed value", `,"structure":{"sets":[{"rounds":"3","steps":[` + timedStep + `]}]}`,
+			http.StatusBadRequest, api.CodeUnreadable},
 		{
 			"no kind",
 			`,"structure":{"sets":[{"steps":[{"exercise_id":1}]}]}`,
