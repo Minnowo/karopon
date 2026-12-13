@@ -17,15 +17,6 @@ func writeWorkoutProblem(w http.ResponseWriter, err error) {
 	reload := "The workout could not be read. Reload the page and try again."
 
 	switch {
-	case errors.Is(err, ErrExerciseEmptyName):
-		api.WriteValidationProblem(
-			w,
-			[]api.FieldProblem{{
-				Pointer: "#/name",
-				Code:    api.CodeExerciseNameRequired,
-				Detail:  "Enter a name for the exercise.",
-			}},
-		)
 	case errors.Is(err, ErrWorkoutEmptyName):
 		api.WriteValidationProblem(
 			w,

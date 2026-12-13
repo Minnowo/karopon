@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"karopon/src/api"
+	"karopon/src/api/actions"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
 	"net/http"
@@ -162,5 +163,29 @@ func TestEveryPermissionHasOneRoute(t *testing.T) {
 	}
 	for _, info := range database.Permissions {
 		assert.Contains(t, routes, info.Name, "permission %s has no route", info.Name)
+	}
+}
+
+// TestEveryActionHasOneRoute fails when an action is not served, or served twice, so the
+// HTTP API offers every action the MCP server does.
+func TestEveryActionHasOneRoute(t *testing.T) {
+
+	r := mux.NewRouter()
+	newTestAPI(&mock_db.BaseMockDB{}).Register(r)
+
+	served := map[string]int{}
+
+	err := r.Walk(func(route *mux.Route, router *mux.Router, ancestors []*mux.Route) error {
+		if scoped, ok := route.GetHandler().(*scopedHandler); ok && scoped.act != nil {
+			served[scoped.act.Name]++
+			assert.Equal(t, database.Permission(scoped.act.Name), scoped.perm)
+		}
+
+		return nil
+	})
+	require.NoError(t, err)
+
+	for _, act := range actions.All() {
+		assert.Equal(t, 1, served[act.Name], "action %s is served by %d routes", act.Name, served[act.Name])
 	}
 }

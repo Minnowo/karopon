@@ -3,6 +3,7 @@ package mcpsrv
 import (
 	"encoding/json"
 	"fmt"
+	"karopon/src/api/actions"
 	"karopon/src/api/userreg"
 	v1 "karopon/src/api/v1"
 	"karopon/src/database"
@@ -43,7 +44,7 @@ func newTestServer(t *testing.T) *testServer {
 	api := &v1.APIV1{Db: db, UserReg: reg}
 	r := mux.NewRouter()
 	api.Register(r)
-	New(r, reg).Register(r)
+	New(r, reg, db, actions.All()).Register(r)
 
 	return &testServer{router: r, reg: reg, userID: userID}
 }
@@ -126,7 +127,10 @@ func TestMCPWorkoutTools(t *testing.T) {
 	}
 	assert.ElementsMatch(
 		t,
-		[]string{"get_settings", "list_workouts", "list_workout_runs", "get_exercise_history", "list_plans"},
+		[]string{
+			"get_settings", "summarize_workouts", "summarize_workout_runs", "summarize_exercise_history",
+			"summarize_plans", "list_exercises",
+		},
 		names,
 	)
 
@@ -135,7 +139,7 @@ func TestMCPWorkoutTools(t *testing.T) {
 	assert.Contains(t, text, `"access":"workout:read"`)
 	assert.Contains(t, text, `"time_zone":"America/Toronto"`)
 
-	text, isErr = s.callTool(t, tok, "list_workout_runs", nil)
+	text, isErr = s.callTool(t, tok, "summarize_workout_runs", nil)
 	require.False(t, isErr, text)
 	var runs []runView
 	require.NoError(t, json.Unmarshal([]byte(text), &runs))
@@ -145,7 +149,12 @@ func TestMCPWorkoutTools(t *testing.T) {
 		assert.GreaterOrEqual(t, r.Date, time.Now().AddDate(0, 0, -32).Format("2006-01-02"), "only the last 30 days")
 	}
 
-	text, isErr = s.callTool(t, tok, "get_exercise_history", map[string]any{"exercise": "Deadlift", "sessions": 2})
+	text, isErr = s.callTool(
+		t,
+		tok,
+		"summarize_exercise_history",
+		map[string]any{"exercise": "Deadlift", "sessions": 2},
+	)
 	require.False(t, isErr, text)
 	var hist historyView
 	require.NoError(t, json.Unmarshal([]byte(text), &hist))
@@ -154,11 +163,11 @@ func TestMCPWorkoutTools(t *testing.T) {
 	assert.True(t, hist.MoreSessions)
 	assert.Contains(t, hist.Heaviest, "kg")
 
-	text, isErr = s.callTool(t, tok, "get_exercise_history", map[string]any{"exercise": "curls"})
+	text, isErr = s.callTool(t, tok, "summarize_exercise_history", map[string]any{"exercise": "curls"})
 	assert.True(t, isErr)
 	assert.Contains(t, text, "deadlift", "lists the exercises there are")
 
-	text, isErr = s.callTool(t, tok, "list_plans", nil)
+	text, isErr = s.callTool(t, tok, "summarize_plans", nil)
 	require.False(t, isErr, text)
 	assert.Contains(
 		t,
@@ -182,7 +191,7 @@ func TestMCPReadTools(t *testing.T) {
 	s := newTestServer(t)
 	tok := s.token(t, "food:read,body:read,time:read,goals:read")
 
-	text, isErr := s.callTool(t, tok, "list_food_logs", map[string]any{"totals_only": true})
+	text, isErr := s.callTool(t, tok, "summarize_food_logs", map[string]any{"totals_only": true})
 	require.False(t, isErr, text)
 	var food foodLogsView
 	require.NoError(t, json.Unmarshal([]byte(text), &food))
@@ -193,7 +202,7 @@ func TestMCPReadTools(t *testing.T) {
 	text, isErr = s.callTool(
 		t,
 		tok,
-		"list_food_logs",
+		"summarize_food_logs",
 		map[string]any{"from": time.Now().AddDate(0, 0, -2).Format("2006-01-02")},
 	)
 	require.False(t, isErr, text)
@@ -201,22 +210,22 @@ func TestMCPReadTools(t *testing.T) {
 	assert.NotEmpty(t, food.Logs)
 	assert.LessOrEqual(t, len(food.Days), 3)
 
-	text, isErr = s.callTool(t, tok, "list_body_logs", nil)
+	text, isErr = s.callTool(t, tok, "summarize_body_logs", nil)
 	require.False(t, isErr, text)
 	assert.Contains(t, text, `"values":[`)
 
-	text, isErr = s.callTool(t, tok, "list_timespans", nil)
+	text, isErr = s.callTool(t, tok, "summarize_timespans", nil)
 	require.False(t, isErr, text)
 	assert.Contains(t, text, `"tags":[`)
 
-	for _, name := range []string{"list_foods", "list_activities", "list_reminders", "list_goals"} {
+	for _, name := range []string{"summarize_foods", "summarize_activities", "summarize_reminders", "summarize_goals"} {
 		text, isErr = s.callTool(t, tok, name, nil)
 		require.False(t, isErr, name+": "+text)
 		assert.NotContains(t, text, "user_id", name)
 		assert.True(t, strings.HasPrefix(text, "["), name)
 	}
 
-	text, isErr = s.callTool(t, tok, "list_food_logs", map[string]any{"from": "last week"})
+	text, isErr = s.callTool(t, tok, "summarize_food_logs", map[string]any{"from": "last week"})
 	assert.True(t, isErr)
 	assert.Contains(t, text, "YYYY-MM-DD")
 
@@ -232,7 +241,7 @@ func TestEveryToolDeclaresItsScope(t *testing.T) {
 	code, out := s.rpc(t, tok, "tools/list", map[string]any{})
 	require.Equal(t, http.StatusOK, code)
 	listed, _ := out["result"].(map[string]any)["tools"].([]any)
-	assert.Len(t, listed, 22, "every tool is listed for a token with every scope")
+	assert.Len(t, listed, 26, "every tool is listed for a token with every scope")
 }
 
 func TestMCPHidesToolsATokenCannotUse(t *testing.T) {
@@ -246,11 +255,11 @@ func TestMCPHidesToolsATokenCannotUse(t *testing.T) {
 	for _, tool := range tools {
 		names = append(names, tool.(map[string]any)["name"].(string))
 	}
-	assert.ElementsMatch(t, []string{"get_settings", "list_food_logs", "list_foods"}, names)
+	assert.ElementsMatch(t, []string{"get_settings", "summarize_food_logs", "summarize_foods"}, names)
 }
 
 // TestMCPListsToolsBySinglePermission checks that a tool is listed only when the token has every
-// permission it uses: list_workouts reads exercises too, so list_workouts alone is not enough.
+// permission it uses: summarize_workouts reads exercises too, so the list_workouts permission alone is not enough.
 func TestMCPListsToolsBySinglePermission(t *testing.T) {
 
 	s := newTestServer(t)
@@ -270,7 +279,7 @@ func TestMCPListsToolsBySinglePermission(t *testing.T) {
 	assert.ElementsMatch(t, []string{"get_settings", "delete_workout_run"}, names("delete_workout_run"))
 	assert.ElementsMatch(t, []string{"get_settings"}, names("list_workouts"))
 	assert.ElementsMatch(t,
-		[]string{"get_settings", "list_workouts", "log_workout_run"},
+		[]string{"get_settings", "summarize_workouts", "log_workout_run", "list_exercises"},
 		names("list_workouts,list_exercises,create_workout_run"),
 	)
 }
@@ -296,11 +305,11 @@ func TestMCPWriteTools(t *testing.T) {
 		"event": "snack", "foods": []any{map[string]any{"name": "dragon fruit", "amount": 1}},
 	})
 	assert.True(t, isErr)
-	assert.Contains(t, text, "list_foods")
+	assert.Contains(t, text, "summarize_foods")
 
 	text, isErr = s.callTool(t, tok, "delete_meal", map[string]any{"id": meal.ID})
 	require.False(t, isErr, text)
-	text, _ = s.callTool(t, tok, "list_food_logs", map[string]any{"from": "2026-12-01", "to": "2026-12-01"})
+	text, _ = s.callTool(t, tok, "summarize_food_logs", map[string]any{"from": "2026-12-01", "to": "2026-12-01"})
 	assert.NotContains(t, text, `"event":"mcp test snack"`)
 
 	// Body measurements by name.
@@ -392,7 +401,7 @@ func TestMCPLimits(t *testing.T) {
 	s := newTestServer(t)
 	tok := s.token(t, "food:read,workout:write")
 
-	text, isErr := s.callTool(t, tok, "list_food_logs", map[string]any{"from": "2015-01-01"})
+	text, isErr := s.callTool(t, tok, "summarize_food_logs", map[string]any{"from": "2015-01-01"})
 	assert.True(t, isErr)
 	assert.Contains(t, text, "at most a year")
 

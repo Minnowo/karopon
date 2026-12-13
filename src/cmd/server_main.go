@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"karopon/src/api/actions"
 	"karopon/src/api/mcpsrv"
 	"karopon/src/api/middleware"
 	"karopon/src/api/userreg"
@@ -100,7 +101,7 @@ func StartServer(
 	apiv1.Register(r)
 
 	// Tools call the API in process through r.
-	mcpsrv.New(r, userReg).Register(r)
+	mcpsrv.New(r, userReg, db, actions.All()).Register(r)
 
 	// must happen last
 	ui.Register(r, userReg)

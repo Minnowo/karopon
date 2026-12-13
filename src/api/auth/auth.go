@@ -156,8 +156,13 @@ func RequireAuth() func(next http.Handler) http.Handler {
 
 // GetUser returns the user authenticated for this request or null.
 func GetUser(r *http.Request) *database.TblUser {
+	return ContextUser(r.Context())
+}
 
-	u, ok := r.Context().Value(ctxUserKey).(*database.TblUser)
+// ContextUser is GetUser for a context taken from a request.
+func ContextUser(ctx context.Context) *database.TblUser {
+
+	u, ok := ctx.Value(ctxUserKey).(*database.TblUser)
 
 	if ok {
 		return u

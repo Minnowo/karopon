@@ -8,6 +8,7 @@ package v1
 
 import (
 	"karopon/src/api"
+	"karopon/src/api/action"
 	"karopon/src/api/auth"
 	"karopon/src/database"
 	"net/http"
@@ -19,6 +20,8 @@ import (
 type scopedHandler struct {
 	handler http.HandlerFunc
 	perm    database.Permission
+	// act is the action the route serves, when it serves one.
+	act *action.Action
 	// anyToken lets every access token use the route, whatever its scopes.
 	anyToken bool
 	// account keeps the route to login sessions: no access token may use it.

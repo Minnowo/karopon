@@ -20,7 +20,6 @@ func TestWriteWorkoutProblem(t *testing.T) {
 		status  int
 		pointer string
 	}{
-		{ErrExerciseEmptyName, http.StatusUnprocessableEntity, "#/name"},
 		{ErrWorkoutEmptyName, http.StatusUnprocessableEntity, "#/name"},
 		{ErrWorkoutLogNoSteps, http.StatusUnprocessableEntity, ""},
 		{ErrWorkoutStructureTooLarge, http.StatusUnprocessableEntity, ""},
@@ -123,10 +122,6 @@ func TestWriteWorkoutProblemCodes(t *testing.T) {
 func TestWorkoutNameProblemsCarryCodes(t *testing.T) {
 
 	rr := httptest.NewRecorder()
-	writeWorkoutProblem(rr, ErrExerciseEmptyName)
-	assert.Equal(t, []api.ErrorCode{api.CodeExerciseNameRequired}, problemCodes(t, rr))
-
-	rr = httptest.NewRecorder()
 	writeWorkoutProblem(rr, ErrWorkoutEmptyName)
 	assert.Equal(t, []api.ErrorCode{api.CodeWorkoutNameRequired}, problemCodes(t, rr))
 

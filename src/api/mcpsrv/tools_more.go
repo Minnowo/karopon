@@ -18,7 +18,7 @@ var (
 // addReadTools adds the read tools for food, body, time and goals.
 func (s *Server) addReadTools(m *server.MCPServer) {
 
-	s.add(m, needs(database.PermListEventFoodLogs), mcp.NewTool("list_food_logs",
+	s.add(m, needs(database.PermListEventFoodLogs), mcp.NewTool("summarize_food_logs",
 		mcp.WithDescription("What the user ate, newest first: each meal's foods and portions, and grams of protein, "+
 			"carb, fibre, fat and net carbs, plus blood glucose and insulin when recorded. Also totals by day with kcal."),
 		fromArg, toArg,
@@ -27,21 +27,21 @@ func (s *Server) addReadTools(m *server.MCPServer) {
 	), s.listFoodLogs)
 
 	s.add(m, needs(database.PermListFoods), mcp.NewTool(
-		"list_foods",
+		"summarize_foods",
 		mcp.WithDescription(
 			"The user's saved foods with grams of protein, carb, fibre and fat per 100 g or ml, or per 1 of another unit.",
 		),
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.listFoods)
 
-	s.add(m, needs(database.PermListBodyMetrics, database.PermListBodyLogs), mcp.NewTool("list_body_logs",
+	s.add(m, needs(database.PermListBodyMetrics, database.PermListBodyLogs), mcp.NewTool("summarize_body_logs",
 		mcp.WithDescription("Body measurements the user logged, newest first, such as weight."),
 		fromArg, toArg,
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.listBodyLogs)
 
 	s.add(m, needs(database.PermListTaggedTimespans), mcp.NewTool(
-		"list_timespans",
+		"summarize_timespans",
 		mcp.WithDescription(
 			"Time the user tracked, newest first: start, minutes (or running) and tags as namespace:name.",
 		),
@@ -51,19 +51,19 @@ func (s *Server) addReadTools(m *server.MCPServer) {
 	), s.listTimespans)
 
 	s.add(m, needs(database.PermListActivities), mcp.NewTool(
-		"list_activities",
+		"summarize_activities",
 		mcp.WithDescription(
 			"The user's activities: named things to time, each with a tag and a planned duration in minutes.",
 		),
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.generic("/api/activities"))
 
-	s.add(m, needs(database.PermListReminders), mcp.NewTool("list_reminders",
+	s.add(m, needs(database.PermListReminders), mcp.NewTool("summarize_reminders",
 		mcp.WithDescription("The user's reminders: when they fire and which activities they are for."),
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.generic("/api/reminders"))
 
-	s.add(m, needs(database.PermListGoals), mcp.NewTool("list_goals",
+	s.add(m, needs(database.PermListGoals), mcp.NewTool("summarize_goals",
 		mcp.WithDescription("The user's goals: what each measures, its target and over what time."),
 		mcp.WithReadOnlyHintAnnotation(true),
 	), s.generic("/api/goals"))

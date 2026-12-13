@@ -89,7 +89,7 @@ func (s *Server) deleteTool(path, what string) server.ToolHandlerFunc {
 func (s *Server) addWriteTools(m *server.MCPServer) {
 
 	s.add(m, needs(database.PermListFoods, database.PermCreateEventLog), mcp.NewTool("log_meal",
-		mcp.WithDescription("Log a meal from the user's saved foods (see list_foods). Each food's macros are "+
+		mcp.WithDescription("Log a meal from the user's saved foods (see summarize_foods). Each food's macros are "+
 			"worked out from the saved food and the amount."),
 		mcp.WithString("event", mcp.Required(), mcp.Description("The meal's name, such as lunch.")),
 		mcp.WithArray("foods", mcp.Required(), mcp.Description("What was eaten."), mcp.Items(map[string]any{
@@ -111,7 +111,7 @@ func (s *Server) addWriteTools(m *server.MCPServer) {
 	), s.deleteTool("/api/eventlog/delete", "meal"))
 
 	s.add(m, needs(database.PermListBodyMetrics, database.PermCreateBodyLog), mcp.NewTool("log_body_measurements",
-		mcp.WithDescription("Log body measurements, such as weight, by the names list_body_logs shows."),
+		mcp.WithDescription("Log body measurements, such as weight, by the names summarize_body_logs shows."),
 		mcp.WithObject("values", mcp.Required(),
 			mcp.Description(`Each measurement's name and value in its unit, e.g. {"weight": 80.5}.`),
 			mcp.AdditionalProperties(map[string]any{"type": "number"})),
@@ -150,7 +150,7 @@ func (s *Server) addWriteTools(m *server.MCPServer) {
 		mcp.WithArray(
 			"exercises",
 			mcp.Required(),
-			mcp.Description("Exercises in order, by the names list_workouts uses."),
+			mcp.Description("Exercises in order, by the names summarize_workouts uses."),
 			mcp.Items(map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -218,7 +218,7 @@ func (s *Server) logMeal(ctx context.Context, req mcp.CallToolRequest) (*mcp.Cal
 		food, ok := findFood(saved, f.Name)
 		if !ok {
 			return mcp.NewToolResultError("No saved food is called " + strconv.Quote(f.Name) +
-				". Use list_foods for the names, or ask the user to save it on the foods page first."), nil
+				". Use summarize_foods for the names, or ask the user to save it on the foods page first."), nil
 		}
 		rows = append(rows, foodRow(food, f.Amount))
 	}

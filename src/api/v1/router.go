@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"karopon/src/api/actions/workout"
 	"karopon/src/api/auth"
 	"karopon/src/api/middleware"
 	"karopon/src/api/userreg"
@@ -77,7 +78,7 @@ func (a *APIV1) Register(r *mux.Router) {
 	get.Handle("/tag/colors", need(database.PermListTagColors, a.getUserTagColors))
 	get.Handle("/activities", need(database.PermListActivities, a.getUserActivities))
 	get.Handle("/reminders", need(database.PermListReminders, a.getUserReminders))
-	get.Handle("/exercises", need(database.PermListExercises, a.getUserExercises))
+	get.Handle("/exercises", a.serve(workout.ListExercises))
 	get.Handle("/exercises/{id}/history", need(database.PermGetExerciseHistory, a.getUserExerciseHistory))
 	get.Handle("/workouts", need(database.PermListWorkouts, a.getUserWorkouts))
 	get.Handle("/plans", need(database.PermListPlans, a.getUserPlans))
@@ -110,9 +111,9 @@ func (a *APIV1) Register(r *mux.Router) {
 	post.Handle("/activity/new", need(database.PermCreateActivity, a.addUserActivity))
 	post.Handle("/activity/update", need(database.PermUpdateActivity, a.updateUserActivity))
 	post.Handle("/activity/delete", need(database.PermDeleteActivity, a.deleteUserActivity))
-	post.Handle("/exercise/new", need(database.PermCreateExercise, a.addUserExercise))
-	post.Handle("/exercise/update", need(database.PermUpdateExercise, a.updateUserExercise))
-	post.Handle("/exercise/delete", need(database.PermDeleteExercise, a.deleteUserExercise))
+	post.Handle("/exercise/new", a.serve(workout.CreateExercise))
+	post.Handle("/exercise/update", a.serve(workout.UpdateExercise))
+	post.Handle("/exercise/delete", a.serve(workout.DeleteExercise))
 	post.Handle("/workout/new", need(database.PermCreateWorkout, a.addUserWorkout))
 	post.Handle("/workout/update", need(database.PermUpdateWorkout, a.updateUserWorkout))
 	post.Handle("/workout/delete", need(database.PermDeleteWorkout, a.deleteUserWorkout))

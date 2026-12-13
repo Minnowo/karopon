@@ -1,7 +1,8 @@
 // The MCP server: Model Context Protocol over HTTP at /mcp, so an AI app can read and change the
 // user's data. Every request needs a personal access token, in the URL (?token=kp_...) or as a
-// Bearer header. Tools do their work by calling the API in process as the token's user, so the
-// token's scopes and the API's validation apply to them as to any other client.
+// Bearer header. Action tools (tools_actions.go) run the same actions the API serves; the summary
+// and logging tools call the API in process as the token's user. Either way the token's
+// permissions and the API's validation apply as to any other client.
 
 package mcpsrv
 
@@ -13,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"karopon/src/api"
+	"karopon/src/api/action"
 	"karopon/src/api/auth"
 	"karopon/src/database"
 	"net/http"
@@ -44,6 +46,7 @@ Weights and distances are in the unit given next to them.`
 // Server answers MCP requests at Path.
 type Server struct {
 	api    http.Handler
+	db     database.DB
 	tokens TokenChecker
 	http   http.Handler
 	// toolScopes holds what each tool needs from a token, by tool name (see add).
@@ -62,10 +65,10 @@ func buildVersion() string {
 }
 
 // New makes the MCP server. apiHandler serves the API, normally the server's root router, which
-// tools call in process.
-func New(apiHandler http.Handler, tokens TokenChecker) *Server {
+// the summary tools call in process; acts are the actions served as tools, which run on db.
+func New(apiHandler http.Handler, tokens TokenChecker, db database.DB, acts []*action.Action) *Server {
 
-	s := &Server{api: apiHandler, tokens: tokens, toolScopes: map[string]toolScope{}}
+	s := &Server{api: apiHandler, db: db, tokens: tokens, toolScopes: map[string]toolScope{}}
 
 	m := server.NewMCPServer("karopon", buildVersion(),
 		server.WithToolCapabilities(false),
@@ -77,6 +80,7 @@ func New(apiHandler http.Handler, tokens TokenChecker) *Server {
 	s.addWorkoutTools(m)
 	s.addReadTools(m)
 	s.addWriteTools(m)
+	s.addActionTools(m, acts)
 
 	s.http = server.NewStreamableHTTPServer(m,
 		// Every request stands alone, and answers are plain JSON, so nothing is kept between

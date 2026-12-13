@@ -1,0 +1,19 @@
+// Every action the API offers, for the transports that serve them all (the MCP server) and for the
+// tests that check each one is served.
+
+package actions
+
+import (
+	"karopon/src/api/action"
+	"karopon/src/api/actions/workout"
+)
+
+// All lists every action.
+func All() []*action.Action {
+	return []*action.Action{
+		workout.ListExercises,
+		workout.CreateExercise,
+		workout.UpdateExercise,
+		workout.DeleteExercise,
+	}
+}

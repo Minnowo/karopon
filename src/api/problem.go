@@ -96,21 +96,31 @@ func WriteStatusProblemParams(w http.ResponseWriter, status int, code ErrorCode,
 // Callers collect every field error before calling it, so the user can fix
 // them all at once.
 func WriteValidationProblem(w http.ResponseWriter, errs []FieldProblem) {
-	WriteProblem(w, Problem{
+	WriteProblem(w, ValidationProblem(errs))
+}
+
+// ValidationProblem is the 422 validation problem WriteValidationProblem writes.
+func ValidationProblem(errs []FieldProblem) Problem {
+	return Problem{
 		Type:   ProblemTypeValidation,
 		Title:  validationTitle,
 		Status: http.StatusUnprocessableEntity,
 		Detail: validationDetail,
 		Code:   CodeValidation,
 		Errors: errs,
-	})
+	}
 }
 
 // WriteAlreadyExistsProblem writes a 409 already-exists problem with err as
 // its only field error. The problem repeats the field's detail, code and
 // params, so a client showing only the summary still says what exists.
 func WriteAlreadyExistsProblem(w http.ResponseWriter, err FieldProblem) {
-	WriteProblem(w, Problem{
+	WriteProblem(w, AlreadyExistsProblem(err))
+}
+
+// AlreadyExistsProblem is the 409 problem WriteAlreadyExistsProblem writes.
+func AlreadyExistsProblem(err FieldProblem) Problem {
+	return Problem{
 		Type:   ProblemTypeAlreadyExists,
 		Title:  "This already exists.",
 		Status: http.StatusConflict,
@@ -118,7 +128,7 @@ func WriteAlreadyExistsProblem(w http.ResponseWriter, err FieldProblem) {
 		Code:   err.Code,
 		Params: err.Params,
 		Errors: []FieldProblem{err},
-	})
+	}
 }
 
 // WriteNoUserProblem answers a request that reached a handler without a

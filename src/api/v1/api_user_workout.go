@@ -9,7 +9,6 @@ import (
 )
 
 var (
-	ErrExerciseEmptyName                 = errors.New("exercise cannot have an empty name")
 	ErrWorkoutEmptyName                  = errors.New("workout cannot have an empty name")
 	ErrWorkoutStructureTooLarge          = errors.New("workout structure is too large")
 	ErrWorkoutStructureInvalidJSON       = errors.New("workout structure must be valid JSON")
@@ -59,17 +58,6 @@ type workoutStructureChecked struct {
 
 // maxWorkoutStructureLen caps the size of a workout's structure blob.
 const maxWorkoutStructureLen = 256 * 1024
-
-func validateExercise(e *database.TblUserExercise) error {
-
-	e.Name = strings.TrimSpace(e.Name)
-
-	if e.Name == "" {
-		return ErrExerciseEmptyName
-	}
-
-	return nil
-}
 
 func validateWorkout(w *database.TblUserWorkout) error {
 
