@@ -10,6 +10,8 @@ type ActiveTimerPanelProps = {
     timers: TaggedTimespan[];
     updateTimespan: (timer: TblUserTimespan) => void;
     updateTags: (timer: TaggedTimespan) => void;
+    // Saves the tags from the edit dialog; rejects with the API error so the dialog can show it.
+    saveTags: (timer: TaggedTimespan) => Promise<void>;
     stopTimer: (timer: TaggedTimespan) => void;
     continueTimer: (timer: TaggedTimespan) => void;
     // Saves an edit; rejects with the API error so the edit dialog can show it.
@@ -25,6 +27,7 @@ export const ActiveTimerPanel = ({
     timers,
     updateTimespan,
     updateTags,
+    saveTags,
     stopTimer,
     continueTimer,
     saveTimespan,
@@ -47,6 +50,7 @@ export const ActiveTimerPanel = ({
                     locked={false}
                     updateTimespan={updateTimespan}
                     updateTags={updateTags}
+                    saveTags={saveTags}
                     continueTimer={continueTimer}
                     deleteTimer={deleteTimer}
                     saveTimespan={saveTimespan}

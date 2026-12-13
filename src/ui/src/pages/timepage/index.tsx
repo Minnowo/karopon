@@ -65,19 +65,26 @@ export function TimespansPage(state: BaseState) {
         }
     };
 
-    const updateTags = (timer: TaggedTimespan) => {
-        ApiUpdateUserTimespanTags(timer)
-            .then(() =>
-                state.setTimespans((oldTs: TaggedTimespan[]) =>
-                    oldTs.map((ts: TaggedTimespan) => {
-                        if (ts.timespan.id === timer.timespan.id) {
-                            return timer;
-                        }
-                        return ts;
-                    })
-                )
+    // putTags saves a timer's tags and updates the list; the callers handle errors.
+    const putTags = (timer: TaggedTimespan): Promise<void> =>
+        ApiUpdateUserTimespanTags(timer).then(() =>
+            state.setTimespans((oldTs: TaggedTimespan[]) =>
+                oldTs.map((ts: TaggedTimespan) => {
+                    if (ts.timespan.id === timer.timespan.id) {
+                        return timer;
+                    }
+                    return ts;
+                })
             )
-            .catch(handleErr);
+        );
+
+    // saveTags saves the tags from the edit dialog. It rejects with the API error so the dialog can show it.
+    const saveTags = (timer: TaggedTimespan): Promise<void> => putTags(timer).catch(RefreshOnUnauthorized(state.doRefresh));
+
+    // updateTags is for the tag input on a timer, which reports errors on the page (handleErr also
+    // refreshes on a lapsed login).
+    const updateTags = (timer: TaggedTimespan) => {
+        putTags(timer).catch(handleErr);
     };
 
     // newTimer starts a timer from a quick action (Start Timer, Continue); errors show on the page.
@@ -201,6 +208,7 @@ export function TimespansPage(state: BaseState) {
                     timers={runningTimers}
                     updateTimespan={updateTimespan}
                     updateTags={updateTags}
+                    saveTags={saveTags}
                     continueTimer={continueTimer}
                     saveTimespan={saveTimespan}
                     deleteTimer={deleteTimer}
@@ -222,6 +230,7 @@ export function TimespansPage(state: BaseState) {
                                 locked={lockMs > 0 && Date.now() - ts.timespan.stop_time > lockMs}
                                 updateTimespan={updateTimespan}
                                 updateTags={updateTags}
+                                saveTags={saveTags}
                                 continueTimer={continueTimer}
                                 saveTimespan={saveTimespan}
                                 deleteTimer={deleteTimer}

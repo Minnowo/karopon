@@ -1,4 +1,4 @@
-import {Dispatch, StateUpdater, useId, useLayoutEffect, useState} from 'preact/hooks';
+import {Dispatch, StateUpdater, useLayoutEffect, useState} from 'preact/hooks';
 import {messages as t} from '@i18n';
 import {FormatDateForInput} from '../../utils/date_utils';
 import {ChangeEvent} from 'preact/compat';
@@ -38,7 +38,6 @@ export const AddTimerPanel = ({
     const [note, setNote] = useState<string | null>(timer.timespan.note);
     const [tags, setTags] = useState<TblUserTag[]>([...timer.tags]);
 
-    const tagsId = useId();
     const [saving, setSaving] = useState<boolean>(false);
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
 
@@ -127,17 +126,14 @@ export const AddTimerPanel = ({
                 </label>
             )}
 
-            <div className="flex flex-col gap-1">
-                <label htmlFor={tagsId}>{t.timer_tags}</label>
-                <TagInput
-                    id={tagsId}
-                    namespaces={namespaces}
-                    setNamespaces={setNamespaces}
-                    thisTags={tags}
-                    onChange={setTags}
-                    tagColors={tagColors}
-                />
-            </div>
+            <TagInput
+                label={t.timer_tags}
+                namespaces={namespaces}
+                setNamespaces={setNamespaces}
+                thisTags={tags}
+                onChange={setTags}
+                tagColors={tagColors}
+            />
 
             <label className="flex flex-col gap-1">
                 {t.timer_note}

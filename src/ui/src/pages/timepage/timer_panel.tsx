@@ -28,10 +28,13 @@ type TimerPanelProps = {
     setNamespaces: Dispatch<StateUpdater<string[]>>;
     tagColors?: Map<string, string>;
     timer: TaggedTimespan;
-    // Shows the tags read-only, so an old timer's tags aren't changed by a stray click.
+    // Shows the tags read-only, so an old timer's tags aren't changed by a stray click. The edit
+    // dialog can still change them.
     locked: boolean;
     updateTimespan: (timer: TblUserTimespan) => void;
     updateTags: (timer: TaggedTimespan) => void;
+    // Saves the tags from the edit dialog; rejects with the API error so the dialog can show it.
+    saveTags: (timer: TaggedTimespan) => Promise<void>;
     stopTimer: (timer: TaggedTimespan) => void;
     continueTimer: (timer: TaggedTimespan) => void;
     // Saves an edit; rejects with the API error so the edit dialog can show it.
@@ -48,6 +51,7 @@ export const TimerPanel = ({
     locked,
     updateTimespan,
     updateTags,
+    saveTags,
     continueTimer,
     stopTimer,
     deleteTimer,
@@ -60,6 +64,7 @@ export const TimerPanel = ({
 
     const [showEdit, setShowEdit] = useState(false);
     const [editNote, setEditNote] = useState<string>('');
+    const [editTags, setEditTags] = useState<TblUserTag[]>([]);
     const [saving, setSaving] = useState<boolean>(false);
     const [editError, setEditError] = useState<ErrorDivMsg | null>(null);
     const [editStart, setEditStart] = useState<Date>(new Date(timer.timespan.start_time));
@@ -69,6 +74,7 @@ export const TimerPanel = ({
         setEditStart(new Date(timer.timespan.start_time));
         setEditStop(new Date(timer.timespan.stop_time || Date.now()));
         setEditNote(timer.timespan.note ?? '');
+        setEditTags([...tags]);
         setEditError(null);
         setShowEdit(true);
     };
@@ -87,18 +93,25 @@ export const TimerPanel = ({
             return;
         }
         const n = editNote.trim() === '' ? null : editNote.trim();
-        setSaving(true);
-        setEditError(null);
-        saveTimespan({
+        const edited: TblUserTimespan = {
             ...timer.timespan,
             start_time: editStart.getTime(),
             stop_time: running ? 0 : editStop.getTime(),
             note: n,
-        })
+        };
+        const tagsChanged =
+            editTags.length !== tags.length || editTags.some((tag, i) => TagToString(tag) !== TagToString(tags[i]));
+        setSaving(true);
+        setEditError(null);
+        saveTimespan(edited)
             .then(() => {
                 setNote(n);
-                setShowEdit(false);
+                if (!tagsChanged) {
+                    return Promise.resolve();
+                }
+                return saveTags({timespan: edited, tags: editTags}).then(() => setTags(editTags));
             })
+            .then(() => setShowEdit(false))
             // The times have no field of their own to mark, so field messages show as one alert.
             .catch((e: unknown) => setEditError(e instanceof ApiError ? (PageErrorMessage(e) ?? e) : ErrorText(e)))
             .finally(() => setSaving(false));
@@ -196,6 +209,14 @@ export const TimerPanel = ({
                             hour12={timeformat === UserTimeFormat.Hour12}
                         />
                     )}
+                    <TagInput
+                        label={t.timer_tags}
+                        namespaces={namespaces}
+                        setNamespaces={setNamespaces}
+                        tagColors={tagColors}
+                        thisTags={editTags}
+                        onChange={setEditTags}
+                    />
                     <label className="flex flex-col gap-1">
                         {t.timer_note}
                         <textarea
