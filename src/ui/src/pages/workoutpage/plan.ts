@@ -1,7 +1,7 @@
 // The structure of a training plan, and the targets each week of it gives a workout.
 import {StepKind, TblUserPlan, TblUserWorkout, WorkoutLogWithSteps, WorkoutUnit} from '../../api/types';
 import {ConvertUnit} from '../../utils/workout_units';
-import {ParseStructure, StringifyStructure, WorkoutStep, WorkoutStructure} from './structure';
+import {WorkoutStep, WorkoutStructure} from './structure';
 import {RowTargets} from './plan_templates';
 import {
     LastRuleChange,
@@ -353,7 +353,7 @@ export const PlanWeightedExercises = (
         if (!w) {
             continue;
         }
-        for (const set of ParseStructure(w.structure).sets) {
+        for (const set of w.structure.sets) {
             for (const st of set.steps) {
                 if (st.kind === 'weighted' && !out.has(st.exercise_id)) {
                     out.set(st.exercise_id, st.unit);
@@ -468,5 +468,5 @@ export const PlanWorkoutAt = (
     rules: Map<number, {rule: PlanRule; state: RuleState}> = new Map()
 ): TblUserWorkout => ({
     ...w,
-    structure: StringifyStructure(ApplyPlanRules(PlanStructureAt(ParseStructure(w.structure), slot, week, tms), rules)),
+    structure: ApplyPlanRules(PlanStructureAt(w.structure, slot, week, tms), rules),
 });

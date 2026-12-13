@@ -36,7 +36,6 @@ import {AddExercisePanel, ExerciseEditPanel} from './exercise_panel';
 import {WorkoutBuilderPanel} from './workout_builder_panel';
 import {WorkoutEditPanel} from './workout_list';
 import {AddRestExercise, AddSampleWorkout, HasRestExercise} from './presets';
-import {ParseStructure} from './structure';
 import {FixRunUnits, RunState, StartRun} from './run_state';
 import {Runner} from './runner';
 import {WorkoutLogPanel} from './history_panel';
@@ -191,9 +190,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
     };
 
     const deleteExercise = (e: TblUserExercise) => {
-        const usedIn = workouts.filter((w) =>
-            ParseStructure(w.structure).sets.some((b) => b.steps.some((s) => s.exercise_id === e.id))
-        ).length;
+        const usedIn = workouts.filter((w) => w.structure.sets.some((b) => b.steps.some((s) => s.exercise_id === e.id))).length;
         if (!confirm(t.workout_delete_exercise_confirm(e.name, usedIn))) {
             return;
         }
@@ -321,7 +318,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
             setErrorMsg(t.plan_missing_workout_error);
             return;
         }
-        const inWorkout = new Set(ParseStructure(w.structure).sets.flatMap((x) => x.steps.map((st) => st.exercise_id)));
+        const inWorkout = new Set(w.structure.sets.flatMap((x) => x.steps.map((st) => st.exercise_id)));
         const rules = plan.rules.filter((r) => inWorkout.has(r.exercise_id));
         Promise.all(rules.map((r) => ApiGetExerciseHistory(r.exercise_id).then((h) => [r.exercise_id, h] as const)))
             .then((histories) => {

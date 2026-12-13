@@ -410,7 +410,8 @@ const (
 	CodeWorkoutNoLongerExists ErrorCode = "api_err_workout_no_longer_exists"
 	// CodeWorkoutsLoadFailed is a failure to load the user's workouts.
 	CodeWorkoutsLoadFailed ErrorCode = "api_err_workouts_load_failed"
-	// CodeWorkoutUnreadable is a workout structure that is not valid JSON.
+	// CodeWorkoutUnreadable is a workout structure a builder could not have sent: a step without a
+	// known kind, a unit its kind cannot use, or a negative number.
 	CodeWorkoutUnreadable ErrorCode = "api_err_workout_unreadable"
 	// CodeWorkoutTooLarge is a workout structure over the size limit.
 	CodeWorkoutTooLarge ErrorCode = "api_err_workout_too_large"

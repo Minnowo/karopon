@@ -1,6 +1,6 @@
 import {ApiNewUserExercise, ApiNewUserWorkout} from '../../api/api';
 import {TblUserExercise, TblUserWorkout} from '../../api/types';
-import {DEFAULT_CUES, StringifyStructure, WorkoutStructure} from './structure';
+import {DEFAULT_CUES, WorkoutStructure} from './structure';
 import {messages as t} from '@i18n';
 
 // The sample data is created in the UI language; once saved it is the user's own data.
@@ -49,7 +49,7 @@ export const AddSampleWorkout = async (
         user_id: 0,
         name: t.workout_preset_tabata_name,
         note: t.workout_preset_tabata_note,
-        structure: StringifyStructure(structure),
+        structure,
     });
 
     return {exercises: [rest, jacks], workout};

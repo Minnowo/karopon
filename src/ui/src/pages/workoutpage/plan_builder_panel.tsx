@@ -8,7 +8,7 @@ import {FieldError} from '../../components/field_error';
 import {ApiError} from '../../api/api';
 import {Icon} from '../../components/icons';
 import {UnitLabel} from '../../utils/workout_units';
-import {ParseStructure, TargetText, WorkoutStructure} from './structure';
+import {TargetText, WorkoutStructure} from './structure';
 import {
     ApplyPlanRules,
     EmptyPlanStructure,
@@ -309,7 +309,7 @@ type SlotWeekProps = {
 
 // The targets of one plan workout in one week, editable.
 function SlotWeek({slot, slotIdx, week, weeks, tms, rules, slotExercises, workout, exerciseMap, onChange}: SlotWeekProps) {
-    const structure = useMemo(() => (workout ? ParseStructure(workout.structure) : null), [workout]);
+    const structure = useMemo(() => (workout ? workout.structure : null), [workout]);
     const title = `${slotIdx + 1}. ${workout ? workout.name : t.plan_deleted_workout}`;
 
     if (structure === null) {
@@ -580,7 +580,7 @@ function WeeksTable({plan, slotExercises, workoutMap, exerciseMap}: WeeksTablePr
                             if (!workout) {
                                 return [];
                             }
-                            const structure = ParseStructure(workout.structure);
+                            const structure = workout.structure;
                             const byWeek = weeks.map((w) => {
                                 const at = PlanStructureAt(structure, slot, w, plan.tms);
                                 return showAuto
@@ -625,7 +625,7 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
         () =>
             plan.slots.map((slot) => {
                 const w = workoutMap.get(slot.workout_id);
-                const rows = w ? PlanRows(ParseStructure(w.structure)) : [];
+                const rows = w ? PlanRows(w.structure) : [];
                 return new Set(rows.filter((r) => r.kind === 'weighted').map((r) => r.exercise_id));
             }),
         [plan.slots, workoutMap]

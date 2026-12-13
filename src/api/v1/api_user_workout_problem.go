@@ -4,7 +4,6 @@ package v1
 
 import (
 	"errors"
-	"fmt"
 	"karopon/src/api"
 	"net/http"
 )
@@ -14,18 +13,7 @@ import (
 // workout builder or runner, not from a field, and are plain problems.
 func writeWorkoutProblem(w http.ResponseWriter, err error) {
 
-	reload := "The workout could not be read. Reload the page and try again."
-
 	switch {
-	case errors.Is(err, ErrWorkoutEmptyName):
-		api.WriteValidationProblem(
-			w,
-			[]api.FieldProblem{{
-				Pointer: "#/name",
-				Code:    api.CodeWorkoutNameRequired,
-				Detail:  "Enter a name for the workout.",
-			}},
-		)
 	case errors.Is(err, ErrPlanEmptyName):
 		api.WriteValidationProblem(
 			w,
@@ -64,36 +52,6 @@ func writeWorkoutProblem(w http.ResponseWriter, err error) {
 			api.CodeWorkoutLogNoSteps,
 			"There is nothing to save yet. Finish at least one step first.",
 		)
-	case errors.Is(err, ErrWorkoutStructureTooLarge):
-		api.WriteStatusProblem(
-			w,
-			http.StatusUnprocessableEntity,
-			api.CodeWorkoutTooLarge,
-			"This workout is too large to save. Remove some steps and try again.",
-		)
-	case errors.Is(err, ErrWorkoutNoSets):
-		api.WriteStatusProblem(
-			w,
-			http.StatusUnprocessableEntity,
-			api.CodeWorkoutEmpty,
-			"This workout is empty. Add a set with at least one step.",
-		)
-	case errors.Is(err, ErrWorkoutEmptySet):
-		set := 0
-		var setErr *WorkoutSetError
-		if errors.As(err, &setErr) {
-			set = setErr.Set
-		}
-		api.WriteStatusProblemParams(
-			w,
-			http.StatusUnprocessableEntity,
-			api.CodeWorkoutSetEmpty,
-			api.Params{"set": set},
-			fmt.Sprintf("Set %d has no steps. Add a step to it or remove the set.", set),
-		)
-	case errors.Is(err, ErrWorkoutStructureInvalidJSON), errors.Is(err, ErrWorkoutStepInvalidUnit):
-		// Units are picked from a fixed list in the builder, so a bad one means a stale page.
-		api.WriteStatusProblem(w, http.StatusBadRequest, api.CodeWorkoutUnreadable, reload)
 	case errors.Is(err, ErrWorkoutLogEmptyName),
 		errors.Is(err, ErrWorkoutLogStopsBeforeStart),
 		errors.Is(err, ErrWorkoutLogNegativePause),

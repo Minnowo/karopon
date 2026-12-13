@@ -2,10 +2,11 @@ package mcpsrv
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
+	"karopon/src/api/actions/workout"
 	"karopon/src/database"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -29,24 +30,6 @@ const defaultRangeDays = 30
 // defaultHistorySessions is how many of an exercise's latest sessions its history gives by default.
 const defaultHistorySessions = 20
 
-// workoutStructure is the part of a workout's structure blob (see structure.ts in the UI) a tool
-// shows: its sets and their steps.
-type workoutStructure struct {
-	Sets []struct {
-		Name   string `json:"name"`
-		Rounds int    `json:"rounds"`
-		Steps  []struct {
-			ExerciseID int               `json:"exercise_id"`
-			Kind       database.StepKind `json:"kind"`
-			Seconds    int               `json:"seconds"`
-			Reps       int               `json:"reps"`
-			Weight     float64           `json:"weight"`
-			Distance   float64           `json:"distance"`
-			Unit       string            `json:"unit"`
-		} `json:"steps"`
-	} `json:"sets"`
-}
-
 type workoutView struct {
 	ID   int              `json:"id"`
 	Name string           `json:"name"`
@@ -61,25 +44,21 @@ type workoutSetView struct {
 }
 
 // compactWorkout shapes a saved workout: each step as "exercise: target unit".
-func compactWorkout(w database.TblUserWorkout, exerciseNames map[int]string) workoutView {
+func compactWorkout(w workout.Workout, exerciseNames map[int]string) workoutView {
 
 	out := workoutView{ID: w.ID, Name: w.Name, Note: w.Note, Sets: []workoutSetView{}}
 
-	var st workoutStructure
-	if json.Unmarshal([]byte(w.Structure), &st) != nil {
-		return out
-	}
-
-	for _, set := range st.Sets {
+	for _, set := range w.Structure.Sets {
 		v := workoutSetView{Name: set.Name, Rounds: set.Rounds, Steps: []string{}}
 		for _, step := range set.Steps {
+			// Runs keep reps and seconds as whole numbers, so the summary shows them as runs will.
 			target := stepTarget(database.TblUserWorkoutStepLog{
-				Kind: step.Kind, TargetSeconds: step.Seconds, TargetReps: step.Reps,
+				Kind: step.Kind, TargetSeconds: int(math.Round(step.Seconds)), TargetReps: int(math.Round(step.Reps)),
 				TargetWeight: step.Weight, TargetDistance: step.Distance,
 			})
 			text := exerciseNames[step.ExerciseID] + ": " + target
 			if step.Unit != "" {
-				text += " " + step.Unit
+				text += " " + string(step.Unit)
 			}
 			v.Steps = append(v.Steps, text)
 		}
@@ -200,7 +179,7 @@ func (s *Server) listWorkouts(ctx context.Context, req mcp.CallToolRequest) (*mc
 		return result(nil, err)
 	}
 
-	var workouts []database.TblUserWorkout
+	var workouts []workout.Workout
 	if err := s.callAPI(ctx, "GET", "/api/workouts", nil, &workouts); err != nil {
 		return result(nil, err)
 	}
@@ -435,7 +414,7 @@ func (s *Server) listPlans(ctx context.Context, req mcp.CallToolRequest) (*mcp.C
 		return result(nil, err)
 	}
 
-	var workouts []database.TblUserWorkout
+	var workouts []workout.Workout
 	if err := s.callAPI(ctx, "GET", "/api/workouts", nil, &workouts); err != nil {
 		return result(nil, err)
 	}

@@ -129,7 +129,7 @@ func TestMCPWorkoutTools(t *testing.T) {
 		t,
 		[]string{
 			"get_settings", "summarize_workouts", "summarize_workout_runs", "summarize_exercise_history",
-			"summarize_plans", "list_exercises",
+			"summarize_plans", "list_exercises", "list_workouts",
 		},
 		names,
 	)
@@ -241,7 +241,7 @@ func TestEveryToolDeclaresItsScope(t *testing.T) {
 	code, out := s.rpc(t, tok, "tools/list", map[string]any{})
 	require.Equal(t, http.StatusOK, code)
 	listed, _ := out["result"].(map[string]any)["tools"].([]any)
-	assert.Len(t, listed, 26, "every tool is listed for a token with every scope")
+	assert.Len(t, listed, 30, "every tool is listed for a token with every scope")
 }
 
 func TestMCPHidesToolsATokenCannotUse(t *testing.T) {
@@ -277,9 +277,9 @@ func TestMCPListsToolsBySinglePermission(t *testing.T) {
 	}
 
 	assert.ElementsMatch(t, []string{"get_settings", "delete_workout_run"}, names("delete_workout_run"))
-	assert.ElementsMatch(t, []string{"get_settings"}, names("list_workouts"))
+	assert.ElementsMatch(t, []string{"get_settings", "list_workouts"}, names("list_workouts"))
 	assert.ElementsMatch(t,
-		[]string{"get_settings", "summarize_workouts", "log_workout_run", "list_exercises"},
+		[]string{"get_settings", "summarize_workouts", "log_workout_run", "list_exercises", "list_workouts"},
 		names("list_workouts,list_exercises,create_workout_run"),
 	)
 }

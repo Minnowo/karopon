@@ -1,7 +1,7 @@
 import {useMemo, useState} from 'preact/hooks';
 import {TblUser, TblUserExercise, TblUserWorkout} from '../../api/types';
 import {DropdownButton} from '../../components/drop_down_button';
-import {ParseStructure, WorkoutText} from './structure';
+import {WorkoutText} from './structure';
 import {CopyText} from '../../utils/clipboard';
 import {StructureSummary, WorkoutBuilderPanel} from './workout_builder_panel';
 import {messages as t} from '@i18n';
@@ -21,7 +21,7 @@ export function WorkoutEditPanel(p: WorkoutEditPanelProps) {
     const [showEdit, setShowEdit] = useState(false);
     const [showCopy, setShowCopy] = useState(false);
 
-    const summary = useMemo(() => StructureSummary(ParseStructure(p.workout.structure)), [p.workout.structure]);
+    const summary = useMemo(() => StructureSummary(p.workout.structure), [p.workout.structure]);
 
     const workout = p.workout;
 

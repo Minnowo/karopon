@@ -5,6 +5,7 @@ package mcpsrv
 import (
 	"encoding/json"
 	"karopon/src/api/actions"
+	"karopon/src/api/actions/workout"
 	"net/http"
 	"strconv"
 	"testing"
@@ -94,4 +95,63 @@ func TestEveryActionIsDescribed(t *testing.T) {
 		require.NoError(t, json.Unmarshal(act.Schema, &schema), act.Name)
 		assert.Equal(t, "object", schema["type"], "%s has no input schema", act.Name)
 	}
+}
+
+// TestWorkoutActionsAsTools builds a workout the way an AI would: steps with only the fields their
+// kind uses, then reads it back, changes one set and sends it all back.
+func TestWorkoutActionsAsTools(t *testing.T) {
+
+	s := newTestServer(t)
+	tok := s.token(t, "workout:write")
+
+	text, isErr := s.callTool(t, tok, "create_exercise", map[string]any{"name": "Goblet squat"})
+	require.False(t, isErr, text)
+	var ex struct {
+		ID int `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(text), &ex))
+
+	text, isErr = s.callTool(t, tok, "create_workout", map[string]any{
+		"name": "Legs",
+		"structure": map[string]any{"sets": []any{
+			map[string]any{
+				"rounds": 3,
+				"steps": []any{
+					map[string]any{"exercise_id": ex.ID, "kind": "weighted", "reps": 10, "weight": 24, "unit": "kg"},
+				},
+			},
+		}},
+	})
+	require.False(t, isErr, text)
+
+	var made workout.Workout
+	require.NoError(t, json.Unmarshal([]byte(text), &made))
+	assert.Equal(t, 3, made.Structure.Sets[0].Rounds)
+	assert.True(t, made.Structure.Cues.Beeps, "a new workout gets the default cues")
+
+	text, isErr = s.callTool(t, tok, "list_workouts", nil)
+	require.False(t, isErr, text)
+	var list []workout.Workout
+	require.NoError(t, json.Unmarshal([]byte(text), &list))
+
+	var sent map[string]any
+	for _, w := range list {
+		if w.ID == made.ID {
+			w.Structure.Sets[0].Steps[0].Reps = 12
+			b, err := json.Marshal(w)
+			require.NoError(t, err)
+			require.NoError(t, json.Unmarshal(b, &sent))
+		}
+	}
+	require.NotNil(t, sent, "the new workout is listed")
+
+	text, isErr = s.callTool(t, tok, "update_workout", sent)
+	require.False(t, isErr, "what list_workouts gives is what update_workout takes: %s", text)
+
+	text, _ = s.callTool(t, tok, "summarize_workouts", nil)
+	assert.Contains(t, text, "Goblet squat: 12 x 24 kg")
+
+	text, isErr = s.callTool(t, tok, "create_workout", map[string]any{"name": "Empty", "structure": map[string]any{}})
+	assert.True(t, isErr)
+	assert.Contains(t, text, "This workout is empty.")
 }

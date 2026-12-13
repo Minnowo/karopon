@@ -53,15 +53,7 @@ func TestActionUnreadableBody(t *testing.T) {
 // reads: the new row from create, an empty 200 from update and delete, and the list.
 func TestExerciseRoutes(t *testing.T) {
 
-	ctx := t.Context()
-	db, err := sqlite.OpenSqliteDatabase(ctx, ":memory:")
-	require.NoError(t, err)
-	require.NoError(t, db.Migrate(ctx))
-	user := database.NewDefaultTblUser("alice", []byte("x"))
-	_, err = db.AddUser(ctx, &user)
-	require.NoError(t, err)
-
-	a := newTestAPI(db)
+	a, _ := newSqliteAPI(t)
 
 	rr := sendAsUser(t, a.serve(workout.CreateExercise).ServeHTTP, `{"id":0,"user_id":0,"name":" Squat ","note":"n"}`)
 	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
@@ -78,10 +70,7 @@ func TestExerciseRoutes(t *testing.T) {
 	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
 	assert.Empty(t, rr.Body.String())
 
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req = auth.PutUser(req, &database.TblUser{ID: 1, Name: "alice"})
-	rr = httptest.NewRecorder()
-	a.serve(workout.ListExercises).ServeHTTP(rr, req)
+	rr = getAsUser(t, a.serve(workout.ListExercises).ServeHTTP)
 	require.Equal(t, http.StatusOK, rr.Code)
 	assert.JSONEq(t, `[{"id":`+strconv.Itoa(made.ID)+`,"user_id":1,"name":"Back squat","note":""}]`, rr.Body.String(),
 		"update replaces the note too, so leaving it out clears it")
@@ -90,8 +79,7 @@ func TestExerciseRoutes(t *testing.T) {
 	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
 	assert.Empty(t, rr.Body.String())
 
-	rr = httptest.NewRecorder()
-	a.serve(workout.ListExercises).ServeHTTP(rr, req)
+	rr = getAsUser(t, a.serve(workout.ListExercises).ServeHTTP)
 	assert.JSONEq(t, `[]`, rr.Body.String(), "an empty list is [], not null")
 }
 
@@ -104,4 +92,34 @@ func TestActionEmptyBodyIsUnreadable(t *testing.T) {
 		require.Equal(t, http.StatusBadRequest, rr.Code, act.Name)
 		assert.Equal(t, api.CodeUnreadable, decodeProblem(t, rr).Code, act.Name)
 	}
+}
+
+// newSqliteAPI is the API on an in-memory database with one user, alice, whose id is 1.
+func newSqliteAPI(t *testing.T) (*APIV1, database.DB) {
+
+	t.Helper()
+	ctx := t.Context()
+
+	db, err := sqlite.OpenSqliteDatabase(ctx, ":memory:")
+	require.NoError(t, err)
+	require.NoError(t, db.Migrate(ctx))
+
+	user := database.NewDefaultTblUser("alice", []byte("x"))
+	_, err = db.AddUser(ctx, &user)
+	require.NoError(t, err)
+
+	return newTestAPI(db), db
+}
+
+// getAsUser sends a GET to handler as alice.
+func getAsUser(t *testing.T, handler http.HandlerFunc) *httptest.ResponseRecorder {
+
+	t.Helper()
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req = auth.PutUser(req, &database.TblUser{ID: 1, Name: "alice"})
+	rr := httptest.NewRecorder()
+	handler(rr, req)
+
+	return rr
 }

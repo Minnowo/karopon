@@ -20,13 +20,7 @@ func TestWriteWorkoutProblem(t *testing.T) {
 		status  int
 		pointer string
 	}{
-		{ErrWorkoutEmptyName, http.StatusUnprocessableEntity, "#/name"},
 		{ErrWorkoutLogNoSteps, http.StatusUnprocessableEntity, ""},
-		{ErrWorkoutStructureTooLarge, http.StatusUnprocessableEntity, ""},
-		{ErrWorkoutStructureInvalidJSON, http.StatusBadRequest, ""},
-		{ErrWorkoutStepInvalidUnit, http.StatusBadRequest, ""},
-		{ErrWorkoutNoSets, http.StatusUnprocessableEntity, ""},
-		{&WorkoutSetError{Set: 2, Err: ErrWorkoutEmptySet}, http.StatusUnprocessableEntity, ""},
 		{ErrWorkoutLogEmptyName, http.StatusBadRequest, ""},
 		{ErrWorkoutLogStopsBeforeStart, http.StatusBadRequest, ""},
 		{ErrWorkoutLogNegativePause, http.StatusBadRequest, ""},
@@ -67,17 +61,6 @@ func TestWriteWorkoutProblem(t *testing.T) {
 	}
 }
 
-func TestWorkoutEmptySetProblemNamesTheSet(t *testing.T) {
-
-	rr := httptest.NewRecorder()
-	writeWorkoutProblem(rr, &WorkoutSetError{Set: 2, Err: ErrWorkoutEmptySet})
-
-	p := decodeProblem(t, rr)
-	assert.Contains(t, p.Detail, "Set 2")
-	assert.Equal(t, api.CodeWorkoutSetEmpty, p.Code)
-	assert.EqualValues(t, 2, p.Params["set"])
-}
-
 // errUnknownWorkoutProblem stands for an error writeWorkoutProblem has no case for.
 var errUnknownWorkoutProblem = errors.New("unknown workout problem")
 
@@ -88,10 +71,6 @@ func TestWriteWorkoutProblemCodes(t *testing.T) {
 		code api.ErrorCode
 	}{
 		{ErrWorkoutLogNoSteps, api.CodeWorkoutLogNoSteps},
-		{ErrWorkoutStructureTooLarge, api.CodeWorkoutTooLarge},
-		{ErrWorkoutNoSets, api.CodeWorkoutEmpty},
-		{ErrWorkoutStructureInvalidJSON, api.CodeWorkoutUnreadable},
-		{ErrWorkoutStepInvalidUnit, api.CodeWorkoutUnreadable},
 		{ErrWorkoutLogEmptyName, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogStopsBeforeStart, api.CodeWorkoutLogUnreadable},
 		{ErrWorkoutLogNegativePause, api.CodeWorkoutLogUnreadable},
@@ -122,10 +101,6 @@ func TestWriteWorkoutProblemCodes(t *testing.T) {
 func TestWorkoutNameProblemsCarryCodes(t *testing.T) {
 
 	rr := httptest.NewRecorder()
-	writeWorkoutProblem(rr, ErrWorkoutEmptyName)
-	assert.Equal(t, []api.ErrorCode{api.CodeWorkoutNameRequired}, problemCodes(t, rr))
-
-	rr = httptest.NewRecorder()
 	writeWorkoutProblem(rr, ErrPlanEmptyName)
 	assert.Equal(t, []api.ErrorCode{api.CodePlanNameRequired}, problemCodes(t, rr))
 }

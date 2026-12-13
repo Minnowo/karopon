@@ -1,5 +1,5 @@
 import {StepKind, NewWorkoutLog, TblUserExercise, TblUserWorkout, TimeSegment} from '../../api/types';
-import {CueSettings, NewWorkoutStep, ParseStructure, WorkoutSet, WorkoutStep} from './structure';
+import {CueSettings, NewWorkoutStep, WorkoutSet, WorkoutStep} from './structure';
 import {GuessUnit} from '../../utils/workout_units';
 import {PlanRuleNote} from './plan_rules';
 import {messages as t} from '@i18n';
@@ -74,7 +74,7 @@ export type CueEvent =
 export const StartRun = (w: TblUserWorkout, exercises: TblUserExercise[], now: number): RunState | null => {
     const exMap = new Map(exercises.map((e) => [e.id, e]));
     const steps: RunStep[] = [];
-    const structure = ParseStructure(w.structure);
+    const structure = w.structure;
 
     const gap = (b: WorkoutSet, setIdx: number, round: number, seconds: number): RunStep => ({
         exercise_id: 0,

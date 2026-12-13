@@ -366,14 +366,54 @@ export type TblUserExercise = {
     note: string;
 };
 
+// A workout's structure as the API sends it: its sets of steps, and what the runner plays.
+export type WorkoutStep = {
+    exercise_id: number;
+    kind: StepKind;
+    seconds: number;
+    reps: number;
+    weight: number;
+    distance: number;
+    // '' for timed and reps steps.
+    unit: WorkoutUnit | '';
+};
+
+export type WorkoutSet = {
+    name: string;
+    rounds: number;
+    betweenRoundsSeconds: number;
+    steps: WorkoutStep[];
+};
+
+// What the runner plays for this workout.
+export type CueSettings = {
+    beeps: boolean;
+    sayStep: boolean;
+    sayNext: boolean;
+    nextSeconds: number;
+    sayCountdown: boolean;
+    saySetStart: boolean;
+    saySetEnd: boolean;
+    sayDone: boolean;
+    // Wait between sets, 0 for none.
+    betweenSetsSeconds: number;
+};
+
+export type WorkoutStructure = {
+    v: 1;
+    sets: WorkoutSet[];
+    cues: CueSettings;
+};
+
 export type TblUserWorkout = {
     id: number;
     user_id: number;
     name: string;
     note: string;
-    // JSON blob holding the workout's sets and steps.
-    structure: string;
+    // The workout's sets and steps, and what the runner plays.
+    structure: WorkoutStructure;
 };
+
 
 // A training plan: workouts done in turn for a number of weeks.
 export type TblUserPlan = {

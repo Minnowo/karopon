@@ -15,9 +15,7 @@ import {
     EmptyStructure,
     NewWorkoutSet,
     NewWorkoutStep,
-    ParseStructure,
     STEP_KIND_LABELS,
-    StringifyStructure,
     WorkoutSet,
     WorkoutStep,
     WorkoutStructure,
@@ -84,7 +82,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
     const [note, setNote] = useState<string>(p.initial?.note ?? '');
     const soundsId = useId();
     const [structure, setStructure] = useState<WorkoutStructure>(() =>
-        p.initial ? ParseStructure(p.initial.structure) : {...EmptyStructure(), sets: [NewWorkoutSet()]}
+        p.initial ? structuredClone(p.initial.structure) : {...EmptyStructure(), sets: [NewWorkoutSet()]}
     );
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
     const [nameError, setNameError] = useState<string | undefined>(undefined);
@@ -115,7 +113,7 @@ export function WorkoutBuilderPanel(p: WorkoutBuilderPanelProps) {
             user_id: 0,
             name: trimmedName,
             note,
-            structure: StringifyStructure(structure),
+            structure,
         })
             .catch((e: unknown) => {
                 if (!(e instanceof ApiError)) {
