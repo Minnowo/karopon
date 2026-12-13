@@ -173,44 +173,22 @@ export const ParseScopes = (scopes: string): TokenAccess => {
     return {choices, checked};
 };
 
-// customLevel is the area level a custom area's checked permissions add up to: write when all are
-// checked, read when every read is, else none.
-const customLevel = (area: AccessArea, checked: Set<PermissionName>): AreaChoice => {
-    const all = AreaPermissions(area);
-    if (all.every((name) => checked.has(name))) {
-        return 'write';
-    }
-    if (CoveredBy(area, 'read').every((name) => checked.has(name))) {
-        return 'read';
-    }
-    return 'none';
-};
-
 // BuildScopes writes the form's access as the server reads it: whole areas first, then single
-// permissions, each in catalog order, so it matches what the server stores. A custom area with
-// every permission, or every read, checked is written as the area, so it keeps covering
-// permissions added to the area later.
+// permissions, each in catalog order, so it matches what the server stores. Chosen permissions are
+// always written one by one, even when every one is ticked, so a permission added to the area
+// later is never given without the user picking it.
 export const BuildScopes = (access: TokenAccess): string => {
-    const areas: string[] = [];
-    const single: PermissionName[] = [];
-
+    const parts: string[] = [];
     for (const area of ACCESS_AREAS) {
-        let level = access.choices[area];
-        if (level === 'custom') {
-            level = customLevel(area, access.checked);
-        }
-        if (level === 'read' || level === 'write') {
-            areas.push(`${area}:${level}`);
-        }
-        if (access.choices[area] !== 'custom' || level === 'write') {
-            continue;
-        }
-        const covered = CoveredBy(area, level);
-        for (const name of AreaPermissions(area)) {
-            if (access.checked.has(name) && !covered.includes(name)) {
-                single.push(name);
-            }
+        const choice = access.choices[area];
+        if (choice === 'read' || choice === 'write') {
+            parts.push(`${area}:${choice}`);
         }
     }
-    return [...areas, ...single].join(',');
+    for (const p of PERMISSIONS) {
+        if (access.choices[p.area] === 'custom' && access.checked.has(p.name)) {
+            parts.push(p.name);
+        }
+    }
+    return parts.join(',');
 };

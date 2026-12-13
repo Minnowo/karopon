@@ -18,20 +18,23 @@ test('single permissions make their area custom, with the area level checked too
     assert.ok(access.checked.has('list_foods'), 'food:read still gives the reads');
     assert.ok(access.checked.has('create_food'));
     assert.ok(!access.checked.has('delete_food'));
-    assert.equal(BuildScopes(access), 'food:read,create_food,delete_plan', 'all reads checked is written as the area');
+    assert.equal(
+        BuildScopes(access),
+        'list_foods,list_events,get_event,list_event_logs,list_event_food_logs,list_data_sources,search_data_source,get_macro_stats,get_event_log_stats,create_food,delete_plan',
+        'chosen permissions are written one by one'
+    );
 });
 
-test('a custom area with everything checked is written as write', () => {
+test('a custom area with everything checked is still written one by one', () => {
     const access = ParseScopes('');
     access.choices.goals = 'custom';
     for (const name of AreaPermissions('goals')) {
         access.checked.add(name);
     }
-    assert.equal(BuildScopes(access), 'goals:write');
-    access.checked.delete('list_goals');
     assert.equal(
         BuildScopes(access),
-        'list_dashboards,create_goal,update_goal,delete_goal,create_dashboard,update_dashboard,delete_dashboard'
+        'list_goals,list_dashboards,create_goal,update_goal,delete_goal,create_dashboard,update_dashboard,delete_dashboard',
+        'never goals:write, which would also give permissions added later'
     );
 });
 
@@ -58,7 +61,7 @@ test('switching an area to chosen only starts from what it gave', () => {
     access = ChooseArea(access, 'workout', 'custom');
     assert.ok(access.checked.has('list_plans'), 'the reads stay ticked');
     assert.ok(!access.checked.has('delete_plan'));
-    assert.equal(BuildScopes(access), 'workout:read', 'nothing changed yet');
+    assert.equal(BuildScopes(access).split(',').length, 6, 'the six reads, one by one');
 
     access = ChooseArea(access, 'workout', 'none');
     access = ChooseArea(access, 'workout', 'custom');

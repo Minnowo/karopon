@@ -44,84 +44,6 @@ const CHOICE_LABELS: Record<AreaChoice, string> = {
     custom: t.tokens_level_custom,
 };
 
-const PERMISSION_LABELS: Record<PermissionName, string> = {
-    list_foods: t.tokens_perm_list_foods,
-    list_events: t.tokens_perm_list_events,
-    get_event: t.tokens_perm_get_event,
-    list_event_logs: t.tokens_perm_list_event_logs,
-    list_event_food_logs: t.tokens_perm_list_event_food_logs,
-    list_data_sources: t.tokens_perm_list_data_sources,
-    search_data_source: t.tokens_perm_search_data_source,
-    get_macro_stats: t.tokens_perm_get_macro_stats,
-    get_event_log_stats: t.tokens_perm_get_event_log_stats,
-    create_food: t.tokens_perm_create_food,
-    update_food: t.tokens_perm_update_food,
-    delete_food: t.tokens_perm_delete_food,
-    create_event_log: t.tokens_perm_create_event_log,
-    delete_event_log: t.tokens_perm_delete_event_log,
-    update_event_food_log: t.tokens_perm_update_event_food_log,
-    list_body_logs: t.tokens_perm_list_body_logs,
-    list_body_metrics: t.tokens_perm_list_body_metrics,
-    get_body_log_stats: t.tokens_perm_get_body_log_stats,
-    create_body_log: t.tokens_perm_create_body_log,
-    update_body_log: t.tokens_perm_update_body_log,
-    delete_body_log: t.tokens_perm_delete_body_log,
-    create_body_metric: t.tokens_perm_create_body_metric,
-    delete_body_metric: t.tokens_perm_delete_body_metric,
-    list_exercises: t.tokens_perm_list_exercises,
-    get_exercise_history: t.tokens_perm_get_exercise_history,
-    list_workouts: t.tokens_perm_list_workouts,
-    list_plans: t.tokens_perm_list_plans,
-    list_workout_runs: t.tokens_perm_list_workout_runs,
-    get_exercise_stats: t.tokens_perm_get_exercise_stats,
-    create_exercise: t.tokens_perm_create_exercise,
-    update_exercise: t.tokens_perm_update_exercise,
-    delete_exercise: t.tokens_perm_delete_exercise,
-    create_workout: t.tokens_perm_create_workout,
-    update_workout: t.tokens_perm_update_workout,
-    delete_workout: t.tokens_perm_delete_workout,
-    create_plan: t.tokens_perm_create_plan,
-    update_plan: t.tokens_perm_update_plan,
-    delete_plan: t.tokens_perm_delete_plan,
-    set_plan_position: t.tokens_perm_set_plan_position,
-    create_workout_run: t.tokens_perm_create_workout_run,
-    update_workout_run: t.tokens_perm_update_workout_run,
-    delete_workout_run: t.tokens_perm_delete_workout_run,
-    list_tags: t.tokens_perm_list_tags,
-    list_tag_namespaces: t.tokens_perm_list_tag_namespaces,
-    search_tags: t.tokens_perm_search_tags,
-    list_timespans: t.tokens_perm_list_timespans,
-    list_tagged_timespans: t.tokens_perm_list_tagged_timespans,
-    list_tag_colors: t.tokens_perm_list_tag_colors,
-    list_activities: t.tokens_perm_list_activities,
-    list_reminders: t.tokens_perm_list_reminders,
-    get_time_stats: t.tokens_perm_get_time_stats,
-    create_tag: t.tokens_perm_create_tag,
-    update_tag: t.tokens_perm_update_tag,
-    delete_tag: t.tokens_perm_delete_tag,
-    create_timespan: t.tokens_perm_create_timespan,
-    update_timespan: t.tokens_perm_update_timespan,
-    set_timespan_tags: t.tokens_perm_set_timespan_tags,
-    delete_timespan: t.tokens_perm_delete_timespan,
-    create_activity: t.tokens_perm_create_activity,
-    update_activity: t.tokens_perm_update_activity,
-    delete_activity: t.tokens_perm_delete_activity,
-    create_reminder: t.tokens_perm_create_reminder,
-    update_reminder: t.tokens_perm_update_reminder,
-    set_reminder_activities: t.tokens_perm_set_reminder_activities,
-    delete_reminder: t.tokens_perm_delete_reminder,
-    set_tag_color: t.tokens_perm_set_tag_color,
-    delete_tag_color: t.tokens_perm_delete_tag_color,
-    list_goals: t.tokens_perm_list_goals,
-    list_dashboards: t.tokens_perm_list_dashboards,
-    create_goal: t.tokens_perm_create_goal,
-    update_goal: t.tokens_perm_update_goal,
-    delete_goal: t.tokens_perm_delete_goal,
-    create_dashboard: t.tokens_perm_create_dashboard,
-    update_dashboard: t.tokens_perm_update_dashboard,
-    delete_dashboard: t.tokens_perm_delete_dashboard,
-};
-
 // What each permission gives, in a sentence, so it is clear what ticking it hands over.
 const PERMISSION_DESCRIPTIONS: Record<PermissionName, string> = {
     list_foods: t.tokens_perm_desc_list_foods,
@@ -296,22 +218,22 @@ function AreaPermissionList({
     return (
         <div role="group" aria-label={t.tokens_perms_legend(AREA_LABELS[area])} className="surface-3 flex flex-col gap-2">
             {AreaPermissions(area).map((name) => (
-                <div key={name} className="flex items-start gap-2">
+                <label key={name} className="flex items-start gap-2">
                     <input
-                        id={`${id}-${name}`}
                         type="checkbox"
                         className="mt-1"
                         checked={checked.has(name)}
+                        aria-labelledby={`${id}-${name}`}
                         aria-describedby={`${id}-${name}-desc`}
                         onChange={(e) => onToggle(name, e.currentTarget.checked)}
                     />
-                    <div className="flex flex-col">
-                        <label htmlFor={`${id}-${name}`}>{PERMISSION_LABELS[name]}</label>
-                        <small id={`${id}-${name}-desc`}>
-                            {PERMISSION_DESCRIPTIONS[name]} <span className="font-mono">{name}</span>
-                        </small>
-                    </div>
-                </div>
+                    <span className="flex flex-col">
+                        <span id={`${id}-${name}`} className="font-mono">
+                            {name}
+                        </span>
+                        <small id={`${id}-${name}-desc`}>{PERMISSION_DESCRIPTIONS[name]}</small>
+                    </span>
+                </label>
             ))}
         </div>
     );
