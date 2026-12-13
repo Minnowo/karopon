@@ -204,7 +204,7 @@ textarea[aria-invalid='true'],
 @layer components {
     .editor-dialog {
         @apply m-0 h-full max-h-none w-full max-w-none flex-col rounded-none bg-c-surface-container-1 p-0 text-c-on-surface open:flex
-            sm:m-auto sm:h-fit sm:max-h-[calc(100%-112px)] sm:w-[calc(100%-112px)] sm:max-w-3xl sm:rounded-md;
+            sm:m-auto sm:h-fit sm:max-h-[calc(100%-32px)] sm:w-[calc(100%-112px)] sm:max-w-3xl sm:rounded-md;
     }
     .editor-dialog::backdrop {
         @apply bg-black/40;
