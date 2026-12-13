@@ -5,6 +5,7 @@ package mcpsrv
 import (
 	"encoding/json"
 	"karopon/src/api/actions"
+	"karopon/src/api/actions/food"
 	"karopon/src/api/actions/workout"
 	"karopon/src/database"
 	"net/http"
@@ -294,4 +295,40 @@ func TestTimesAreIntegersInSchemas(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(workout.CreateWorkoutRun.Schema, &schema))
 	assert.Equal(t, "integer", schema.Properties.WorkoutLog.Properties["start_time"].Type)
+}
+
+// TestFoodActionsAsTools saves a food, logs it and reads a macro chart over MCP, whose input has
+// the chart range at the top level.
+func TestFoodActionsAsTools(t *testing.T) {
+
+	s := newTestServer(t)
+	tok := s.token(t, "food:write")
+
+	text, isErr := s.callTool(
+		t,
+		tok,
+		"create_food",
+		map[string]any{"name": "Lentils", "unit": "g", "portion": 100, "carb": 20},
+	)
+	require.False(t, isErr, text)
+	assert.Contains(t, text, `"portion":1`, "a saved food is stored per 1 unit")
+
+	text, isErr = s.callTool(t, tok, "create_event_log", map[string]any{
+		"event": map[string]any{"name": "dinner"},
+		"foods": []any{map[string]any{"name": "Lentils", "unit": "g", "portion": 150, "carb": 30}},
+	})
+	require.False(t, isErr, text)
+	assert.Contains(t, text, `"total_carb":30`)
+
+	text, isErr = s.callTool(t, tok, "get_macro_stats", map[string]any{
+		"start": "now-7d", "end": "now", "groupby": "DAY", "aggregate": "SUM", "timezone": "America/Toronto",
+	})
+	require.False(t, isErr, text)
+	assert.NotEqual(t, "[]", text)
+
+	var schema struct {
+		Properties map[string]any `json:"properties"`
+	}
+	require.NoError(t, json.Unmarshal(food.GetMacroStats.Schema, &schema))
+	assert.Contains(t, schema.Properties, "start", "the embedded range is flattened, as JSON decoding reads it")
 }

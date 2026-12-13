@@ -1073,7 +1073,6 @@ export const messages = {
     api_err_login_incorrect: 'The user name or password is incorrect. Try again.',
     api_err_login_failed: 'Logging in failed. Try again later.',
     api_err_foods_load_failed: 'Your foods could not be loaded. Reload the page to try again.',
-    api_err_food_unreadable: 'The food could not be read. Reload the page and try again.',
     api_err_food_not_found: 'This food could not be found. Reload the page and try again.',
     api_err_food_name_required: 'Enter a name for the food.',
     api_err_food_unit_required: 'Enter a unit, such as g or cups.',

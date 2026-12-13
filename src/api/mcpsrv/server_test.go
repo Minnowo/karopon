@@ -247,7 +247,7 @@ func TestEveryToolDeclaresItsScope(t *testing.T) {
 	code, out := s.rpc(t, tok, "tools/list", map[string]any{})
 	require.Equal(t, http.StatusOK, code)
 	listed, _ := out["result"].(map[string]any)["tools"].([]any)
-	assert.Len(t, listed, 40, "every tool is listed for a token with every scope")
+	assert.Len(t, listed, 55, "every tool is listed for a token with every scope")
 }
 
 func TestMCPHidesToolsATokenCannotUse(t *testing.T) {
@@ -261,7 +261,11 @@ func TestMCPHidesToolsATokenCannotUse(t *testing.T) {
 	for _, tool := range tools {
 		names = append(names, tool.(map[string]any)["name"].(string))
 	}
-	assert.ElementsMatch(t, []string{"get_settings", "summarize_food_logs", "summarize_foods"}, names)
+	assert.ElementsMatch(t, []string{
+		"get_settings", "summarize_food_logs", "summarize_foods", "list_foods", "list_events", "get_event",
+		"list_event_logs", "list_event_food_logs", "list_data_sources", "search_data_source", "get_macro_stats",
+		"get_event_log_stats",
+	}, names)
 }
 
 // TestMCPListsToolsBySinglePermission checks that a tool is listed only when the token has every

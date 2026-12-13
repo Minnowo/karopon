@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"karopon/src/api/actions/food"
 	"karopon/src/api/actions/workout"
 	"karopon/src/api/auth"
 	"karopon/src/api/middleware"
@@ -56,16 +57,16 @@ func (a *APIV1) Register(r *mux.Router) {
 	get.Use(auth.RequireAuth(), requireScope)
 	get.Handle("/whoami", anyToken(a.getUser))
 	get.Handle("/user", anyToken(a.getUser))
-	get.Handle("/foods", need(database.PermListFoods, a.getUserFoods))
-	get.Handle("/events", need(database.PermListEvents, a.getUserEvents))
-	get.Handle("/events/{id}", need(database.PermGetEvent, a.getUserEvent))
-	get.Handle("/eventlogs", need(database.PermListEventLogs, a.getUserEventLogs))
-	get.Handle("/eventfoodlogs", need(database.PermListEventFoodLogs, a.getUserEventFoodLogs))
+	get.Handle("/foods", a.serve(food.ListFoods))
+	get.Handle("/events", a.serve(food.ListEvents))
+	get.Handle("/events/{id}", a.serve(food.GetEvent))
+	get.Handle("/eventlogs", a.serve(food.ListEventLogs))
+	get.Handle("/eventfoodlogs", a.serve(food.ListEventFoodLogs))
 	get.Handle("/bodylog", need(database.PermListBodyLogs, a.getUserBodyLogs))
 	get.Handle("/bodymetrics", need(database.PermListBodyMetrics, a.getUserBodyMetrics))
 	get.Handle("/time", anyToken(a.getServerTime))
-	get.Handle("/datasources", need(database.PermListDataSources, a.getDataSources))
-	get.Handle("/datasources/{id}/{query}", need(database.PermSearchDataSource, a.getDataSourceFood))
+	get.Handle("/datasources", a.serve(food.ListDataSources))
+	get.Handle("/datasources/{id}/{query}", a.serve(food.SearchDataSource))
 	get.Handle("/goals", need(database.PermListGoals, a.getUserGoals))
 	get.Handle("/tags", need(database.PermListTags, a.getUserTags))
 	get.Handle("/tags/namespaces", need(database.PermListTagNamespaces, a.getUserTagNamespaces))
@@ -87,12 +88,12 @@ func (a *APIV1) Register(r *mux.Router) {
 	post := api.Methods("POST", "OPTIONS").Subrouter()
 	post.Use(auth.RequireAuth(), requireScope)
 	post.Handle("/user/update", account(a.updateUser))
-	post.Handle("/food/new", need(database.PermCreateFood, a.addUserFood))
-	post.Handle("/food/update", need(database.PermUpdateFood, a.updateUserFood))
-	post.Handle("/food/delete", need(database.PermDeleteFood, a.deleteUserFood))
-	post.Handle("/eventlog/new", need(database.PermCreateEventLog, a.createUserEvent))
-	post.Handle("/eventlog/delete", need(database.PermDeleteEventLog, a.deleteUserEventLog))
-	post.Handle("/eventfoodlog/update", need(database.PermUpdateEventFoodLog, a.updateUserEventFoodLog))
+	post.Handle("/food/new", a.serve(food.CreateFood))
+	post.Handle("/food/update", a.serve(food.UpdateFood))
+	post.Handle("/food/delete", a.serve(food.DeleteFood))
+	post.Handle("/eventlog/new", a.serve(food.CreateEventLog))
+	post.Handle("/eventlog/delete", a.serve(food.DeleteEventLog))
+	post.Handle("/eventfoodlog/update", a.serve(food.UpdateEventFoodLog))
 	post.Handle("/bodylog/new", need(database.PermCreateBodyLog, a.createUserBodyLog))
 	post.Handle("/bodylog/update", need(database.PermUpdateBodyLog, a.updateUserBodyLog))
 	post.Handle("/bodylog/delete", need(database.PermDeleteBodyLog, a.deleteUserBodyLog))
@@ -140,7 +141,7 @@ func (a *APIV1) Register(r *mux.Router) {
 	post.Handle("/dashboard/delete", need(database.PermDeleteDashboard, a.deleteUserDashboard))
 	post.Handle("/stats/time", need(database.PermGetTimeStats, a.postStatsTime))
 	post.Handle("/stats/bodylog", need(database.PermGetBodyLogStats, a.postBodyLogStats))
-	post.Handle("/stats/macros", need(database.PermGetMacroStats, a.postMacroStats))
-	post.Handle("/stats/eventlogs", need(database.PermGetEventLogStats, a.postEventLogStats))
+	post.Handle("/stats/macros", a.serve(food.GetMacroStats))
+	post.Handle("/stats/eventlogs", a.serve(food.GetEventLogStats))
 	post.Handle("/stats/exercises", a.serve(workout.GetExerciseStats))
 }

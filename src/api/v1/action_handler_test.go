@@ -116,8 +116,12 @@ func getAsUser(t *testing.T, handler http.HandlerFunc) *httptest.ResponseRecorde
 
 	t.Helper()
 
+	// A user with the default settings, as a logged in request carries.
+	user := database.NewDefaultTblUser("alice", nil)
+	user.ID = 1
+
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req = auth.PutUser(req, &database.TblUser{ID: 1, Name: "alice"})
+	req = auth.PutUser(req, &user)
 	rr := httptest.NewRecorder()
 	handler(rr, req)
 

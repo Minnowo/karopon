@@ -60,3 +60,8 @@ func (e *Error) Error() string {
 
 	return b.String()
 }
+
+// Exists is a create or update that would duplicate something the user has, named by field.
+func Exists(field api.FieldProblem) *Error {
+	return &Error{Problem: api.AlreadyExistsProblem(field)}
+}

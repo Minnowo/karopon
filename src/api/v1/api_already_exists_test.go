@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"karopon/src/api"
+	"karopon/src/api/actions/food"
 	"karopon/src/api/auth"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
@@ -32,8 +33,18 @@ func TestDuplicatesAnswerConflict(t *testing.T) {
 		body    string
 		code    api.ErrorCode
 	}{
-		{"food new", a.addUserFood, `{"name":"Rice","unit":"g","portion":1}`, api.CodeFoodAlreadyExists},
-		{"food update", a.updateUserFood, `{"id":3,"name":"Rice","unit":"g","portion":1}`, api.CodeFoodAlreadyExists},
+		{
+			"food new",
+			a.serve(food.CreateFood).ServeHTTP,
+			`{"name":"Rice","unit":"g","portion":1}`,
+			api.CodeFoodAlreadyExists,
+		},
+		{
+			"food update",
+			a.serve(food.UpdateFood).ServeHTTP,
+			`{"id":3,"name":"Rice","unit":"g","portion":1}`,
+			api.CodeFoodAlreadyExists,
+		},
 		{"body metric new", a.createUserBodyMetric, `{"name":"Weight","unit":"kg"}`, api.CodeBodyMetricAlreadyExists},
 		{"goal new", a.newUserGoal, testGoalBody, api.CodeGoalAlreadyExists},
 		{"goal update", a.updateUserGoal, testGoalBody, api.CodeGoalAlreadyExists},

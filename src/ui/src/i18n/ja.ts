@@ -1061,7 +1061,6 @@ export const messages = {
     api_err_login_incorrect: 'ユーザー名またはパスワードが正しくありません。もう一度お試しください。',
     api_err_login_failed: 'ログインできませんでした。しばらくしてから、もう一度お試しください。',
     api_err_foods_load_failed: '食品を読み込めませんでした。ページを再読み込みしてください。',
-    api_err_food_unreadable: '食品を読み取れませんでした。ページを再読み込みして、もう一度お試しください。',
     api_err_food_not_found: 'この食品が見つかりません。ページを再読み込みして、もう一度お試しください。',
     api_err_food_name_required: '食品名を入力してください。',
     api_err_food_unit_required: 'g やカップなどの単位を入力してください。',

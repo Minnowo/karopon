@@ -58,8 +58,6 @@ const (
 const (
 	// CodeFoodsLoadFailed is a failure to load the user's foods.
 	CodeFoodsLoadFailed ErrorCode = "api_err_foods_load_failed"
-	// CodeFoodUnreadable is a food in the request body that could not be read.
-	CodeFoodUnreadable ErrorCode = "api_err_food_unreadable"
 	// CodeFoodNotFound is a food id that is not the user's.
 	CodeFoodNotFound ErrorCode = "api_err_food_not_found"
 	// CodeFoodNameRequired is a food without a name.

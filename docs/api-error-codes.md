@@ -79,7 +79,6 @@ Every problem and field problem the API sends has one of these as `code` (see
 | `api_err_food_portion_not_positive`                   | Portion must be more than 0.                                                                   |
 | `api_err_food_save_failed`                            | The food could not be saved. Try again.                                                        |
 | `api_err_food_unit_required`                          | Enter a unit, such as g or cups.                                                               |
-| `api_err_food_unreadable`                             | The food could not be read. Reload the page and try again.                                     |
 | `api_err_foods_load_failed`                           | Your foods could not be loaded. Reload the page to try again.                                  |
 | `api_err_goal_aggregation_invalid`                    | Choose how values are combined.                                                                |
 | `api_err_goal_already_exists`                         | You already have a goal called {name}. Use a different name.                                   |

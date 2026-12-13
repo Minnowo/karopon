@@ -5,6 +5,7 @@ package v1
 
 import (
 	"karopon/src/api"
+	"karopon/src/api/actions/food"
 	"karopon/src/api/auth"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
@@ -35,7 +36,7 @@ func TestDataSourceFoodSearchReportsBadParts(t *testing.T) {
 		req = mux.SetURLVars(req, c.vars)
 		rr := httptest.NewRecorder()
 
-		newTestAPI(&mock_db.BaseMockDB{}).getDataSourceFood(rr, req)
+		newTestAPI(&mock_db.BaseMockDB{}).serve(food.SearchDataSource).ServeHTTP(rr, req)
 
 		require.Equal(t, http.StatusBadRequest, rr.Code, c.name)
 		assert.Equal(t, c.code, decodeProblem(t, rr).Code, c.name)

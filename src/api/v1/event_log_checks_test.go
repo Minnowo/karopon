@@ -7,6 +7,7 @@ package v1
 import (
 	"context"
 	"karopon/src/api"
+	"karopon/src/api/actions/food"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
 	"net/http"
@@ -133,11 +134,11 @@ type eventLogMockDB struct {
 }
 
 func (m *eventLogMockDB) newHandler() http.HandlerFunc {
-	return newTestAPI(m).createUserEvent
+	return newTestAPI(m).serve(food.CreateEventLog).ServeHTTP
 }
 
 func (m *eventLogMockDB) updateHandler() http.HandlerFunc {
-	return newTestAPI(m).updateUserEventFoodLog
+	return newTestAPI(m).serve(food.UpdateEventFoodLog).ServeHTTP
 }
 
 func (m *eventLogMockDB) LoadUserEventByName(

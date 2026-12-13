@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"karopon/src/api"
+	"karopon/src/api/actions/food"
 	"karopon/src/api/auth"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
@@ -71,7 +72,7 @@ func TestAddUserFoodRejectsMalformedJSON(t *testing.T) {
 	p := decodeProblem(t, rr)
 	assert.Equal(t, "", p.Type, "a plain status problem uses the default about:blank type")
 	assert.Equal(t, http.StatusText(http.StatusBadRequest), p.Title)
-	assert.Equal(t, api.CodeFoodUnreadable, p.Code)
+	assert.Equal(t, api.CodeUnreadable, p.Code)
 	assert.NotEmpty(t, p.Detail)
 }
 
@@ -91,7 +92,7 @@ func TestAddUserFoodWithoutUser(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/api/food/new", strings.NewReader(`{"name":"Rice"}`))
 	rr := httptest.NewRecorder()
 
-	newTestAPI(&foodMockDB{}).addUserFood(rr, req)
+	newTestAPI(&foodMockDB{}).serve(food.CreateFood).ServeHTTP(rr, req)
 
 	require.Equal(t, http.StatusUnauthorized, rr.Code)
 	p := decodeProblem(t, rr)
@@ -142,7 +143,7 @@ func postNewFood(t *testing.T, db database.DB, body string) *httptest.ResponseRe
 	req = auth.PutUser(req, &database.TblUser{ID: 1, Name: "alice"})
 	rr := httptest.NewRecorder()
 
-	newTestAPI(db).addUserFood(rr, req)
+	newTestAPI(db).serve(food.CreateFood).ServeHTTP(rr, req)
 
 	return rr
 }
