@@ -7,6 +7,7 @@ import (
 	"karopon/src/api/action"
 	"karopon/src/api/actions/body"
 	"karopon/src/api/actions/food"
+	"karopon/src/api/actions/timetrack"
 	"karopon/src/api/actions/workout"
 )
 
@@ -55,5 +56,30 @@ func All() []*action.Action {
 		body.CreateBodyMetric,
 		body.DeleteBodyMetric,
 		body.GetBodyLogStats,
+		timetrack.ListTags,
+		timetrack.ListTagNamespaces,
+		timetrack.SearchTags,
+		timetrack.ListTimespans,
+		timetrack.ListTaggedTimespans,
+		timetrack.ListTagColors,
+		timetrack.ListActivities,
+		timetrack.ListReminders,
+		timetrack.CreateTag,
+		timetrack.DeleteTag,
+		timetrack.UpdateTag,
+		timetrack.CreateTimespan,
+		timetrack.DeleteTimespan,
+		timetrack.UpdateTimespan,
+		timetrack.SetTimespanTags,
+		timetrack.CreateActivity,
+		timetrack.UpdateActivity,
+		timetrack.DeleteActivity,
+		timetrack.CreateReminder,
+		timetrack.UpdateReminder,
+		timetrack.SetReminderActivities,
+		timetrack.DeleteReminder,
+		timetrack.SetTagColor,
+		timetrack.DeleteTagColor,
+		timetrack.GetTimeStats,
 	}
 }

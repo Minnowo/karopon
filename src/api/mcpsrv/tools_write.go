@@ -132,11 +132,6 @@ func (s *Server) addWriteTools(m *server.MCPServer) {
 		mcp.WithNumber("id", mcp.Description("The timer's id. Leave out to stop every running timer.")),
 	), s.stopTimer)
 
-	s.add(m, needs(database.PermDeleteTimespan), mcp.NewTool("delete_timespan",
-		mcp.WithDescription("Delete tracked time."),
-		idArg("timespan"), mcp.WithDestructiveHintAnnotation(true),
-	), s.deleteTool("/api/timespan/delete", "timespan"))
-
 	s.add(m, needs(database.PermListExercises, database.PermCreateWorkoutRun), mcp.NewTool(
 		"log_workout_run",
 		mcp.WithDescription("Log a workout the user did, set by set. Each set has reps and weight, reps alone, "+

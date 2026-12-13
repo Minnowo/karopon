@@ -624,7 +624,7 @@ export const ApiSetUserTagColors = (colors: TblUserTagColor[]): Promise<void> =>
     fetchNone(`${ApiBase}/api/tag/color/set`, {
         headers: {'content-type': 'application/json'},
         method: 'POST',
-        body: JSON.stringify(colors),
+        body: JSON.stringify({colors}),
     });
 
 export const ApiDeleteUserTagColors = (namespace: string[]): Promise<void> =>
