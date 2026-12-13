@@ -27,3 +27,20 @@ func TestValidateNewWorkoutLogChecksStepUnits(t *testing.T) {
 	assert.ErrorIs(t, validateNewWorkoutLog(logWith(database.StepKindWeighted, "")), ErrWorkoutLogStepInvalidUnit)
 	assert.ErrorIs(t, validateNewWorkoutLog(logWith(database.StepKindReps, "kg")), ErrWorkoutLogStepInvalidUnit)
 }
+
+func TestValidateWorkoutLogPlanPlace(t *testing.T) {
+
+	planID := 4
+
+	step := database.TblUserWorkoutStepLog{Name: "Squat", Kind: database.StepKindReps, SetNumber: 1, Round: 1, Step: 1}
+	l := &database.NewWorkoutLog{
+		WorkoutLog: database.TblUserWorkoutLog{Name: "Leg day"},
+		Steps:      []database.NewWorkoutLogStep{{Step: step}},
+	}
+	l.WorkoutLog.PlanID = &planID
+	assert.ErrorIs(t, validateNewWorkoutLog(l), ErrWorkoutLogInvalidPlanPlace)
+
+	l.WorkoutLog.PlanWeek = 1
+	l.WorkoutLog.PlanSlot = 2
+	assert.NoError(t, validateNewWorkoutLog(l))
+}

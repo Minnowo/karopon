@@ -414,6 +414,55 @@ export type TblUserWorkout = {
     structure: WorkoutStructure;
 };
 
+// A plan's structure as the API sends it.
+export type PlanRuleKind = 'linear' | 'double';
+
+// PlanRule is the rule of one exercise in a plan. step is the weight added, in unit. A double
+// progression rule climbs from min_reps to max_reps.
+export type PlanRule = {
+    exercise_id: number;
+    kind: PlanRuleKind;
+    step: number;
+    unit: 'kg' | 'lb';
+    min_reps?: number;
+    max_reps?: number;
+};
+
+// The values a plan week can change in one step. rounds is the rounds of the set holding the step.
+export const PlanFields = ['rounds', 'seconds', 'reps', 'weight', 'distance'] as const;
+export type PlanField = (typeof PlanFields)[number];
+
+// PlanChange sets values of one step of a slot's workout for one week and the weeks after it, until
+// a later change. The step is the nth step (counting from 1) of exercise_id in the workout, so it
+// stays on the same exercise when other steps are added or moved. Missing values are not changed.
+// weight_pct gives the weight as a percent of the exercise's training max instead of weight; a
+// change has at most one of the two.
+export type PlanChange = {week: number; exercise_id: number; nth: number; weight_pct?: number} & Partial<
+    Record<PlanField, number>
+>;
+
+// PlanTM is the training max of one exercise in a plan. step is added to it once for each cycle a
+// repeating plan has done.
+export type PlanTM = {exercise_id: number; weight: number; unit: 'kg' | 'lb'; step?: number};
+
+export type PlanSlot = {
+    workout_id: number;
+    changes: PlanChange[];
+};
+
+export type PlanStructure = {
+    // How many times the slots are done in turn.
+    weeks: number;
+    // The plan's workouts in the order they are done each week.
+    slots: PlanSlot[];
+    // Training maxes that weights given as a percent are taken from, at most one per exercise.
+    tms: PlanTM[];
+    // Progression rules, at most one per exercise. See plan_rules.ts.
+    rules: PlanRule[];
+    // Starts the weeks over after the last one instead of finishing. The plan's week keeps
+    // counting, so week weeks + 1 is the first week of the second cycle.
+    repeat: boolean;
+};
 
 // A training plan: workouts done in turn for a number of weeks.
 export type TblUserPlan = {
@@ -421,8 +470,8 @@ export type TblUserPlan = {
     user_id: number;
     name: string;
     note: string;
-    // JSON blob holding the plan's weeks, workouts and week changes, see PlanStructure.
-    structure: string;
+    // The plan's weeks, workouts, week changes, training maxes and rules.
+    structure: PlanStructure;
     // The next workout to do, counting from 1. A week past the plan's last week means it is done.
     week: number;
     slot: number;

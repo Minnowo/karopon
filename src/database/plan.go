@@ -12,14 +12,17 @@ type PlanStructure struct {
 	Slots []PlanSlot `json:"slots"`
 	// TMs are the training maxes that weights given as a percent are taken from, at most one per
 	// exercise.
-	TMs []PlanTM `json:"tms,omitempty"`
+	TMs []PlanTM `json:"tms"`
 	// Rules move an exercise's weight and reps on from the plan's past runs, at most one per
 	// exercise. They are worked out when a run starts; nothing about them is stored.
-	Rules []PlanRule `json:"rules,omitempty"`
+	Rules []PlanRule `json:"rules"`
 	// Repeat starts the weeks over after the last one instead of finishing the plan. The plan's
 	// week keeps counting, so week Weeks+1 is the first week of the second cycle.
-	Repeat bool `json:"repeat,omitempty"`
+	Repeat bool `json:"repeat"`
 }
+
+// MaxPlanWeeks caps how many weeks a plan has, a year.
+const MaxPlanWeeks = 52
 
 // MaxPlanWeek is the furthest week a repeating plan moves to, so its week cannot overflow.
 const MaxPlanWeek = 10000
@@ -83,6 +86,39 @@ func ParsePlanStructure(s string) (PlanStructure, error) {
 	var out PlanStructure
 
 	err := json.Unmarshal([]byte(s), &out)
+
+	return out, err
+}
+
+// ReadPlanStructure reads a stored plan's structure blob for sending, with every list present
+// (empty, not null) and weeks within 1 and MaxPlanWeeks. A blob that does not parse is returned as
+// a plan of one week with no workouts, with the error.
+func ReadPlanStructure(s string) (PlanStructure, error) {
+
+	out, err := ParsePlanStructure(s)
+	if err != nil {
+		out = PlanStructure{}
+	}
+
+	out.Weeks = min(max(out.Weeks, 1), MaxPlanWeeks)
+
+	if out.Slots == nil {
+		out.Slots = []PlanSlot{}
+	}
+
+	for i := range out.Slots {
+		if out.Slots[i].Changes == nil {
+			out.Slots[i].Changes = []PlanChange{}
+		}
+	}
+
+	if out.TMs == nil {
+		out.TMs = []PlanTM{}
+	}
+
+	if out.Rules == nil {
+		out.Rules = []PlanRule{}
+	}
 
 	return out, err
 }

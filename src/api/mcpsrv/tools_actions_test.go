@@ -155,3 +155,83 @@ func TestWorkoutActionsAsTools(t *testing.T) {
 	assert.True(t, isErr)
 	assert.Contains(t, text, "This workout is empty.")
 }
+
+// TestPlanActionsAsTools builds a plan on a new workout the way an AI would, reads it back, sends
+// it back changed, moves it on and checks the summary.
+func TestPlanActionsAsTools(t *testing.T) {
+
+	s := newTestServer(t)
+	tok := s.token(t, "workout:write")
+
+	text, isErr := s.callTool(t, tok, "create_exercise", map[string]any{"name": "Front squat"})
+	require.False(t, isErr, text)
+	var ex struct {
+		ID int `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(text), &ex))
+
+	text, isErr = s.callTool(t, tok, "create_workout", map[string]any{
+		"name": "Squat day",
+		"structure": map[string]any{"sets": []any{
+			map[string]any{
+				"steps": []any{
+					map[string]any{"exercise_id": ex.ID, "kind": "weighted", "reps": 5, "weight": 80, "unit": "kg"},
+				},
+			},
+		}},
+	})
+	require.False(t, isErr, text)
+	var w workout.Workout
+	require.NoError(t, json.Unmarshal([]byte(text), &w))
+
+	text, isErr = s.callTool(t, tok, "create_plan", map[string]any{
+		"name": "Squat block",
+		"structure": map[string]any{
+			"weeks": 3,
+			"slots": []any{map[string]any{"workout_id": w.ID, "changes": []any{
+				map[string]any{"week": 2, "exercise_id": ex.ID, "nth": 1, "weight_pct": 80},
+			}}},
+			"tms":   []any{map[string]any{"exercise_id": ex.ID, "weight": 100, "unit": "kg"}},
+			"rules": []any{map[string]any{"exercise_id": ex.ID, "kind": "linear", "step": 2.5, "unit": "kg"}},
+		},
+	})
+	require.False(t, isErr, text)
+	var made workout.Plan
+	require.NoError(t, json.Unmarshal([]byte(text), &made))
+	assert.Equal(t, 1, made.Week)
+
+	text, isErr = s.callTool(t, tok, "list_plans", nil)
+	require.False(t, isErr, text)
+	var plans []workout.Plan
+	require.NoError(t, json.Unmarshal([]byte(text), &plans))
+
+	var sent map[string]any
+	for _, p := range plans {
+		if p.ID == made.ID {
+			p.Structure.Weeks = 4
+			b, err := json.Marshal(p)
+			require.NoError(t, err)
+			require.NoError(t, json.Unmarshal(b, &sent))
+		}
+	}
+	require.NotNil(t, sent, "the new plan is listed")
+
+	text, isErr = s.callTool(t, tok, "update_plan", sent)
+	require.False(t, isErr, "what list_plans gives is what update_plan takes: %s", text)
+
+	text, isErr = s.callTool(t, tok, "set_plan_position", map[string]any{"id": made.ID, "week": 2, "slot": 1})
+	require.False(t, isErr, text)
+
+	text, _ = s.callTool(t, tok, "summarize_plans", nil)
+	assert.Contains(t, text, `"name":"Squat block"`)
+	assert.Contains(t, text, "week 2 of 4")
+	assert.Contains(t, text, "Front squat: 100 kg")
+
+	text, isErr = s.callTool(t, tok, "create_plan", map[string]any{"name": "x", "structure": map[string]any{
+		"weeks": 2, "slots": []any{map[string]any{"workout_id": w.ID, "changes": []any{
+			map[string]any{"week": 3, "exercise_id": ex.ID, "nth": 1},
+		}}},
+	}})
+	assert.True(t, isErr)
+	assert.Contains(t, text, "Workout 1, change 1: week must be 1 to 2.", "an AI is told what to fix")
+}

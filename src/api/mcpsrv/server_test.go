@@ -129,7 +129,7 @@ func TestMCPWorkoutTools(t *testing.T) {
 		t,
 		[]string{
 			"get_settings", "summarize_workouts", "summarize_workout_runs", "summarize_exercise_history",
-			"summarize_plans", "list_exercises", "list_workouts",
+			"summarize_plans", "list_exercises", "list_workouts", "list_plans",
 		},
 		names,
 	)
@@ -145,6 +145,11 @@ func TestMCPWorkoutTools(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(text), &runs))
 	require.NotEmpty(t, runs)
 	assert.NotEmpty(t, runs[0].Exercises)
+	inPlan := false
+	for _, r := range runs {
+		inPlan = inPlan || r.Plan != ""
+	}
+	assert.True(t, inPlan, "runs done as part of a plan name it")
 	for _, r := range runs {
 		assert.GreaterOrEqual(t, r.Date, time.Now().AddDate(0, 0, -32).Format("2006-01-02"), "only the last 30 days")
 	}
@@ -241,7 +246,7 @@ func TestEveryToolDeclaresItsScope(t *testing.T) {
 	code, out := s.rpc(t, tok, "tools/list", map[string]any{})
 	require.Equal(t, http.StatusOK, code)
 	listed, _ := out["result"].(map[string]any)["tools"].([]any)
-	assert.Len(t, listed, 30, "every tool is listed for a token with every scope")
+	assert.Len(t, listed, 35, "every tool is listed for a token with every scope")
 }
 
 func TestMCPHidesToolsATokenCannotUse(t *testing.T) {

@@ -3,7 +3,13 @@
 
 package database
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"errors"
+)
+
+// ErrNoWorkoutSets is a workout structure blob without a list of sets.
+var ErrNoWorkoutSets = errors.New("workout structure has no sets")
 
 // WorkoutStructureVersion is the version written in every workout structure.
 const WorkoutStructureVersion = 1
@@ -62,10 +68,10 @@ func DefaultCues() CueSettings {
 	}
 }
 
-// ParseWorkoutStructure reads a workout's structure blob leniently: a blob that does not parse is
-// an empty workout, cue settings it lacks take their defaults, a set without rounds has one, and
-// fields it does not know (from older versions) are dropped.
-func ParseWorkoutStructure(s string) WorkoutStructure {
+// ParseWorkoutStructure reads a workout's structure blob: cue settings it lacks take their
+// defaults, a set without rounds has one, and fields it does not know (from older versions) are
+// dropped. A blob that does not parse is returned as an empty workout, with the error.
+func ParseWorkoutStructure(s string) (WorkoutStructure, error) {
 
 	out := WorkoutStructure{V: WorkoutStructureVersion, Sets: []WorkoutSet{}, Cues: DefaultCues()}
 
@@ -78,14 +84,21 @@ func ParseWorkoutStructure(s string) WorkoutStructure {
 		Cues json.RawMessage `json:"cues"`
 	}
 
-	if json.Unmarshal([]byte(s), &parsed) != nil || parsed.Sets == nil {
-		return out
+	if err := json.Unmarshal([]byte(s), &parsed); err != nil {
+		return out, err
 	}
 
-	// Decoding over the defaults keeps them for every cue the blob leaves out.
+	if parsed.Sets == nil {
+		return out, ErrNoWorkoutSets
+	}
+
+	// Decoding over the defaults keeps them for every cue the blob leaves out. Cues that do not
+	// read leave the defaults, and the sets are still read.
+	var cueErr error
 	if len(parsed.Cues) > 0 {
 		cues := DefaultCues()
-		if json.Unmarshal(parsed.Cues, &cues) == nil {
+		cueErr = json.Unmarshal(parsed.Cues, &cues)
+		if cueErr == nil {
 			out.Cues = cues
 		}
 	}
@@ -106,7 +119,7 @@ func ParseWorkoutStructure(s string) WorkoutStructure {
 		out.Sets = append(out.Sets, next)
 	}
 
-	return out
+	return out, cueErr
 }
 
 // String writes the structure as the blob ParseWorkoutStructure reads.

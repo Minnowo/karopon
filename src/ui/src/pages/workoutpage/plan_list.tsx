@@ -2,7 +2,7 @@ import {useMemo, useState} from 'preact/hooks';
 import {TblUserExercise, TblUserPlan, TblUserWorkout} from '../../api/types';
 import {DropdownButton} from '../../components/drop_down_button';
 import {PlanBuilderPanel} from './plan_builder_panel';
-import {NextPlanPosition, ParsePlanStructure, PlanCycleWeek, PlanDone, PrevPlanPosition} from './plan';
+import {NextPlanPosition, PlanCycleWeek, PlanDone, PrevPlanPosition} from './plan';
 import {messages as t} from '@i18n';
 
 type PlanPanelProps = {
@@ -23,7 +23,7 @@ export function PlanPanel(p: PlanPanelProps) {
     const [showEdit, setShowEdit] = useState(false);
 
     const plan = p.plan;
-    const structure = useMemo(() => ParsePlanStructure(plan.structure), [plan.structure]);
+    const structure = plan.structure;
     const workoutMap = useMemo(() => new Map(p.workouts.map((w) => [w.id, w])), [p.workouts]);
     const done = PlanDone(plan, structure);
     const workoutName = (id: number) => workoutMap.get(id)?.name ?? t.plan_deleted_workout;

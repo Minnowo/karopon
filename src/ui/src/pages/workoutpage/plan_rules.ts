@@ -1,20 +1,11 @@
 // Progression rules of a plan: how an exercise's weight and reps move on from the plan's own past
 // sessions. Nothing is stored; the state is worked out again from the logs when a run starts, so
-// deleting a log undoes what it did. Pure and without imports, so the tests in tests/ can run
-// this file in Node directly.
+// deleting a log undoes what it did. Pure, with only type imports, which Node strips, so the tests
+// in tests/ can run this file in Node directly.
 
-export type PlanRuleKind = 'linear' | 'double';
+import type {PlanRule} from '../../api/types';
 
-// PlanRule is the rule of one exercise in a plan. step is the weight added, in unit. A double
-// progression rule climbs from min_reps to max_reps.
-export type PlanRule = {
-    exercise_id: number;
-    kind: PlanRuleKind;
-    step: number;
-    unit: 'kg' | 'lb';
-    min_reps?: number;
-    max_reps?: number;
-};
+export type {PlanRule, PlanRuleKind} from '../../api/types';
 
 // A linear rule drops the weight by LINEAR_DELOAD after LINEAR_MISSES_BEFORE_DELOAD misses in a row.
 export const LINEAR_MISSES_BEFORE_DELOAD = 3;

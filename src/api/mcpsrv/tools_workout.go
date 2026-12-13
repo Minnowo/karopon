@@ -104,7 +104,7 @@ func dateRange(req mcp.CallToolRequest, tz *time.Location) (time.Time, time.Time
 // a failure gives no names rather than an error.
 func (s *Server) planNames(ctx context.Context) map[int]string {
 
-	var plans []database.TblUserPlan
+	var plans []workout.Plan
 	if s.callAPI(ctx, "GET", "/api/plans", nil, &plans) != nil {
 		return nil
 	}
@@ -352,16 +352,12 @@ type planView struct {
 
 // compactPlan shapes a plan. Its week by week targets are worked out by the app when a run starts
 // and are not given here.
-func compactPlan(p database.TblUserPlan, workoutNames, exerciseNames map[int]string) planView {
+func compactPlan(p workout.Plan, workoutNames, exerciseNames map[int]string) planView {
 
 	out := planView{ID: p.ID, Name: p.Name, Note: p.Note, Workouts: []string{}}
 
-	st, err := database.ParsePlanStructure(p.Structure)
-	if err != nil || st.Weeks < 1 {
-		out.Position = "unreadable plan"
-
-		return out
-	}
+	// The API sends at least one week, so the division below is safe.
+	st := p.Structure
 
 	for _, slot := range st.Slots {
 		out.Workouts = append(out.Workouts, workoutNames[slot.WorkoutID])
@@ -424,7 +420,7 @@ func (s *Server) listPlans(ctx context.Context, req mcp.CallToolRequest) (*mcp.C
 		workoutNames[w.ID] = w.Name
 	}
 
-	var plans []database.TblUserPlan
+	var plans []workout.Plan
 	if err := s.callAPI(ctx, "GET", "/api/plans", nil, &plans); err != nil {
 		return result(nil, err)
 	}

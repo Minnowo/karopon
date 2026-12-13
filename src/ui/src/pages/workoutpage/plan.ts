@@ -1,5 +1,17 @@
 // The structure of a training plan, and the targets each week of it gives a workout.
-import {StepKind, TblUserPlan, TblUserWorkout, WorkoutLogWithSteps, WorkoutUnit} from '../../api/types';
+import {
+    PlanChange,
+    PlanField,
+    PlanFields,
+    PlanSlot,
+    PlanStructure,
+    PlanTM,
+    StepKind,
+    TblUserPlan,
+    TblUserWorkout,
+    WorkoutLogWithSteps,
+    WorkoutUnit,
+} from '../../api/types';
 import {ConvertUnit} from '../../utils/workout_units';
 import {WorkoutStep, WorkoutStructure} from './structure';
 import {RowTargets} from './plan_templates';
@@ -17,41 +29,8 @@ import {
     SessionHit,
 } from './plan_rules';
 
-// The values a plan week can change in one step. rounds is the rounds of the set holding the step.
-export const PlanFields = ['rounds', 'seconds', 'reps', 'weight', 'distance'] as const;
-export type PlanField = (typeof PlanFields)[number];
-
-// PlanChange sets values of one step of a slot's workout for one week and the weeks after it, until
-// a later change. The step is the nth step (counting from 1) of exercise_id in the workout, so it
-// stays on the same exercise when other steps are added or moved. Missing values are not changed.
-// weight_pct gives the weight as a percent of the exercise's training max instead of weight; a
-// change has at most one of the two.
-export type PlanChange = {week: number; exercise_id: number; nth: number; weight_pct?: number} & Partial<
-    Record<PlanField, number>
->;
-
-// PlanTM is the training max of one exercise in a plan. step is added to it once for each cycle a
-// repeating plan has done.
-export type PlanTM = {exercise_id: number; weight: number; unit: 'kg' | 'lb'; step?: number};
-
-export type PlanSlot = {
-    workout_id: number;
-    changes: PlanChange[];
-};
-
-export type PlanStructure = {
-    // How many times the slots are done in turn.
-    weeks: number;
-    // The plan's workouts in the order they are done each week.
-    slots: PlanSlot[];
-    // Training maxes that weights given as a percent are taken from, at most one per exercise.
-    tms: PlanTM[];
-    // Progression rules, at most one per exercise. See plan_rules.ts.
-    rules: PlanRule[];
-    // Starts the weeks over after the last one instead of finishing. The plan's week keeps
-    // counting, so week weeks + 1 is the first week of the second cycle.
-    repeat: boolean;
-};
+export {PlanFields} from '../../api/types';
+export type {PlanChange, PlanField, PlanSlot, PlanStructure, PlanTM} from '../../api/types';
 
 // PLAN_MAX_WEEK is the furthest week a repeating plan moves to. Matches the server.
 const PLAN_MAX_WEEK = 10000;
@@ -67,37 +46,15 @@ export const PLAN_MAX_WEIGHT_PCT = 1000;
 export const PercentWeight = (tm: PlanTM | undefined, pct: number, unit: WorkoutUnit | ''): number | undefined =>
     tm === undefined ? undefined : RoundWeight(ConvertUnit((tm.weight * pct) / 100, tm.unit, unit), unit);
 
-export const ParsePlanStructure = (s: string): PlanStructure => {
-    try {
-        const parsed = JSON.parse(s) as PlanStructure;
-        if (parsed && Array.isArray(parsed.slots)) {
-            return {
-                weeks: Math.min(PLAN_MAX_WEEKS, Math.max(1, Math.round(parsed.weeks) || 1)),
-                slots: parsed.slots.map((x) => ({
-                    workout_id: x.workout_id,
-                    changes: Array.isArray(x.changes) ? x.changes : [],
-                })),
-                tms: Array.isArray(parsed.tms) ? parsed.tms : [],
-                rules: Array.isArray(parsed.rules) ? parsed.rules : [],
-                repeat: parsed.repeat === true,
-            };
-        }
-    } catch {
-        // fall through
-    }
-    return EmptyPlanStructure();
-};
-
-// StringifyPlanStructure drops changes for weeks the plan no longer has, which the server refuses,
+// CleanPlanStructure drops changes for weeks the plan no longer has, which the server refuses,
 // and training maxes and rules of exercises none of its workouts has any more.
-export const StringifyPlanStructure = (s: PlanStructure, keep: (exerciseID: number) => boolean = () => true): string =>
-    JSON.stringify({
-        weeks: s.weeks,
-        slots: s.slots.map((x) => ({workout_id: x.workout_id, changes: x.changes.filter((c) => c.week <= s.weeks)})),
-        tms: s.tms.filter((x) => keep(x.exercise_id)),
-        rules: s.rules.filter((x) => keep(x.exercise_id)),
-        repeat: s.repeat,
-    });
+export const CleanPlanStructure = (s: PlanStructure, keep: (exerciseID: number) => boolean = () => true): PlanStructure => ({
+    weeks: s.weeks,
+    slots: s.slots.map((x) => ({workout_id: x.workout_id, changes: x.changes.filter((c) => c.week <= s.weeks)})),
+    tms: s.tms.filter((x) => keep(x.exercise_id)),
+    rules: s.rules.filter((x) => keep(x.exercise_id)),
+    repeat: s.repeat,
+});
 
 // PlanTMOf returns the plan's training max of an exercise.
 export const PlanTMOf = (tms: PlanTM[], exerciseID: number): PlanTM | undefined => tms.find((x) => x.exercise_id === exerciseID);

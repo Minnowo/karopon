@@ -42,7 +42,7 @@ import {WorkoutLogPanel} from './history_panel';
 import {ExercisePage} from './exercise_page';
 import {PlanBuilderPanel} from './plan_builder_panel';
 import {PlanPanel} from './plan_list';
-import {ParsePlanStructure, PlanCycleWeek, PlanRuleNotes, PlanRuleStates, PlanTMsAt, PlanWorkoutAt} from './plan';
+import {PlanCycleWeek, PlanRuleNotes, PlanRuleStates, PlanTMsAt, PlanWorkoutAt} from './plan';
 import {LocalClearWorkoutRun, LocalGetWorkoutRun, LocalStoreWorkoutRun} from '../../utils/localstate';
 import {Tabs} from '../../components/tabs';
 import {LIST_PAGE_SIZE, LoadMore, useListPaging} from '../../components/load_more';
@@ -303,7 +303,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
         if (pl === undefined) {
             return undefined;
         }
-        const s = ParsePlanStructure(pl.structure);
+        const s = pl.structure;
         const at = PlanCycleWeek(s, l.workoutlog.plan_week);
         return s.repeat ? t.plan_log_label_cycle(pl.name, at.cycle, at.week) : t.plan_log_label(pl.name, l.workoutlog.plan_week);
     };
@@ -311,7 +311,7 @@ export function WorkoutPage({route, workoutLogs: logs, setWorkoutLogs: setLogs, 
     // startPlan runs the plan's next workout with that week's targets, moved on by the plan's rules
     // from the history of each ruled exercise in the workout.
     const startPlan = (pl: TblUserPlan) => {
-        const plan = ParsePlanStructure(pl.structure);
+        const plan = pl.structure;
         const slot = plan.slots[pl.slot - 1];
         const w = slot === undefined ? undefined : workouts.find((x) => x.id === slot.workout_id);
         if (slot === undefined || w === undefined) {

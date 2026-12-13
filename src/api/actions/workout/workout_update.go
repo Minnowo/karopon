@@ -43,7 +43,7 @@ func updateWorkout(ctx context.Context, c action.Call, in UpdateWorkoutIn) (acti
 			return action.None{}, err
 		}
 
-		cues = database.ParseWorkoutStructure(current.Structure).Cues
+		cues = toWorkout(current).Structure.Cues
 	}
 
 	row, err := buildWorkout(c.User.ID, in.ID, in.Name, in.Note, in.Structure, cues)

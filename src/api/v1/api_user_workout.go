@@ -16,6 +16,7 @@ var (
 	ErrWorkoutLogStepInvalidPosition     = errors.New("workout log step set, round, and step must be >= 1")
 	ErrWorkoutLogStepInvalidUnit         = errors.New("workout log step has a unit its kind cannot use")
 	ErrWorkoutLogSegmentStopsBeforeStart = errors.New("workout log step segment stops before it starts")
+	ErrWorkoutLogInvalidPlanPlace        = errors.New("workout log plan week and slot must be >= 1 with a plan")
 )
 
 func validateNewWorkoutLog(l *database.NewWorkoutLog) error {

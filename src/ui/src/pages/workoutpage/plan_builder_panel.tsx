@@ -13,7 +13,6 @@ import {
     ApplyPlanRules,
     EmptyPlanStructure,
     FillPlanRow,
-    ParsePlanStructure,
     PLAN_MAX_WEEKS,
     PercentWeight,
     PLAN_MAX_WEIGHT_PCT,
@@ -34,7 +33,7 @@ import {
     SetPlanTM,
     SetPlanValue,
     SetPlanWeightPct,
-    StringifyPlanStructure,
+    CleanPlanStructure,
 } from './plan';
 import {DoubleProgression, FIVE_THREE_ONE_SETS, FiveThreeOne, LinearWeights} from './plan_templates';
 import {PlanRule, PlanRuleKind} from './plan_rules';
@@ -609,7 +608,7 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
     const [name, setName] = useState<string>(p.initial?.name ?? '');
     const [note, setNote] = useState<string>(p.initial?.note ?? '');
     const [plan, setPlan] = useState<PlanStructure>(() =>
-        p.initial ? ParsePlanStructure(p.initial.structure) : EmptyPlanStructure()
+        p.initial ? structuredClone(p.initial.structure) : EmptyPlanStructure()
     );
     const [week, setWeek] = useState<number>(1);
     const [errorMsg, setErrorMsg] = useState<ErrorDivMsg | null>(null);
@@ -649,7 +648,7 @@ export function PlanBuilderPanel(p: PlanBuilderPanelProps) {
             user_id: 0,
             name: name.trim(),
             note,
-            structure: StringifyPlanStructure(plan, (id) =>
+            structure: CleanPlanStructure(plan, (id) =>
                 PlanWeightedExercises(plan, workoutMap).some((x) => x.exercise_id === id)
             ),
             week: p.initial?.week ?? 1,

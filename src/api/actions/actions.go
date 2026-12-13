@@ -19,5 +19,10 @@ func All() []*action.Action {
 		workout.CreateWorkout,
 		workout.UpdateWorkout,
 		workout.DeleteWorkout,
+		workout.ListPlans,
+		workout.CreatePlan,
+		workout.UpdatePlan,
+		workout.DeletePlan,
+		workout.SetPlanPosition,
 	}
 }

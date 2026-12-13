@@ -10,6 +10,8 @@ import (
 	"karopon/src/database"
 	"net/http"
 	"strings"
+
+	"github.com/rs/zerolog/log"
 )
 
 // maxWorkoutStructureLen caps the size of a workout's stored structure, in bytes.
@@ -50,15 +52,16 @@ type StepIn struct {
 	Unit       database.WorkoutUnit `json:"unit,omitempty"     jsonschema:"kg or lb if weighted; m, km, mi or yd if distance."` //nolint:lll // a struct tag cannot wrap
 }
 
-// toWorkout is a stored workout as the API sends it.
+// toWorkout is a stored workout as the API sends it. A structure that does not read is logged and
+// sent as an empty workout, so one bad row does not hide the others.
 func toWorkout(w database.TblUserWorkout) Workout {
-	return Workout{
-		ID:        w.ID,
-		UserID:    w.UserID,
-		Name:      w.Name,
-		Note:      w.Note,
-		Structure: database.ParseWorkoutStructure(w.Structure),
+
+	structure, err := database.ParseWorkoutStructure(w.Structure)
+	if err != nil {
+		log.Error().Err(err).Int("workoutID", w.ID).Msg("stored workout structure does not read")
 	}
+
+	return Workout{ID: w.ID, UserID: w.UserID, Name: w.Name, Note: w.Note, Structure: structure}
 }
 
 // buildWorkout checks a workout a client sent and makes the row to store, with cues as given or
