@@ -241,7 +241,8 @@ type DB interface {
 
 	// Update the given bodylog and replace its metric values in the db.
 	// Every metric referenced must already exist for the log's user, otherwise
-	// ErrInvalidBodyMetric is returned.
+	// ErrInvalidBodyMetric is returned. A log that is not the user's returns
+	// ErrUserDoesNotHaveThisID and changes nothing.
 	UpdateUserBodyLog(ctx context.Context, log *UserBodyLog) error
 
 	// Delete the given bodylog with the user ID and row ID.

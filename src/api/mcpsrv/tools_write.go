@@ -118,11 +118,6 @@ func (s *Server) addWriteTools(m *server.MCPServer) {
 		whenArg,
 	), s.logBody)
 
-	s.add(m, needs(database.PermDeleteBodyLog), mcp.NewTool("delete_body_log",
-		mcp.WithDescription("Delete a body log."),
-		idArg("body log"), mcp.WithDestructiveHintAnnotation(true),
-	), s.deleteTool("/api/bodylog/delete", "body log"))
-
 	s.add(m, needs(database.PermCreateTimespan), mcp.NewTool("log_time",
 		mcp.WithDescription("Track time with tags. Without minutes it starts a timer that runs until stop_timer."),
 		mcp.WithArray("tags", mcp.Required(), mcp.Description("Tags as namespace:name, e.g. jp:reading."),

@@ -247,7 +247,7 @@ func TestEveryToolDeclaresItsScope(t *testing.T) {
 	code, out := s.rpc(t, tok, "tools/list", map[string]any{})
 	require.Equal(t, http.StatusOK, code)
 	listed, _ := out["result"].(map[string]any)["tools"].([]any)
-	assert.Len(t, listed, 55, "every tool is listed for a token with every scope")
+	assert.Len(t, listed, 62, "every tool is listed for a token with every scope")
 }
 
 func TestMCPHidesToolsATokenCannotUse(t *testing.T) {

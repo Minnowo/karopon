@@ -5,6 +5,7 @@ package v1
 
 import (
 	"context"
+	"karopon/src/api/actions/body"
 	"net/http"
 	"testing"
 
@@ -25,8 +26,8 @@ func TestBodyLogNeedsAValue(t *testing.T) {
 		handler http.HandlerFunc
 		body    string
 	}{
-		{"new", a.createUserBodyLog, `{"bodylog":{},"metrics":[]}`},
-		{"update", a.updateUserBodyLog, `{"bodylog":{"id":3},"metrics":[]}`},
+		{"new", a.serve(body.CreateBodyLog).ServeHTTP, `{"bodylog":{},"metrics":[]}`},
+		{"update", a.serve(body.UpdateBodyLog).ServeHTTP, `{"bodylog":{"id":3},"metrics":[]}`},
 	}
 
 	for _, c := range cases {
@@ -44,7 +45,11 @@ func TestBodyLogNeedsAValue(t *testing.T) {
 
 func TestBodyMetricNeedsAName(t *testing.T) {
 
-	rr := sendAsUser(t, newTestAPI(&mock_db.BaseMockDB{}).createUserBodyMetric, `{"name":"  ","unit":"kg"}`)
+	rr := sendAsUser(
+		t,
+		newTestAPI(&mock_db.BaseMockDB{}).serve(body.CreateBodyMetric).ServeHTTP,
+		`{"name":"  ","unit":"kg"}`,
+	)
 
 	require.Equal(t, http.StatusUnprocessableEntity, rr.Code)
 	assert.Equal(t, []string{"#/name"}, problemPointers(t, rr))
@@ -53,7 +58,7 @@ func TestBodyMetricNeedsAName(t *testing.T) {
 
 func TestBodyLogWithDeletedMetricAsksForReload(t *testing.T) {
 
-	rr := sendAsUser(t, newTestAPI(&staleMetricMockDB{}).createUserBodyLog,
+	rr := sendAsUser(t, newTestAPI(&staleMetricMockDB{}).serve(body.CreateBodyLog).ServeHTTP,
 		`{"bodylog":{},"metrics":[{"body_metric_id":9,"value":70}]}`)
 
 	assert.Equal(t, http.StatusConflict, rr.Code)

@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"karopon/src/api/actions/body"
 	"karopon/src/api/actions/food"
 	"karopon/src/api/actions/workout"
 	"karopon/src/api/auth"
@@ -62,8 +63,8 @@ func (a *APIV1) Register(r *mux.Router) {
 	get.Handle("/events/{id}", a.serve(food.GetEvent))
 	get.Handle("/eventlogs", a.serve(food.ListEventLogs))
 	get.Handle("/eventfoodlogs", a.serve(food.ListEventFoodLogs))
-	get.Handle("/bodylog", need(database.PermListBodyLogs, a.getUserBodyLogs))
-	get.Handle("/bodymetrics", need(database.PermListBodyMetrics, a.getUserBodyMetrics))
+	get.Handle("/bodylog", a.serve(body.ListBodyLogs))
+	get.Handle("/bodymetrics", a.serve(body.ListBodyMetrics))
 	get.Handle("/time", anyToken(a.getServerTime))
 	get.Handle("/datasources", a.serve(food.ListDataSources))
 	get.Handle("/datasources/{id}/{query}", a.serve(food.SearchDataSource))
@@ -94,11 +95,11 @@ func (a *APIV1) Register(r *mux.Router) {
 	post.Handle("/eventlog/new", a.serve(food.CreateEventLog))
 	post.Handle("/eventlog/delete", a.serve(food.DeleteEventLog))
 	post.Handle("/eventfoodlog/update", a.serve(food.UpdateEventFoodLog))
-	post.Handle("/bodylog/new", need(database.PermCreateBodyLog, a.createUserBodyLog))
-	post.Handle("/bodylog/update", need(database.PermUpdateBodyLog, a.updateUserBodyLog))
-	post.Handle("/bodylog/delete", need(database.PermDeleteBodyLog, a.deleteUserBodyLog))
-	post.Handle("/bodymetric/new", need(database.PermCreateBodyMetric, a.createUserBodyMetric))
-	post.Handle("/bodymetric/delete", need(database.PermDeleteBodyMetric, a.deleteUserBodyMetric))
+	post.Handle("/bodylog/new", a.serve(body.CreateBodyLog))
+	post.Handle("/bodylog/update", a.serve(body.UpdateBodyLog))
+	post.Handle("/bodylog/delete", a.serve(body.DeleteBodyLog))
+	post.Handle("/bodymetric/new", a.serve(body.CreateBodyMetric))
+	post.Handle("/bodymetric/delete", a.serve(body.DeleteBodyMetric))
 	post.Handle("/goal/new", need(database.PermCreateGoal, a.newUserGoal))
 	post.Handle("/goal/update", need(database.PermUpdateGoal, a.updateUserGoal))
 	post.Handle("/goal/delete", need(database.PermDeleteGoal, a.deleteUserGoal))
@@ -140,7 +141,7 @@ func (a *APIV1) Register(r *mux.Router) {
 	post.Handle("/dashboard/update", need(database.PermUpdateDashboard, a.updateUserDashboard))
 	post.Handle("/dashboard/delete", need(database.PermDeleteDashboard, a.deleteUserDashboard))
 	post.Handle("/stats/time", need(database.PermGetTimeStats, a.postStatsTime))
-	post.Handle("/stats/bodylog", need(database.PermGetBodyLogStats, a.postBodyLogStats))
+	post.Handle("/stats/bodylog", a.serve(body.GetBodyLogStats))
 	post.Handle("/stats/macros", a.serve(food.GetMacroStats))
 	post.Handle("/stats/eventlogs", a.serve(food.GetEventLogStats))
 	post.Handle("/stats/exercises", a.serve(workout.GetExerciseStats))

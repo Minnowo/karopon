@@ -176,10 +176,10 @@ func (db *SqliteDatabase) UpdateUserBodyLog(ctx context.Context, entry *database
 			return err
 		}
 
-		// Either the bodylog doesn't exist, or it doesn't belong to this user - leave
+		// Either the bodylog doesn't exist, or it doesn't belong to this user: leave
 		// its metric values untouched rather than deleting another user's data.
 		if affected == 0 {
-			return nil
+			return database.ErrUserDoesNotHaveThisID
 		}
 
 		deleteQuery := `DELETE FROM PON_USER_BODYLOG_METRIC WHERE BODYLOG_ID = $1`

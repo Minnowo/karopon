@@ -157,7 +157,7 @@ func testUpdateUserBodyLog(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) 
 	other := &database.UserBodyLog{
 		BodyLog: database.TblUserBodyLog{ID: id, UserID: userID + 99},
 	}
-	require.NoError(t, db.UpdateUserBodyLog(ctx, other))
+	require.ErrorIs(t, db.UpdateUserBodyLog(ctx, other), database.ErrUserDoesNotHaveThisID)
 
 	logs = logs[:0]
 	require.NoError(t, db.LoadUserBodyLogs(ctx, userID, &logs))

@@ -5,6 +5,7 @@ package actions
 
 import (
 	"karopon/src/api/action"
+	"karopon/src/api/actions/body"
 	"karopon/src/api/actions/food"
 	"karopon/src/api/actions/workout"
 )
@@ -46,5 +47,13 @@ func All() []*action.Action {
 		food.UpdateEventFoodLog,
 		food.GetMacroStats,
 		food.GetEventLogStats,
+		body.ListBodyLogs,
+		body.ListBodyMetrics,
+		body.CreateBodyLog,
+		body.UpdateBodyLog,
+		body.DeleteBodyLog,
+		body.CreateBodyMetric,
+		body.DeleteBodyMetric,
+		body.GetBodyLogStats,
 	}
 }
