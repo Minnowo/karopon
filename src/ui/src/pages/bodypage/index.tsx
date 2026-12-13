@@ -55,8 +55,8 @@ export function BodyPage(state: BaseState) {
 
     const updateBodyLog = (bodylog: UserBodyLog): Promise<void> => {
         return ApiUpdateUserBodyLog(bodylog)
-            .then((updated: UserBodyLog) => {
-                state.setBodyLogs((e) => e.map((x) => (x.bodylog.id === updated.bodylog.id ? updated : x)));
+            .then(() => {
+                state.setBodyLogs((e) => e.map((x) => (x.bodylog.id === bodylog.bodylog.id ? bodylog : x)));
                 setEditLog(null);
                 setErrorMsg(null);
             })

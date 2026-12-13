@@ -22,6 +22,7 @@ type CreateWorkoutIn struct {
 var CreateWorkout = action.New(action.Spec{
 	Name: string(database.PermCreateWorkout),
 	Description: "Save a new workout: sets of steps, each an exercise id from list_exercises and a target. " +
+		"Sets of reps are rounds: 3x5 bench is one set with rounds 3. " +
 		"Create missing exercises first with create_exercise. Answers with the saved workout.",
 }, createWorkout)
 

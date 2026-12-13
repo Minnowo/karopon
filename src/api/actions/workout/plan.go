@@ -74,8 +74,8 @@ type TMIn struct {
 // RuleIn is how one exercise's weight and reps move on from the plan's past runs.
 type RuleIn struct {
 	ExerciseID int                   `json:"exercise_id"        jsonschema:"The exercise's id."`
-	Kind       database.PlanRuleKind `json:"kind"               jsonschema:"linear, or double: reps up, then weight."`
-	Step       float64               `json:"step"               jsonschema:"Weight added after a run hitting its targets."`
+	Kind       database.PlanRuleKind `json:"kind"               jsonschema:"linear: weight up, the usual way to progress; double: reps up, then weight."`                                                                                                                                 //nolint:lll // a struct tag cannot wrap
+	Step       float64               `json:"step"               jsonschema:"Weight added. Linear: after each run that hit every target, per run, not per week; a miss keeps the weight and a 3rd miss in a row takes off 10% of that run's top weight. Double: when reps pass max_reps."` //nolint:lll // a struct tag cannot wrap
 	Unit       database.WorkoutUnit  `json:"unit"               jsonschema:"kg or lb."`
 	MinReps    int                   `json:"min_reps,omitempty" jsonschema:"For double: the reps to start from."`
 	MaxReps    int                   `json:"max_reps,omitempty" jsonschema:"For double: the reps before weight goes up."`

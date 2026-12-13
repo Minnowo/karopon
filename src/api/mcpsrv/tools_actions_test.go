@@ -251,13 +251,15 @@ func TestRunActionsAsTools(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(text), &runs))
 	require.Len(t, runs, 2)
 
+	// An exercise with reps, for the reps chart below: which run is latest, and so whether its
+	// last step is a timed one, depends on the day the test runs.
 	exerciseID := 0
 	for _, step := range runs[0].Steps {
-		if step.ExerciseID != nil {
+		if step.ExerciseID != nil && step.ActualReps > 0 {
 			exerciseID = *step.ExerciseID
 		}
 	}
-	require.Positive(t, exerciseID, "the sample runs name their exercises")
+	require.Positive(t, exerciseID, "the sample runs name their exercises and have reps")
 
 	text, isErr = s.callTool(t, tok, "get_exercise_history", map[string]any{"id": exerciseID, "n": 1})
 	require.False(t, isErr, text)

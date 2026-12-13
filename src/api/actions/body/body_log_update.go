@@ -21,41 +21,41 @@ type UpdateBodyLogIn struct {
 	Metrics []ValueIn `json:"metrics" jsonschema:"Every value of the log; they replace the old ones."`
 }
 
-// UpdateBodyLog replaces a body log's time and values, and answers with it.
+// UpdateBodyLog replaces a body log's time and values.
 var UpdateBodyLog = action.New(action.Spec{
 	Name: string(database.PermUpdateBodyLog),
 	Description: "Replace a body log's time and values, as list_body_logs gives it with your changes: " +
 		"values left out are removed.",
 }, updateBodyLog)
 
-func updateBodyLog(ctx context.Context, c action.Call, in UpdateBodyLogIn) (database.UserBodyLog, error) {
+func updateBodyLog(ctx context.Context, c action.Call, in UpdateBodyLogIn) (action.None, error) {
 
 	if in.BodyLog.ID <= 0 {
-		return database.UserBodyLog{}, bodyLogNotFound()
+		return action.None{}, bodyLogNotFound()
 	}
 
 	entry, err := buildBodyLog(c.User.ID, in.BodyLog.ID, in.BodyLog.UserTime, in.Metrics)
 	if err != nil {
-		return database.UserBodyLog{}, err
+		return action.None{}, err
 	}
 
 	err = c.Db.UpdateUserBodyLog(ctx, &entry)
 
 	if errors.Is(err, database.ErrInvalidBodyMetric) {
-		return database.UserBodyLog{}, metricMissing()
+		return action.None{}, metricMissing()
 	}
 
 	if errors.Is(err, database.ErrUserDoesNotHaveThisID) {
-		return database.UserBodyLog{}, bodyLogNotFound()
+		return action.None{}, bodyLogNotFound()
 	}
 
 	if err != nil {
 		log.Error().Err(err).Str("user", c.User.Name).Int("bodylogID", in.BodyLog.ID).Msg("failed to update a body log")
-		return database.UserBodyLog{}, action.Internal(
+		return action.None{}, action.Internal(
 			api.CodeBodyLogSaveFailed,
 			"The body log could not be saved. Try again.",
 		)
 	}
 
-	return entry, nil
+	return action.None{}, nil
 }

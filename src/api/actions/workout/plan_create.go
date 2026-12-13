@@ -23,6 +23,7 @@ var CreatePlan = action.New(action.Spec{
 	Name: string(database.PermCreatePlan),
 	Description: "Save a new training plan: saved workouts (by id from list_workouts) done in turn for a " +
 		"number of weeks, with changes to their targets from a week on, training maxes and progression rules. " +
+		"To add weight over time use a rule; changes set fixed targets. " +
 		"Create the workouts first. Answers with the saved plan.",
 }, createPlan)
 

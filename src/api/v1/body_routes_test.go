@@ -50,6 +50,7 @@ func TestBodyRoundTrip(t *testing.T) {
 	rr = sendAsUser(t, a.serve(body.UpdateBodyLog).ServeHTTP, `{"bodylog":{"id":`+strconv.Itoa(logged.BodyLog.ID)+
 		`,"user_time":`+when+`},"metrics":[{"body_metric_id":`+wid+`,"value":79}]}`)
 	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
+	assert.Empty(t, rr.Body.String(), "an update answers with nothing")
 
 	rr = getAsUser(t, a.serve(body.ListBodyLogs).ServeHTTP)
 	var after []database.UserBodyLog

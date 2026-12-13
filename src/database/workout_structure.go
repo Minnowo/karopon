@@ -45,16 +45,16 @@ type WorkoutStep struct {
 
 // CueSettings is what the runner plays while the workout runs.
 type CueSettings struct {
-	Beeps        bool    `json:"beeps"`
-	SayStep      bool    `json:"sayStep"`
-	SayNext      bool    `json:"sayNext"`
-	NextSeconds  float64 `json:"nextSeconds"`
-	SayCountdown bool    `json:"sayCountdown"`
-	SaySetStart  bool    `json:"saySetStart"`
-	SaySetEnd    bool    `json:"saySetEnd"`
-	SayDone      bool    `json:"sayDone"`
+	Beeps        bool    `json:"beeps"        jsonschema:"Beep in the countdown and as each step starts."`
+	SayStep      bool    `json:"sayStep"      jsonschema:"Say each exercise as it starts."`
+	SayNext      bool    `json:"sayNext"      jsonschema:"Say the next exercise before it starts."`
+	NextSeconds  float64 `json:"nextSeconds"  jsonschema:"How many seconds before, for sayNext."`
+	SayCountdown bool    `json:"sayCountdown" jsonschema:"Count down 3, 2, 1."`
+	SaySetStart  bool    `json:"saySetStart"  jsonschema:"Say when a set starts."`
+	SaySetEnd    bool    `json:"saySetEnd"    jsonschema:"Say when a set completes."`
+	SayDone      bool    `json:"sayDone"      jsonschema:"Say when the workout is complete."`
 	// BetweenSetsSeconds is the wait between sets, 0 for none.
-	BetweenSetsSeconds float64 `json:"betweenSetsSeconds"`
+	BetweenSetsSeconds float64 `json:"betweenSetsSeconds" jsonschema:"Rest between sets, in seconds; 0 for none."`
 }
 
 // DefaultCues are the cue settings of a new workout.

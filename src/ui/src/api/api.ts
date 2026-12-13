@@ -323,8 +323,8 @@ export const ApiNewUserGoal = (goal: TblUserGoal): Promise<TblUserGoal> => {
         body: JSON.stringify(goal),
     });
 };
-export const ApiUpdateUserGoal = (goal: TblUserGoal): Promise<TblUserGoal> => {
-    return fetchJson(`${ApiBase}/api/goal/update`, {
+export const ApiUpdateUserGoal = (goal: TblUserGoal): Promise<void> => {
+    return fetchNone(`${ApiBase}/api/goal/update`, {
         headers: {
             'content-type': 'application/json',
         },
@@ -398,8 +398,8 @@ export const ApiDeleteUserGoal = (goal: TblUserGoal): Promise<void> => {
     });
 };
 
-export const ApiUpdateUserBodyLog = (log: UserBodyLog): Promise<UserBodyLog> => {
-    return fetchJson(`${ApiBase}/api/bodylog/update`, {
+export const ApiUpdateUserBodyLog = (log: UserBodyLog): Promise<void> => {
+    return fetchNone(`${ApiBase}/api/bodylog/update`, {
         headers: {
             'content-type': 'application/json',
         },

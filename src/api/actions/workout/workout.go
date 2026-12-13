@@ -29,14 +29,14 @@ type Workout struct {
 // StructureIn is a workout's sets as a client sends them. Cues may be left out: a new workout gets
 // the defaults and an edited one keeps its own.
 type StructureIn struct {
-	Sets []SetIn               `json:"sets"           jsonschema:"The workout's sets in order. At least one."`
+	Sets []SetIn               `json:"sets"           jsonschema:"The workout's sets in order. At least one. A set is a block of steps done rounds times: 3x5 squats is one set with rounds 3 and a step of 5 reps."` //nolint:lll // a struct tag cannot wrap
 	Cues *database.CueSettings `json:"cues,omitempty" jsonschema:"What the runner says and plays. Leave out to keep them."`
 }
 
 // SetIn is one set of a workout.
 type SetIn struct {
 	Name                 string   `json:"name,omitempty"                 jsonschema:"Optional name, e.g. Warm up."`
-	Rounds               int      `json:"rounds,omitempty"               jsonschema:"Times the steps are done in a row; 1 if left out."` //nolint:lll // a struct tag cannot wrap
+	Rounds               int      `json:"rounds,omitempty"               jsonschema:"Times the steps are done in a row, e.g. 3 for 3x5; 1 if left out."` //nolint:lll // a struct tag cannot wrap
 	BetweenRoundsSeconds float64  `json:"betweenRoundsSeconds,omitempty" jsonschema:"Rest between rounds, in seconds."`
 	Steps                []StepIn `json:"steps"                          jsonschema:"The steps in order. At least one."`
 }

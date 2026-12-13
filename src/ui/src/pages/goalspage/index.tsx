@@ -44,7 +44,9 @@ export function GoalsPage(state: BaseState) {
 
     const updateGoal = (goal: TblUserGoal): Promise<void> => {
         return ApiUpdateUserGoal(goal)
-            .then((updated) => {
+            .then(() => {
+                // The server saves the name trimmed.
+                const updated = {...goal, name: goal.name.trim()};
                 state.setGoals((oldGoals) => oldGoals.map((g) => (g.id === updated.id ? updated : g)));
                 setEditingGoal(null);
             })

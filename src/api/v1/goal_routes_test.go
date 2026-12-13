@@ -36,6 +36,7 @@ func TestGoalRoundTrip(t *testing.T) {
 	id := strconv.Itoa(goal.ID)
 	rr = sendAsUser(t, a.serve(goals.UpdateGoal).ServeHTTP, `{"id":`+id+`,"name":"Fewer calories",`+calorieGoal+`}`)
 	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
+	assert.Empty(t, rr.Body.String(), "an update answers with nothing")
 
 	rr = getAsUser(t, a.serve(goals.ListGoals).ServeHTTP)
 	assert.Contains(t, rr.Body.String(), "Fewer calories")

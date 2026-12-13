@@ -16,32 +16,32 @@ type UpdateGoalIn struct {
 	ID int `json:"id" jsonschema:"The goal's id, from list_goals."`
 }
 
-// UpdateGoal replaces a goal and answers with it.
+// UpdateGoal replaces a goal.
 var UpdateGoal = action.New(action.Spec{
 	Name:        string(database.PermUpdateGoal),
 	Description: "Replace a goal's name, target, what it tracks and its range.",
 }, updateGoal)
 
-func updateGoal(ctx context.Context, c action.Call, in UpdateGoalIn) (database.TblUserGoal, error) {
+func updateGoal(ctx context.Context, c action.Call, in UpdateGoalIn) (action.None, error) {
 
 	if in.ID <= 0 {
-		return database.TblUserGoal{}, goalNotFound()
+		return action.None{}, goalNotFound()
 	}
 
 	goal, err := buildGoal(c.User.ID, in.ID, in.GoalIn)
 	if err != nil {
-		return goal, err
+		return action.None{}, err
 	}
 
 	err = c.Db.UpdateUserGoal(ctx, &goal)
 
 	if errors.Is(err, database.ErrUserDoesNotHaveThisID) {
-		return goal, goalNotFound()
+		return action.None{}, goalNotFound()
 	}
 
 	if err != nil {
-		return goal, goalSaveError(c, goal, err)
+		return action.None{}, goalSaveError(c, goal, err)
 	}
 
-	return goal, nil
+	return action.None{}, nil
 }
