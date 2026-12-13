@@ -128,7 +128,7 @@ func testUpdateUserGoal(t *testing.T, newTestDB NewTestDB, lock *sync.Mutex) {
 
 	// Updating with a different user_id should not affect this user's row.
 	other := &database.TblUserGoal{ID: goalID, UserID: userID + 99, Name: "Hijacked"}
-	require.NoError(t, db.UpdateUserGoal(ctx, other))
+	require.ErrorIs(t, db.UpdateUserGoal(ctx, other), database.ErrUserDoesNotHaveThisID)
 
 	goals = goals[:0]
 	require.NoError(t, db.LoadUserGoals(ctx, userID, &goals))

@@ -1106,6 +1106,7 @@ export const messages = {
     api_err_dashboard_save_failed: 'ダッシュボードを保存できませんでした。もう一度お試しください。',
     api_err_dashboard_delete_failed: 'ダッシュボードを削除できませんでした。もう一度お試しください。',
     api_err_dashboard_name_required: 'ダッシュボード名を入力してください。',
+    api_err_dashboard_not_found: 'このダッシュボードが見つかりませんでした。ページを再読み込みしてもう一度お試しください。',
     api_err_chart_settings_invalid: 'このグラフの設定が正しくありません。グラフを編集して、もう一度保存してください。',
     api_err_chart_start_invalid: 'グラフの開始時刻を読み取れませんでした。グラフの期間を編集してください。',
     api_err_chart_end_invalid: 'グラフの終了時刻を読み取れませんでした。グラフの期間を編集してください。',

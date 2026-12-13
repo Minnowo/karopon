@@ -7,6 +7,7 @@ import (
 	"karopon/src/api/action"
 	"karopon/src/api/actions/body"
 	"karopon/src/api/actions/food"
+	"karopon/src/api/actions/goals"
 	"karopon/src/api/actions/timetrack"
 	"karopon/src/api/actions/workout"
 )
@@ -81,5 +82,13 @@ func All() []*action.Action {
 		timetrack.SetTagColor,
 		timetrack.DeleteTagColor,
 		timetrack.GetTimeStats,
+		goals.ListGoals,
+		goals.ListDashboards,
+		goals.CreateGoal,
+		goals.UpdateGoal,
+		goals.DeleteGoal,
+		goals.CreateDashboard,
+		goals.UpdateDashboard,
+		goals.DeleteDashboard,
 	}
 }

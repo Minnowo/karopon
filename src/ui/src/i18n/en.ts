@@ -1116,6 +1116,7 @@ export const messages = {
     api_err_dashboard_save_failed: 'The dashboard could not be saved. Try again.',
     api_err_dashboard_delete_failed: 'The dashboard could not be deleted. Try again.',
     api_err_dashboard_name_required: 'Enter a name for the view.',
+    api_err_dashboard_not_found: 'This view could not be found. Reload the page and try again.',
     api_err_chart_settings_invalid: "This chart's settings are not valid. Edit the chart and save it again.",
     api_err_chart_start_invalid: "The chart's start time could not be understood. Edit the chart's time range.",
     api_err_chart_end_invalid: "The chart's end time could not be understood. Edit the chart's time range.",

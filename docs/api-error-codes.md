@@ -46,6 +46,7 @@ Every problem and field problem the API sends has one of these as `code` (see
 | `api_err_dashboard_delete_failed`                     | The dashboard could not be deleted. Try again.                                                 |
 | `api_err_dashboard_load_failed`                       | Your dashboards could not be loaded. Reload the page to try again.                             |
 | `api_err_dashboard_name_required`                     | Enter a name for the view.                                                                     |
+| `api_err_dashboard_not_found`                         | This view could not be found. Reload the page and try again.                                   |
 | `api_err_dashboard_save_failed`                       | The dashboard could not be saved. Try again.                                                   |
 | `api_err_data_source_load_failed`                     | The food data sources could not be loaded. Reload the page to try again.                       |
 | `api_err_data_source_query_length`                    | Search for something between 1 and 255 characters long.                                        |

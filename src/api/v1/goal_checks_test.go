@@ -3,6 +3,7 @@
 package v1
 
 import (
+	"karopon/src/api/actions/goals"
 	"net/http"
 	"testing"
 
@@ -22,11 +23,15 @@ func TestGoalReportsEveryFieldError(t *testing.T) {
 		handler http.HandlerFunc
 		body    string
 	}{
-		{"new", a.newUserGoal, `{"name":" ","target_value":-5,"target_col":"BODY_METRIC","target_metric":"",` +
-			`"aggregation_type":"NOPE","value_comparison":"NOPE","time_expr":"???"}`},
+		{
+			"new",
+			a.serve(goals.CreateGoal).ServeHTTP,
+			`{"name":" ","target_value":-5,"target_col":"BODY_METRIC","target_metric":"",` +
+				`"aggregation_type":"NOPE","value_comparison":"NOPE","time_expr":"???"}`,
+		},
 		{
 			"update",
-			a.updateUserGoal,
+			a.serve(goals.UpdateGoal).ServeHTTP,
 			`{"id":3,"name":"","target_value":-5,"target_col":"BODY_METRIC","target_metric":"",` +
 				`"aggregation_type":"NOPE","value_comparison":"NOPE","time_expr":"???"}`,
 		},

@@ -9,6 +9,7 @@ import (
 	"karopon/src/api"
 	"karopon/src/api/actions/body"
 	"karopon/src/api/actions/food"
+	"karopon/src/api/actions/goals"
 	"karopon/src/api/auth"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
@@ -52,8 +53,8 @@ func TestDuplicatesAnswerConflict(t *testing.T) {
 			`{"name":"Weight","unit":"kg"}`,
 			api.CodeBodyMetricAlreadyExists,
 		},
-		{"goal new", a.newUserGoal, testGoalBody, api.CodeGoalAlreadyExists},
-		{"goal update", a.updateUserGoal, testGoalBody, api.CodeGoalAlreadyExists},
+		{"goal new", a.serve(goals.CreateGoal).ServeHTTP, testGoalBody, api.CodeGoalAlreadyExists},
+		{"goal update", a.serve(goals.UpdateGoal).ServeHTTP, testGoalBody, api.CodeGoalAlreadyExists},
 	}
 
 	for _, c := range cases {

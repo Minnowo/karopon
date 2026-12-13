@@ -297,6 +297,7 @@ type DB interface {
 	DeleteUserGoal(ctx context.Context, userID int, goalID int) error
 	LoadUserGoals(ctx context.Context, userID int, out *[]TblUserGoal) error
 	AddUserGoal(ctx context.Context, userGoal *TblUserGoal) (int, error)
+	// UpdateUserGoal saves a goal. A goal that is not the user's returns ErrUserDoesNotHaveThisID.
 	UpdateUserGoal(ctx context.Context, userGoal *TblUserGoal) error
 
 	///

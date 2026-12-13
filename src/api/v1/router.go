@@ -3,6 +3,7 @@ package v1
 import (
 	"karopon/src/api/actions/body"
 	"karopon/src/api/actions/food"
+	"karopon/src/api/actions/goals"
 	"karopon/src/api/actions/timetrack"
 	"karopon/src/api/actions/workout"
 	"karopon/src/api/auth"
@@ -69,7 +70,7 @@ func (a *APIV1) Register(r *mux.Router) {
 	get.Handle("/time", anyToken(a.getServerTime))
 	get.Handle("/datasources", a.serve(food.ListDataSources))
 	get.Handle("/datasources/{id}/{query}", a.serve(food.SearchDataSource))
-	get.Handle("/goals", need(database.PermListGoals, a.getUserGoals))
+	get.Handle("/goals", a.serve(goals.ListGoals))
 	get.Handle("/tags", a.serve(timetrack.ListTags))
 	get.Handle("/tags/namespaces", a.serve(timetrack.ListTagNamespaces))
 	get.Handle("/tags/search", a.serve(timetrack.SearchTags))
@@ -77,7 +78,7 @@ func (a *APIV1) Register(r *mux.Router) {
 	get.Handle("/timespans/tagged", a.serve(timetrack.ListTaggedTimespans))
 	get.Handle("/sessions", account(a.getUserSessions))
 	get.Handle("/accesstokens", account(a.getUserAccessTokens))
-	get.Handle("/dashboards", need(database.PermListDashboards, a.getUserDashboards))
+	get.Handle("/dashboards", a.serve(goals.ListDashboards))
 	get.Handle("/tag/colors", a.serve(timetrack.ListTagColors))
 	get.Handle("/activities", a.serve(timetrack.ListActivities))
 	get.Handle("/reminders", a.serve(timetrack.ListReminders))
@@ -101,9 +102,9 @@ func (a *APIV1) Register(r *mux.Router) {
 	post.Handle("/bodylog/delete", a.serve(body.DeleteBodyLog))
 	post.Handle("/bodymetric/new", a.serve(body.CreateBodyMetric))
 	post.Handle("/bodymetric/delete", a.serve(body.DeleteBodyMetric))
-	post.Handle("/goal/new", need(database.PermCreateGoal, a.newUserGoal))
-	post.Handle("/goal/update", need(database.PermUpdateGoal, a.updateUserGoal))
-	post.Handle("/goal/delete", need(database.PermDeleteGoal, a.deleteUserGoal))
+	post.Handle("/goal/new", a.serve(goals.CreateGoal))
+	post.Handle("/goal/update", a.serve(goals.UpdateGoal))
+	post.Handle("/goal/delete", a.serve(goals.DeleteGoal))
 	post.Handle("/tag/new", a.serve(timetrack.CreateTag))
 	post.Handle("/tag/delete", a.serve(timetrack.DeleteTag))
 	post.Handle("/tag/update", a.serve(timetrack.UpdateTag))
@@ -138,9 +139,9 @@ func (a *APIV1) Register(r *mux.Router) {
 	post.Handle("/accesstoken/delete", account(a.deleteUserAccessToken))
 	post.Handle("/tag/color/set", a.serve(timetrack.SetTagColor))
 	post.Handle("/tag/color/delete", a.serve(timetrack.DeleteTagColor))
-	post.Handle("/dashboard/new", need(database.PermCreateDashboard, a.newUserDashboard))
-	post.Handle("/dashboard/update", need(database.PermUpdateDashboard, a.updateUserDashboard))
-	post.Handle("/dashboard/delete", need(database.PermDeleteDashboard, a.deleteUserDashboard))
+	post.Handle("/dashboard/new", a.serve(goals.CreateDashboard))
+	post.Handle("/dashboard/update", a.serve(goals.UpdateDashboard))
+	post.Handle("/dashboard/delete", a.serve(goals.DeleteDashboard))
 	post.Handle("/stats/time", a.serve(timetrack.GetTimeStats))
 	post.Handle("/stats/bodylog", a.serve(body.GetBodyLogStats))
 	post.Handle("/stats/macros", a.serve(food.GetMacroStats))

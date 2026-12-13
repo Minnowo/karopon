@@ -158,6 +158,8 @@ const (
 	CodeDashboardDeleteFailed ErrorCode = "api_err_dashboard_delete_failed"
 	// CodeDashboardNameRequired is a dashboard saved without a name.
 	CodeDashboardNameRequired ErrorCode = "api_err_dashboard_name_required"
+	// CodeDashboardNotFound is a dashboard id that cannot be one of the user's.
+	CodeDashboardNotFound ErrorCode = "api_err_dashboard_not_found"
 )
 
 // Charts on the stats page, shared by the stats handlers.

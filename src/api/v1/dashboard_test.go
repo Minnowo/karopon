@@ -6,6 +6,7 @@ package v1
 import (
 	"context"
 	"karopon/src/api"
+	"karopon/src/api/actions/goals"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
 	"net/http"
@@ -34,12 +35,15 @@ func (m *dashboardMockDB) UpdateUserDashboard(_ context.Context, d *database.Tbl
 
 func TestDashboardNeedsAName(t *testing.T) {
 
-	for _, body := range []string{`{"name":"","data":"[]"}`, `{"name":"   ","data":"[]"}`} {
+	for _, body := range []string{`{"id":3,"name":"","data":"[]"}`, `{"id":3,"name":"   ","data":"[]"}`} {
 
 		db := &dashboardMockDB{}
 		a := newTestAPI(db)
 
-		for _, handler := range []http.HandlerFunc{a.newUserDashboard, a.updateUserDashboard} {
+		for _, handler := range []http.HandlerFunc{
+			a.serve(goals.CreateDashboard).ServeHTTP,
+			a.serve(goals.UpdateDashboard).ServeHTTP,
+		} {
 			rr := sendAsUser(t, handler, body)
 			require.Equal(t, http.StatusUnprocessableEntity, rr.Code, body)
 			assert.Equal(t, []string{"#/name"}, problemPointers(t, rr))
@@ -53,7 +57,7 @@ func TestDashboardNeedsAName(t *testing.T) {
 func TestDashboardNameIsTrimmed(t *testing.T) {
 
 	db := &dashboardMockDB{}
-	rr := sendAsUser(t, newTestAPI(db).newUserDashboard, `{"name":"  Main  ","data":"[]"}`)
+	rr := sendAsUser(t, newTestAPI(db).serve(goals.CreateDashboard).ServeHTTP, `{"name":"  Main  ","data":"[]"}`)
 
 	require.Equal(t, http.StatusOK, rr.Code, rr.Body.String())
 	require.NotNil(t, db.saved)

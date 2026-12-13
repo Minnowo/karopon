@@ -73,7 +73,19 @@ func (db *PGDatabase) UpdateUserGoal(ctx context.Context, userGoal *database.Tbl
 		WHERE id = :id AND user_id = :user_id
 	`
 
-	_, err := db.NamedExecContext(ctx, query, userGoal)
+	res, err := db.NamedExecContext(ctx, query, userGoal)
+	if err != nil {
+		return alreadyExists(err)
+	}
 
-	return alreadyExists(err)
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if n == 0 {
+		return database.ErrUserDoesNotHaveThisID
+	}
+
+	return nil
 }
