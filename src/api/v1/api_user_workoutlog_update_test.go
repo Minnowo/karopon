@@ -3,6 +3,7 @@
 package v1
 
 import (
+	"karopon/src/api/actions/workout"
 	"net/http"
 	"testing"
 
@@ -16,7 +17,11 @@ import (
 func TestUpdateUserWorkoutLogWithoutIDIsNotFound(t *testing.T) {
 
 	// BaseMockDB panics on any call, so reaching the database fails the test.
-	rr := sendAsUser(t, newTestAPI(&mock_db.BaseMockDB{}).updateUserWorkoutLog, `{"workoutlog":{"id":0}}`)
+	rr := sendAsUser(
+		t,
+		newTestAPI(&mock_db.BaseMockDB{}).serve(workout.UpdateWorkoutRun).ServeHTTP,
+		`{"workoutlog":{"id":0}}`,
+	)
 
 	require.Equal(t, http.StatusBadRequest, rr.Code)
 	assert.Equal(t, api.CodeWorkoutLogNotFound, decodeProblem(t, rr).Code)

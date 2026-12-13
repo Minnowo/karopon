@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"karopon/src/api"
+	"karopon/src/api/actions/workout"
 	"karopon/src/api/auth"
 	"karopon/src/database"
 	"karopon/src/database/mock_db"
@@ -103,7 +104,7 @@ func getExerciseHistoryAs(t *testing.T, a *APIV1, id string, n string) *httptest
 	req = mux.SetURLVars(req, map[string]string{"id": id})
 	rr := httptest.NewRecorder()
 
-	a.getUserExerciseHistory(rr, req)
+	a.serve(workout.GetExerciseHistory).ServeHTTP(rr, req)
 
 	return rr
 }

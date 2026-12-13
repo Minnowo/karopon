@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"karopon/src/api/actions"
 	"karopon/src/api/actions/workout"
+	"karopon/src/database"
 	"net/http"
 	"strconv"
 	"testing"
@@ -234,4 +235,63 @@ func TestPlanActionsAsTools(t *testing.T) {
 	}})
 	assert.True(t, isErr)
 	assert.Contains(t, text, "Workout 1, change 1: week must be 1 to 2.", "an AI is told what to fix")
+}
+
+// TestRunActionsAsTools reads runs, one exercise's history and an exercise chart over MCP, with the
+// paging, ids and time zone an AI sends as JSON.
+func TestRunActionsAsTools(t *testing.T) {
+
+	s := newTestServer(t)
+	tok := s.token(t, "workout:read")
+
+	text, isErr := s.callTool(t, tok, "list_workout_runs", map[string]any{"n": 2})
+	require.False(t, isErr, text)
+	var runs []database.WorkoutLogWithSteps
+	require.NoError(t, json.Unmarshal([]byte(text), &runs))
+	require.Len(t, runs, 2)
+
+	exerciseID := 0
+	for _, step := range runs[0].Steps {
+		if step.ExerciseID != nil {
+			exerciseID = *step.ExerciseID
+		}
+	}
+	require.Positive(t, exerciseID, "the sample runs name their exercises")
+
+	text, isErr = s.callTool(t, tok, "get_exercise_history", map[string]any{"id": exerciseID, "n": 1})
+	require.False(t, isErr, text)
+	var history []database.WorkoutLogWithSteps
+	require.NoError(t, json.Unmarshal([]byte(text), &history))
+	assert.Len(t, history, 1)
+
+	text, isErr = s.callTool(t, tok, "get_exercise_stats", map[string]any{
+		"exercises": []int{exerciseID}, "measure": "REPS", "start": "now-90d", "end": "now",
+		"groupby": "WEEK", "aggregate": "SUM", "timezone": "America/Toronto",
+	})
+	require.False(t, isErr, text)
+	assert.NotEqual(t, "[]", text, "the sample data has reps in the last 90 days")
+
+	text, isErr = s.callTool(t, tok, "get_exercise_stats", map[string]any{
+		"exercises": []int{exerciseID}, "measure": "REPS", "start": "yesterday", "end": "now",
+		"groupby": "WEEK", "aggregate": "SUM", "timezone": "America/Toronto",
+	})
+	assert.True(t, isErr)
+	assert.Contains(t, text, "start time could not be understood")
+}
+
+// TestTimesAreIntegersInSchemas checks that times, sent as Unix milliseconds, are described as
+// integers rather than as the empty object their Go type would give.
+func TestTimesAreIntegersInSchemas(t *testing.T) {
+
+	var schema struct {
+		Properties struct {
+			WorkoutLog struct {
+				Properties map[string]struct {
+					Type any `json:"type"`
+				} `json:"properties"`
+			} `json:"workoutlog"`
+		} `json:"properties"`
+	}
+	require.NoError(t, json.Unmarshal(workout.CreateWorkoutRun.Schema, &schema))
+	assert.Equal(t, "integer", schema.Properties.WorkoutLog.Properties["start_time"].Type)
 }

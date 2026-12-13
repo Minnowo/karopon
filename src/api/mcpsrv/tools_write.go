@@ -180,11 +180,6 @@ func (s *Server) addWriteTools(m *server.MCPServer) {
 		mcp.WithString("note", mcp.Required(), mcp.Description("The new note; empty clears it.")),
 		mcp.WithIdempotentHintAnnotation(true),
 	), s.setRunNote)
-
-	s.add(m, needs(database.PermDeleteWorkoutRun), mcp.NewTool("delete_workout_run",
-		mcp.WithDescription("Delete a workout run."),
-		idArg("run"), mcp.WithDestructiveHintAnnotation(true),
-	), s.deleteTool("/api/workoutlog/delete", "workout run"))
 }
 
 func (s *Server) logMeal(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {

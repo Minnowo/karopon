@@ -24,5 +24,11 @@ func All() []*action.Action {
 		workout.UpdatePlan,
 		workout.DeletePlan,
 		workout.SetPlanPosition,
+		workout.ListWorkoutRuns,
+		workout.CreateWorkoutRun,
+		workout.UpdateWorkoutRun,
+		workout.DeleteWorkoutRun,
+		workout.GetExerciseHistory,
+		workout.GetExerciseStats,
 	}
 }
