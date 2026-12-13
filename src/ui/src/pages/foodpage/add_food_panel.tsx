@@ -171,26 +171,26 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                 </HelpDetails>
             </div>
 
-            <div className="flex flex-col gap-2">
-                <div className="flex flex-row flex-wrap gap-2">
-                    <div className="flex flex-col flex-auto gap-1">
-                        <input
-                            ref={foodRef}
-                            id={nameId}
-                            type="text"
-                            value={tmpFood.name}
-                            onInput={(e) => {
-                                tmpFood.name = e.currentTarget.value;
-                                clearFieldError('#/name');
-                            }}
-                            placeholder={t.food_name_label}
-                            aria-label={t.food_name_label}
-                            aria-invalid={fieldErrors.has('#/name') || undefined}
-                            aria-describedby={fieldErrors.has('#/name') ? `${nameId}-error` : undefined}
-                        />
-                        <FieldError id={`${nameId}-error`} message={fieldErrors.get('#/name')} />
-                    </div>
-                    <div className="flex flex-col flex-auto max-w-32 gap-1">
+            <label className="flex flex-col gap-1">
+                {t.common_name}
+                <input
+                    ref={foodRef}
+                    id={nameId}
+                    type="text"
+                    value={tmpFood.name}
+                    onInput={(e) => {
+                        tmpFood.name = e.currentTarget.value;
+                        clearFieldError('#/name');
+                    }}
+                    aria-invalid={fieldErrors.has('#/name') || undefined}
+                    aria-describedby={fieldErrors.has('#/name') ? `${nameId}-error` : undefined}
+                />
+            </label>
+            <FieldError id={`${nameId}-error`} message={fieldErrors.get('#/name')} />
+            <div className="grid grid-cols-2 gap-2">
+                <div className="flex flex-col gap-1">
+                    <label className="flex flex-col gap-1">
+                        {t.common_unit}
                         <input
                             id={unitId}
                             type="text"
@@ -199,36 +199,35 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                                 tmpFood.unit = e.currentTarget.value;
                                 clearFieldError('#/unit');
                             }}
-                            placeholder={t.food_unit_label}
-                            aria-label={t.food_unit_label}
                             aria-invalid={fieldErrors.has('#/unit') || undefined}
                             aria-describedby={fieldErrors.has('#/unit') ? `${unitId}-error` : undefined}
                         />
-                        <FieldError id={`${unitId}-error`} message={fieldErrors.get('#/unit')} />
-                    </div>
+                    </label>
+                    <FieldError id={`${unitId}-error`} message={fieldErrors.get('#/unit')} />
                 </div>
-                <NumberInput
-                    id={portionId}
-                    className="w-full"
-                    innerClassName="w-full"
-                    min={0}
-                    label={t.common_portion}
-                    value={tmpFood.portion}
-                    invalid={fieldErrors.has('#/portion')}
-                    errorId={`${portionId}-error`}
-                    onValueChange={(portion: number) => {
-                        tmpFood.portion = portion;
-                        clearFieldError('#/portion');
-                        render();
-                    }}
-                />
-                <FieldError id={`${portionId}-error`} message={fieldErrors.get('#/portion')} />
+                <div className="flex flex-col gap-1 justify-end">
+                    <NumberInput
+                        id={portionId}
+                        innerClassName="w-full"
+                        min={0}
+                        label={t.common_portion}
+                        value={tmpFood.portion}
+                        invalid={fieldErrors.has('#/portion')}
+                        errorId={`${portionId}-error`}
+                        onValueChange={(portion: number) => {
+                            tmpFood.portion = portion;
+                            clearFieldError('#/portion');
+                            render();
+                        }}
+                    />
+                    <FieldError id={`${portionId}-error`} message={fieldErrors.get('#/portion')} />
+                </div>
             </div>
 
-            <div className="flex flex-wrap flex-col sm:flex-row justify-evenly gap-2">
+            <h3>{t.food_nutrients_per_portion}</h3>
+            <div className="grid grid-cols-2 gap-2">
                 <NumberInput
-                    className="flex-1 flex-grow"
-                    innerClassName="w-full min-w-12"
+                    innerClassName="w-full"
                     label={t.common_fat}
                     min={0}
                     precision={4}
@@ -239,8 +238,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                     }}
                 />
                 <NumberInput
-                    className="flex-1 flex-grow"
-                    innerClassName="w-full min-w-12"
+                    innerClassName="w-full"
                     label={t.common_carb}
                     min={0}
                     precision={4}
@@ -251,8 +249,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                     }}
                 />
                 <NumberInput
-                    className="flex-1 flex-grow"
-                    innerClassName="w-full min-w-12"
+                    innerClassName="w-full"
                     label={t.common_fibre}
                     min={0}
                     precision={4}
@@ -263,8 +260,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
                     }}
                 />
                 <NumberInput
-                    className="flex-1 flex-grow"
-                    innerClassName="w-full min-w-12"
+                    innerClassName="w-full"
                     label={t.common_protein}
                     min={0}
                     precision={4}
@@ -279,7 +275,7 @@ export function AddFoodPanel({food, dataSources, addFood, onCancel, doRefresh}: 
             <label className="flex flex-col gap-1">
                 {t.food_note}
                 <textarea
-                    rows={2}
+                    rows={4}
                     value={tmpFood.note}
                     placeholder={t.food_note_placeholder}
                     onInput={(e) => {
