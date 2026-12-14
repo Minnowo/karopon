@@ -29,8 +29,8 @@ android {
         // Bump both for every release. The release workflow checks that versionName matches the
         // tag and that versionCode is higher than the last release's, and reads them with a
         // plain pattern, so keep them literal values on their own lines.
-        versionCode = 800
-        versionName = "0.8.0"
+        versionCode = 900
+        versionName = "0.9.0"
     }
 
     signingConfigs {
